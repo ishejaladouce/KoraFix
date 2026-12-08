@@ -7,11 +7,24 @@ const promises = [
   { title: "MoMo & Airtel", text: "Pay the easy way" },
 ];
 
+const steps = [
+  { number: "01", title: "Choose", text: "Pick a quick fix or ask for a quote." },
+  { number: "02", title: "Book", text: "A verified fundi comes at your time." },
+  { number: "03", title: "Pay", text: "Pay with MoMo or Airtel when it's done." },
+];
+
+const services = [
+  { title: "Plumbing", text: "Taps, pipes, drains" },
+  { title: "Electrical", text: "Sockets, lights, wiring" },
+  { title: "Painting", text: "Rooms, walls, gates" },
+  { title: "Tiling", text: "Floors, bathrooms, kitchens" },
+];
+
 export default function Home() {
   return (
     <main>
+      {/* Hero */}
       <section className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-2 md:items-center md:py-20">
-        {/* Text */}
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
             Home repairs, done right
@@ -50,7 +63,6 @@ export default function Home() {
           </dl>
         </div>
 
-        {/* Photo + floating card */}
         <div className="relative">
           {/* Placeholder: we'll replace this with a real photo */}
           <div className="aspect-[4/5] w-full rounded-2xl bg-taupe/25 md:aspect-square" />
@@ -81,6 +93,71 @@ export default function Home() {
           with MoMo or Airtel Money
         </p>
       </div>
+
+      {/* How it works */}
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
+          How it works
+        </p>
+        <h2 className="mt-4 text-4xl">Three simple steps</h2>
+
+        <div className="mt-12 grid gap-10 md:grid-cols-3">
+          {steps.map((step) => (
+            <div key={step.number} className="border-t border-ink/10 pt-6">
+              <p className="font-serif text-3xl text-taupe">{step.number}</p>
+              <h3 className="mt-4 text-2xl">{step.title}</h3>
+              <p className="mt-2 text-sm text-ink/60">{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Popular services */}
+      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
+              Services
+            </p>
+            <h2 className="mt-4 text-4xl">What we fix</h2>
+          </div>
+          <Link
+            href="/services"
+            className="hidden items-center gap-2 text-sm text-ink/70 transition-colors hover:text-ink sm:inline-flex"
+          >
+            See all services
+            <ArrowRight size={16} strokeWidth={1.5} />
+          </Link>
+        </div>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service) => (
+            <Link
+              key={service.title}
+              href="/services"
+              className="group flex items-end justify-between rounded-2xl bg-white/60 p-6 transition-colors hover:bg-white"
+            >
+              <div>
+                <h3 className="text-2xl">{service.title}</h3>
+                <p className="mt-1 text-sm text-ink/50">{service.text}</p>
+              </div>
+              <ArrowUpRight
+                size={18}
+                strokeWidth={1.5}
+                className="text-ink/40 transition-colors group-hover:text-ink"
+              />
+            </Link>
+          ))}
+        </div>
+
+        <Link
+          href="/services"
+          className="mt-8 inline-flex items-center gap-2 text-sm text-ink/70 sm:hidden"
+        >
+          See all services
+          <ArrowRight size={16} strokeWidth={1.5} />
+        </Link>
+      </section>
     </main>
   );
 }
