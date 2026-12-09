@@ -89,12 +89,20 @@ export function BookingForm({ serviceTitle, price }: Props) {
           </div>
         </dl>
 
-        <Link
-          href="/"
-          className="mt-8 inline-block rounded-full border border-ink/20 px-6 py-3 text-sm transition-colors hover:border-ink"
-        >
-          Back to home
-        </Link>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/materials"
+            className="rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
+          >
+            Need materials?
+          </Link>
+          <Link
+            href="/"
+            className="rounded-full border border-ink/20 px-6 py-3 text-sm transition-colors hover:border-ink"
+          >
+            Back to home
+          </Link>
+        </div>
       </div>
     );
   }
