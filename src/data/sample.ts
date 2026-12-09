@@ -93,18 +93,114 @@ export const shops: Shop[] = [
 ];
 
 export const products: Product[] = [
-  { id: "p1", shopId: "s1", name: "Interior wall paint", category: "Paint", unit: "20 L bucket", price: 45000, inStock: true },
-  { id: "p2", shopId: "s1", name: "Kitchen tap", category: "Plumbing", unit: "1 piece", price: 15000, inStock: true },
-  { id: "p3", shopId: "s1", name: "PVC water pipe", category: "Plumbing", unit: "3 m length", price: 4500, inStock: true },
-  { id: "p4", shopId: "s1", name: "Double wall socket", category: "Electrical", unit: "1 piece", price: 3500, inStock: true },
-  { id: "p5", shopId: "s1", name: "Floor tiles 60 x 60", category: "Tiles", unit: "Box (1.44 m²)", price: 18000, inStock: false },
-  { id: "p6", shopId: "s1", name: "Tile adhesive", category: "Tiles", unit: "25 kg bag", price: 11000, inStock: true },
-  { id: "p7", shopId: "s2", name: "Interior wall paint", category: "Paint", unit: "20 L bucket", price: 43000, inStock: true },
-  { id: "p8", shopId: "s2", name: "Exterior wall paint", category: "Paint", unit: "20 L bucket", price: 60000, inStock: true },
-  { id: "p9", shopId: "s2", name: "Wall primer", category: "Paint", unit: "4 L tin", price: 12000, inStock: true },
-  { id: "p10", shopId: "s2", name: "Copper cable 2.5 mm", category: "Electrical", unit: "10 m roll", price: 9000, inStock: true },
-  { id: "p11", shopId: "s2", name: "LED bulbs", category: "Electrical", unit: "Pack of 4", price: 5000, inStock: true },
-  { id: "p12", shopId: "s2", name: "Tile grout", category: "Tiles", unit: "5 kg bag", price: 5500, inStock: true },
+  {
+    id: "p1",
+    shopId: "s1",
+    name: "Interior wall paint",
+    category: "Paint",
+    unit: "20 L bucket",
+    price: 45000,
+    inStock: true,
+  },
+  {
+    id: "p2",
+    shopId: "s1",
+    name: "Kitchen tap",
+    category: "Plumbing",
+    unit: "1 piece",
+    price: 15000,
+    inStock: true,
+  },
+  {
+    id: "p3",
+    shopId: "s1",
+    name: "PVC water pipe",
+    category: "Plumbing",
+    unit: "3 m length",
+    price: 4500,
+    inStock: true,
+  },
+  {
+    id: "p4",
+    shopId: "s1",
+    name: "Double wall socket",
+    category: "Electrical",
+    unit: "1 piece",
+    price: 3500,
+    inStock: true,
+  },
+  {
+    id: "p5",
+    shopId: "s1",
+    name: "Floor tiles 60 x 60",
+    category: "Tiles",
+    unit: "Box (1.44 m²)",
+    price: 18000,
+    inStock: false,
+  },
+  {
+    id: "p6",
+    shopId: "s1",
+    name: "Tile adhesive",
+    category: "Tiles",
+    unit: "25 kg bag",
+    price: 11000,
+    inStock: true,
+  },
+  {
+    id: "p7",
+    shopId: "s2",
+    name: "Interior wall paint",
+    category: "Paint",
+    unit: "20 L bucket",
+    price: 43000,
+    inStock: true,
+  },
+  {
+    id: "p8",
+    shopId: "s2",
+    name: "Exterior wall paint",
+    category: "Paint",
+    unit: "20 L bucket",
+    price: 60000,
+    inStock: true,
+  },
+  {
+    id: "p9",
+    shopId: "s2",
+    name: "Wall primer",
+    category: "Paint",
+    unit: "4 L tin",
+    price: 12000,
+    inStock: true,
+  },
+  {
+    id: "p10",
+    shopId: "s2",
+    name: "Copper cable 2.5 mm",
+    category: "Electrical",
+    unit: "10 m roll",
+    price: 9000,
+    inStock: true,
+  },
+  {
+    id: "p11",
+    shopId: "s2",
+    name: "LED bulbs",
+    category: "Electrical",
+    unit: "Pack of 4",
+    price: 5000,
+    inStock: true,
+  },
+  {
+    id: "p12",
+    shopId: "s2",
+    name: "Tile grout",
+    category: "Tiles",
+    unit: "5 kg bag",
+    price: 5500,
+    inStock: true,
+  },
 ];
 
 export const jobs: Job[] = [
@@ -112,7 +208,7 @@ export const jobs: Job[] = [
     id: "j1",
     kind: "quick_fix",
     title: "Fix a leaking tap",
-    customerName: "Aline Mukamana",
+    customerName: "Isheja Ladouce",
     customerPhone: "+250 78 900 1122",
     area: "Kimironko",
     address: "KG 11 Ave, blue gate",
@@ -127,7 +223,7 @@ export const jobs: Job[] = [
     id: "j2",
     kind: "quote",
     title: "Repaint living room and two bedrooms",
-    customerName: "Aline Mukamana",
+    customerName: "Isheja Ladouce",
     customerPhone: "+250 78 900 1122",
     area: "Kimironko",
     date: "2026-12-14",
@@ -150,6 +246,21 @@ export const jobs: Job[] = [
     price: 10000,
     completionCode: "1157",
     rating: 5,
+  },
+
+  {
+    id: "j4",
+    kind: "quick_fix",
+    title: "Unblock a drain",
+    customerName: "Isheja Ladouce",
+    customerPhone: "+250 78 900 1122",
+    area: "Kimironko",
+    date: "2026-12-02",
+    slot: "Afternoon",
+    status: "completed",
+    fundiId: "f1",
+    price: 10000,
+    completionCode: "3318",
   },
 ];
 
@@ -183,7 +294,7 @@ export const orders: MaterialOrder[] = [
   {
     id: "o1",
     jobId: "j1",
-    customerName: "Aline Mukamana",
+    customerName: "Isheja Ladouce",
     shopId: "s1",
     area: "Kimironko",
     address: "KG 11 Ave, blue gate",
@@ -197,16 +308,42 @@ export const orders: MaterialOrder[] = [
 ];
 
 export const payments: Payment[] = [
-  { id: "pay1", kind: "job", refId: "j1", amount: 8000, method: "MoMo", status: "held", date: "2026-12-09" },
-  { id: "pay2", kind: "materials", refId: "o1", amount: 17000, method: "MoMo", status: "held", date: "2026-12-09" },
-  { id: "pay3", kind: "job", refId: "j3", amount: 10000, method: "Airtel Money", status: "released", date: "2026-12-05" },
+  {
+    id: "pay1",
+    kind: "job",
+    refId: "j1",
+    amount: 8000,
+    method: "MoMo",
+    status: "held",
+    date: "2026-12-09",
+  },
+  {
+    id: "pay2",
+    kind: "materials",
+    refId: "o1",
+    amount: 17000,
+    method: "MoMo",
+    status: "held",
+    date: "2026-12-09",
+  },
+  {
+    id: "pay3",
+    kind: "job",
+    refId: "j3",
+    amount: 10000,
+    method: "Airtel Money",
+    status: "released",
+    date: "2026-12-05",
+  },
 ];
 
 /* ---------- Helpers ---------- */
 
-export const getFundi = (id?: string) => fundis.find((fundi) => fundi.id === id);
+export const getFundi = (id?: string) =>
+  fundis.find((fundi) => fundi.id === id);
 export const getShop = (id?: string) => shops.find((shop) => shop.id === id);
-export const getProduct = (id: string) => products.find((product) => product.id === id);
+export const getProduct = (id: string) =>
+  products.find((product) => product.id === id);
 export const getJob = (id?: string) => jobs.find((job) => job.id === id);
 
 export const shopsForArea = (area: Area) =>
@@ -214,6 +351,10 @@ export const shopsForArea = (area: Area) =>
 
 export const orderSubtotal = (order: MaterialOrder) =>
   order.items.reduce(
-    (sum, item) => sum + (getProduct(item.productId)?.price ?? 0) * item.quantity,
+    (sum, item) =>
+      sum + (getProduct(item.productId)?.price ?? 0) * item.quantity,
     0,
   );
+
+  // Until login works, the dashboard shows this saAlineustomer
+export const CURRENT_CUSTOMER = "Isheja Ladouce";

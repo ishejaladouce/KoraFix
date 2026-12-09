@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 // MTN (78, 79) and Airtel (72, 73) numbers, without +250 or 0
@@ -15,11 +16,11 @@ function formatPhone(number: string) {
 }
 
 export default function LoginPage() {
+  const router = useRouter();
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   function handleSendCode(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,14 +47,13 @@ export default function LoginPage() {
 
     setError("");
     // TODO (backend): check the code and log the user in
-    setMessage("Looks good. Login will work once the backend is ready.");
+    router.push("/account");
   }
 
   function changeNumber() {
     setStep("phone");
     setCode("");
     setError("");
-    setMessage("");
   }
 
   return (
@@ -138,7 +138,6 @@ export default function LoginPage() {
             />
 
             {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
-            {message && <p className="mt-2 text-sm text-ink/70">{message}</p>}
 
             <button
               type="submit"
