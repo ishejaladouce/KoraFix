@@ -236,6 +236,34 @@ export const orders: MaterialOrder[] = [
     status: "out_for_delivery",
     deliveryCode: "6604",
   },
+  {
+    id: "o2",
+    customerName: "Grace Uwimana",
+    shopId: "s1",
+    area: "Remera",
+    address: "KG 9 Ave, house 14",
+    deliveryDate: "2026-12-11",
+    deliverySlot: "Morning",
+    items: [
+      { productId: "p3", quantity: 4 },
+      { productId: "p4", quantity: 2 },
+    ],
+    deliveryFee: 2000,
+    status: "placed",
+    deliveryCode: "2290",
+  },
+  {
+    id: "o3",
+    customerName: "Olivier Nkurunziza",
+    shopId: "s1",
+    area: "Kacyiru",
+    deliveryDate: "2026-12-06",
+    deliverySlot: "Morning",
+    items: [{ productId: "p1", quantity: 2 }],
+    deliveryFee: 2000,
+    status: "delivered",
+    deliveryCode: "7731",
+  },
 ];
 
 export const payments: Payment[] = [
@@ -243,6 +271,8 @@ export const payments: Payment[] = [
   { id: "pay2", kind: "materials", refId: "o1", amount: 17000, method: "MoMo", status: "held", date: "2026-12-09" },
   { id: "pay3", kind: "job", refId: "j3", amount: 10000, method: "Airtel Money", status: "released", date: "2026-12-05" },
   { id: "pay4", kind: "job", refId: "j4", amount: 10000, method: "MoMo", status: "released", date: "2026-12-02" },
+  { id: "pay5", kind: "materials", refId: "o2", amount: 27000, method: "MoMo", status: "held", date: "2026-12-10" },
+  { id: "pay6", kind: "materials", refId: "o3", amount: 92000, method: "Airtel Money", status: "released", date: "2026-12-06" },
 ];
 
 /* ---------- Helpers ---------- */
@@ -261,8 +291,7 @@ export const orderSubtotal = (order: MaterialOrder) =>
     0,
   );
 
-// Until login works, the dashboard shows this sample customer
+// Until login works, these pages show these sample users
 export const CURRENT_CUSTOMER = "Isheja Ladouce";
-
-// Until login works, the fundi portal shows this sample fundi
 export const CURRENT_FUNDI_ID = "f1";
+export const CURRENT_SHOP_ID = "s1";
