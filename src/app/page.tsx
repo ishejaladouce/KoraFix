@@ -1,162 +1,241 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import {
+  ArrowRight,
+  Droplets,
+  LayoutGrid,
+  PaintRoller,
+  Search,
+  ShieldCheck,
+  Wallet,
+  Zap,
+} from "lucide-react";
 
-const promises = [
-  { title: "Verified", text: "Every fundi is checked" },
-  { title: "Fixed prices", text: "Know the cost first" },
-  { title: "MoMo & Airtel", text: "Pay the easy way" },
+const categories = [
+  {
+    name: "Plumbing",
+    slug: "plumbing",
+    text: "Taps, pipes and drains",
+    from: "RWF 8,000",
+    icon: Droplets,
+  },
+  {
+    name: "Electrical",
+    slug: "electrical",
+    text: "Sockets, lights and wiring",
+    from: "RWF 9,000",
+    icon: Zap,
+  },
+  {
+    name: "Painting",
+    slug: "painting",
+    text: "Rooms, walls and gates",
+    from: "RWF 25,000",
+    icon: PaintRoller,
+  },
+  {
+    name: "Tiling",
+    slug: "tiling",
+    text: "Floors and bathrooms",
+    from: "RWF 15,000",
+    icon: LayoutGrid,
+  },
 ];
 
 const steps = [
-  { number: "01", title: "Choose", text: "Pick a quick fix or ask for a quote." },
-  { number: "02", title: "Book", text: "A verified fundi comes at your time." },
-  { number: "03", title: "Pay", text: "Pay with MoMo or Airtel when it's done." },
+  {
+    title: "Choose a fix",
+    text: "Pick a service and see the price before you book.",
+  },
+  {
+    title: "A fundi comes",
+    text: "A verified fundi arrives at the time you choose.",
+  },
+  {
+    title: "Pay when done",
+    text: "Pay with MoMo or Airtel Money, only after the job.",
+  },
 ];
 
-const services = [
-  { title: "Plumbing", text: "Taps, pipes, drains" },
-  { title: "Electrical", text: "Sockets, lights, wiring" },
-  { title: "Painting", text: "Rooms, walls, gates" },
-  { title: "Tiling", text: "Floors, bathrooms, kitchens" },
-];
-
-export default function Home() {
+export default function HomePage() {
   return (
     <main>
       {/* Hero */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-2 md:items-center md:py-20">
+      <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pt-10 pb-20 md:grid-cols-2 md:pt-14">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
-            Home repairs, done right
-          </p>
-          <h1 className="mt-5 text-5xl leading-[1.05] sm:text-6xl">
-            Trusted fundis for every home in Kigali
-          </h1>
-          <p className="mt-5 max-w-md text-ink/60">
-            Book a verified fundi at a fair, fixed price. Materials come from
-            trusted shops.
+          <p className="text-xs font-medium tracking-[0.18em] text-taupe uppercase">
+            Home repairs in Kigali
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
+          <h1 className="mt-4 text-5xl leading-[1.12] md:text-6xl">
+            Something broken?
+            <br />
+            Get it{" "}
+            <span className="inline-block rounded-full bg-beige px-4 py-1 leading-none italic">
+              fixed
+            </span>{" "}
+            today.
+          </h1>
+
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/70">
+            Verified fundis at fixed prices. Pay with MoMo or Airtel Money
+            only when the job is done.
+          </p>
+
+          <form
+            action="/services"
+            className="mt-8 flex max-w-md items-center gap-2 rounded-full border border-ink bg-white p-1.5 pl-5 focus-within:ring-2 focus-within:ring-ink/20"
+          >
+            <Search className="h-4 w-4 shrink-0 text-ink/50" aria-hidden="true" />
+            <label htmlFor="q" className="sr-only">
+              What needs fixing?
+            </label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              placeholder="What needs fixing?"
+              className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-ink/50"
+            />
+            <button
+              type="submit"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition hover:bg-ink/85"
             >
-              Book a fix
-              <ArrowRight size={16} strokeWidth={1.5} />
-            </Link>
+              Find a fundi
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          <p className="mt-4 text-sm text-ink/60">
+            Not sure what you need?{" "}
             <Link
               href="/quote"
-              className="rounded-full border border-ink/20 px-6 py-3 text-sm transition-colors hover:border-ink"
+              className="font-medium text-ink underline underline-offset-4"
             >
-              Get a quote
+              Get a free quote
             </Link>
-          </div>
-
-          <dl className="mt-12 grid max-w-md grid-cols-3 divide-x divide-ink/10 border-t border-ink/10 pt-6">
-            {promises.map((promise) => (
-              <div key={promise.title} className="px-4 first:pl-0">
-                <dt className="text-sm font-medium">{promise.title}</dt>
-                <dd className="mt-1 text-xs text-ink/50">{promise.text}</dd>
-              </div>
-            ))}
-          </dl>
+          </p>
         </div>
 
-        <div className="relative">
-          {/* Placeholder: we'll replace this with a real photo */}
-          <div className="aspect-[4/5] w-full rounded-2xl bg-taupe/25 md:aspect-square" />
+        <div className="relative mx-auto w-full max-w-[19rem] md:max-w-[22rem]">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-3xl bg-beige">
+            <Image
+              src="/images/hero-fundi.jpg"
+              alt="A KoFi fundi repairing a pipe in a Kigali home"
+              fill
+              preload
+              sizes="(min-width: 768px) 22rem, 19rem"
+              className="object-cover"
+            />
+          </div>
 
-          <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between rounded-xl bg-cream p-4 shadow-sm sm:left-auto sm:w-64">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-taupe">
-                Quick fix
-              </p>
-              <p className="mt-1 font-serif text-lg">Leaking tap</p>
-              <p className="text-xs text-ink/50">Verified fundi · Fixed price</p>
-            </div>
-            <Link
-              href="/services"
-              aria-label="Book a leaking tap fix"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-cream transition-colors hover:bg-ink/85"
-            >
-              <ArrowUpRight size={16} strokeWidth={1.5} />
-            </Link>
+          {/* Verified card: right side */}
+          <div className="absolute top-[42%] -right-4 flex items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-xl md:-right-20">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-sm font-medium whitespace-nowrap">
+                Every fundi is verified
+              </span>
+              <span className="block text-xs whitespace-nowrap text-white/70">
+                ID, skills and TVET badge
+              </span>
+            </span>
+          </div>
+
+          {/* Payment pill: bottom left */}
+          <div className="absolute bottom-6 -left-4 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-lg md:-left-16">
+            <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="text-sm font-medium whitespace-nowrap">
+              Pay with MoMo after the job
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Calm strip */}
-      <div className="border-y border-ink/10">
-        <p className="mx-auto max-w-7xl px-5 py-4 text-center text-sm text-ink/60 sm:px-8">
-          Verified fundis · Fixed prices · Materials from trusted shops · Pay
-          with MoMo or Airtel Money
+      {/* Services */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <p className="text-xs font-medium tracking-[0.18em] text-taupe uppercase">
+          Services
         </p>
-      </div>
-
-      {/* How it works */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
-          How it works
-        </p>
-        <h2 className="mt-4 text-4xl">Three simple steps</h2>
-
-        <div className="mt-12 grid gap-10 md:grid-cols-3">
-          {steps.map((step) => (
-            <div key={step.number} className="border-t border-ink/10 pt-6">
-              <p className="font-serif text-3xl text-taupe">{step.number}</p>
-              <h3 className="mt-4 text-2xl">{step.title}</h3>
-              <p className="mt-2 text-sm text-ink/60">{step.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Popular services */}
-      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
-              Services
-            </p>
-            <h2 className="mt-4 text-4xl">What we fix</h2>
-          </div>
+        <div className="mt-2 flex items-end justify-between gap-4">
+          <h2 className="text-3xl md:text-4xl">What we fix</h2>
           <Link
             href="/services"
-            className="hidden items-center gap-2 text-sm text-ink/70 transition-colors hover:text-ink sm:inline-flex"
+            className="hidden items-center gap-1.5 text-sm font-medium text-ink/70 transition hover:text-ink sm:inline-flex"
           >
             See all services
-            <ArrowRight size={16} strokeWidth={1.5} />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((service) => (
-            <Link
-              key={service.title}
-              href="/services"
-              className="group flex items-end justify-between rounded-2xl bg-white/60 p-6 transition-colors hover:bg-white"
-            >
-              <div>
-                <h3 className="text-2xl">{service.title}</h3>
-                <p className="mt-1 text-sm text-ink/50">{service.text}</p>
-              </div>
-              <ArrowUpRight
-                size={18}
-                strokeWidth={1.5}
-                className="text-ink/40 transition-colors group-hover:text-ink"
-              />
-            </Link>
-          ))}
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((category) => {
+            const Icon = category.icon;
+            return (
+              <Link
+                key={category.slug}
+                href={`/services?category=${category.slug}`}
+                className="rounded-2xl border border-ink/10 bg-white p-6 transition hover:border-ink/40"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-beige">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg">{category.name}</h3>
+                <p className="mt-1 text-sm text-ink/60">{category.text}</p>
+                <p className="mt-5 text-sm font-medium">From {category.from}</p>
+              </Link>
+            );
+          })}
         </div>
 
         <Link
           href="/services"
-          className="mt-8 inline-flex items-center gap-2 text-sm text-ink/70 sm:hidden"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium sm:hidden"
         >
           See all services
-          <ArrowRight size={16} strokeWidth={1.5} />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
+      </section>
+
+      {/* How it works */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <p className="text-xs font-medium tracking-[0.18em] text-taupe uppercase">
+          How it works
+        </p>
+        <h2 className="mt-2 text-3xl md:text-4xl">
+          Simple from start to finish
+        </h2>
+
+        <ol className="mt-8 grid gap-8 border-t border-ink/10 pt-8 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title}>
+              <p className="text-sm text-taupe">Step {index + 1}</p>
+              <h3 className="mt-2 text-lg">{step.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink/60">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Join as a fundi */}
+      <section className="mx-auto max-w-6xl px-6 pt-4 pb-24">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-beige p-8 md:flex-row md:items-center md:p-10">
+          <div>
+            <h2 className="text-2xl md:text-3xl">Are you a fundi?</h2>
+            <p className="mt-2 text-ink/70">
+              Join KoFi to get steady jobs and fair pay.
+            </p>
+          </div>
+          <Link
+            href="/join"
+            className="inline-flex items-center gap-2 rounded-full border border-ink px-6 py-3 text-sm font-medium transition hover:bg-ink hover:text-white"
+          >
+            Join as a fundi
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
     </main>
   );

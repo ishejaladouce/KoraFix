@@ -1,27 +1,32 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* KoFi colours */
   --color-cream: #f4f1ea;
-  --color-ink: #161616;
-  --color-taupe: #a8987f;
+  --color-beige: #ede6da;
+  --color-ink: #111111;
+  --color-taupe: #776b58;
 
-  /* KoFi fonts */
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-outfit), system-ui, sans-serif;
+  --font-heading: var(--font-outfit), system-ui, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
+    scroll-behavior: smooth;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 }
