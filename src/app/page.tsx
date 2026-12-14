@@ -84,9 +84,9 @@ export default function HomePage() {
 
           <form
             action="/services"
-            className="mt-8 flex max-w-md items-center gap-2 rounded-full border border-ink bg-white p-1.5 pl-5 focus-within:ring-2 focus-within:ring-ink/20"
+            className="mt-8 flex h-14 max-w-md items-center rounded-full border border-ink/15 bg-white pr-1.5 pl-5 shadow-[0_4px_16px_rgba(17,17,17,0.06)] transition focus-within:border-ink/40"
           >
-            <Search className="h-4 w-4 shrink-0 text-ink/50" aria-hidden="true" />
+            <Search className="h-5 w-5 shrink-0 text-ink/40" aria-hidden="true" />
             <label htmlFor="q" className="sr-only">
               What needs fixing?
             </label>
@@ -95,22 +95,22 @@ export default function HomePage() {
               name="q"
               type="search"
               placeholder="What needs fixing?"
-              className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-ink/50"
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-ink/45"
             />
             <button
               type="submit"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white transition hover:bg-ink/85"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white transition hover:bg-ink/85"
             >
               Find a fundi
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
 
-          <p className="mt-4 text-sm text-ink/60">
+          <p className="mt-5 text-sm text-ink/60">
             Not sure what you need?{" "}
             <Link
               href="/quote"
-              className="font-medium text-ink underline underline-offset-4"
+              className="font-medium text-ink underline decoration-ink/30 underline-offset-4 transition hover:decoration-ink"
             >
               Get a free quote
             </Link>
