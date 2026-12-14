@@ -17,6 +17,9 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // The admin area has its own sidebar
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <header className="sticky top-0 z-50 bg-ink text-cream">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 sm:px-8">

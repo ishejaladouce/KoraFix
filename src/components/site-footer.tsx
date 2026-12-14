@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const columns = [
   {
@@ -25,6 +28,11 @@ const columns = [
 ];
 
 export function SiteFooter() {
+  const pathname = usePathname();
+
+  // The admin area has its own layout
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <footer className="bg-ink text-cream">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-4">
