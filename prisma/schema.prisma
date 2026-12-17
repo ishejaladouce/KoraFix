@@ -1,0 +1,325 @@
+// KoFi database schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────── Enums ───────────────
+
+enum Role {
+  CUSTOMER
+  FUNDI
+  SHOP
+  ADMIN
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum JobType {
+  QUICK_FIX
+  QUOTE
+}
+
+enum JobStatus {
+  REQUESTED
+  QUOTING
+  ASSIGNED
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum QuoteStatus {
+  SENT
+  ACCEPTED
+  DECLINED
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PAID
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PayMethod {
+  MOMO
+  AIRTEL
+}
+
+enum PaymentStatus {
+  PENDING
+  HELD
+  RELEASED
+  FAILED
+  REFUNDED
+}
+
+// ─────────────── Log-in (used by Better Auth) ───────────────
+
+model User {
+  id                  String   @id
+  name                String
+  email               String   @unique
+  emailVerified       Boolean  @default(false)
+  image               String?
+  phoneNumber         String?  @unique
+  phoneNumberVerified Boolean? @default(false)
+  role                Role     @default(CUSTOMER)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  sessions       Session[]
+  accounts       Account[]
+  fundiProfile   FundiProfile?
+  shop           Shop?
+  jobs           Job[]
+  materialOrders MaterialOrder[]
+  payments       Payment[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ─────────────── Services ───────────────
+
+model Service {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  category    String
+  description String
+  priceRwf    Int
+  duration    String
+  active      Boolean @default(true)
+
+  jobs Job[]
+}
+
+// ─────────────── Fundis ───────────────
+
+model FundiProfile {
+  id         String            @id @default(cuid())
+  userId     String?           @unique
+  user       User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName   String
+  phone      String            @unique
+  trades     String[]
+  areas      String[]
+  experience String?
+  bio        String?
+  photoUrl   String?
+  tvetBadge  Boolean           @default(false)
+  teamLeader Boolean           @default(false)
+  verified   Boolean           @default(false)
+  status     ApplicationStatus @default(PENDING)
+  rating     Float             @default(0)
+  jobsDone   Int               @default(0)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  jobs   Job[]
+  quotes Quote[]
+}
+
+// ─────────────── Shops and products ───────────────
+
+model Shop {
+  id        String            @id @default(cuid())
+  ownerId   String?           @unique
+  owner     User?             @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  name      String
+  ownerName String
+  phone     String            @unique
+  area      String
+  address   String
+  verified  Boolean           @default(false)
+  status    ApplicationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  products Product[]
+  orders   MaterialOrder[]
+}
+
+model Product {
+  id       String  @id @default(cuid())
+  shopId   String
+  shop     Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name     String
+  category String
+  unit     String
+  priceRwf Int
+  inStock  Boolean @default(true)
+  imageUrl String?
+
+  orderItems OrderItem[]
+
+  @@index([shopId])
+}
+
+// ─────────────── Jobs and quotes ───────────────
+
+model Job {
+  id             String     @id @default(cuid())
+  type           JobType
+  status         JobStatus  @default(REQUESTED)
+  customerId     String
+  customer       User       @relation(fields: [customerId], references: [id])
+  serviceId      String?
+  service        Service?   @relation(fields: [serviceId], references: [id])
+  fundiId        String?
+  fundi          FundiProfile? @relation(fields: [fundiId], references: [id])
+  title          String
+  description    String?
+  photos         String[]
+  area           String
+  address        String
+  scheduledDate  DateTime?
+  timeSlot       String?
+  note           String?
+  priceRwf       Int?
+  completionCode String?
+  rating         Int?
+  review         String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  quotes   Quote[]
+  payments Payment[]
+
+  @@index([customerId])
+  @@index([fundiId])
+}
+
+model Quote {
+  id        String       @id @default(cuid())
+  jobId     String
+  job       Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  fundiId   String
+  fundi     FundiProfile @relation(fields: [fundiId], references: [id])
+  amountRwf Int
+  message   String?
+  days      Int?
+  status    QuoteStatus  @default(SENT)
+  createdAt DateTime     @default(now())
+
+  @@index([jobId])
+}
+
+// ─────────────── Material orders ───────────────
+
+model MaterialOrder {
+  id           String      @id @default(cuid())
+  customerId   String
+  customer     User        @relation(fields: [customerId], references: [id])
+  shopId       String
+  shop         Shop        @relation(fields: [shopId], references: [id])
+  status       OrderStatus @default(AWAITING_PAYMENT)
+  area         String
+  address      String
+  deliveryDate DateTime
+  deliverySlot String
+  deliveryCode String
+  subtotalRwf  Int
+  deliveryRwf  Int         @default(0)
+  totalRwf     Int
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([customerId])
+  @@index([shopId])
+}
+
+model OrderItem {
+  id        String        @id @default(cuid())
+  orderId   String
+  order     MaterialOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product       @relation(fields: [productId], references: [id])
+  quantity  Int
+  priceRwf  Int
+
+  @@index([orderId])
+}
+
+// ─────────────── Payments ───────────────
+
+model Payment {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  jobId     String?
+  job       Job?           @relation(fields: [jobId], references: [id])
+  orderId   String?
+  order     MaterialOrder? @relation(fields: [orderId], references: [id])
+  amountRwf Int
+  method    PayMethod
+  phone     String
+  status    PaymentStatus  @default(PENDING)
+  reference String?        @unique
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([userId])
+}
