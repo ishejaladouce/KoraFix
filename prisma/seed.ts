@@ -25,13 +25,40 @@ const cleanPhone = (phone: string) => phone.replace(/\s+/g, "");
 const phoneEmail = (phone: string) =>
   `${cleanPhone(phone).replace("+", "")}@phone.kofi.local`;
 
-const upper = <T extends string>(value: string) =>
-  value.toUpperCase() as T;
-
-const payMethod = (method: string) =>
-  method === "MoMo" ? "MOMO" : "AIRTEL_MONEY";
-
+// "2026-12-11" -> Date
 const day = (date: string) => new Date(`${date}T00:00:00.000Z`);
+
+/* ---------- Turn sample values into database values ---------- */
+
+type WorkType = "SOLO" | "TEAM";
+type JobKind = "QUICK_FIX" | "QUOTE";
+type TimeSlot = "MORNING" | "AFTERNOON" | "EVENING";
+type JobStatus =
+  | "REQUESTED"
+  | "QUOTED"
+  | "ASSIGNED"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "CANCELLED";
+type QuoteStatus = "SENT" | "ACCEPTED" | "DECLINED";
+type OrderStatus =
+  | "PLACED"
+  | "CONFIRMED"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "REJECTED";
+type PaymentStatus = "PENDING" | "HELD" | "RELEASED" | "REFUNDED";
+type PayMethod = "MOMO" | "AIRTEL_MONEY";
+
+const toWorkType = (value: string) => value.toUpperCase() as WorkType;
+const toJobKind = (value: string) => value.toUpperCase() as JobKind;
+const toSlot = (value: string) => value.toUpperCase() as TimeSlot;
+const toJobStatus = (value: string) => value.toUpperCase() as JobStatus;
+const toQuoteStatus = (value: string) => value.toUpperCase() as QuoteStatus;
+const toOrderStatus = (value: string) => value.toUpperCase() as OrderStatus;
+const toPaymentStatus = (value: string) => value.toUpperCase() as PaymentStatus;
+const toPayMethod = (value: string): PayMethod =>
+  value === "MoMo" ? "MOMO" : "AIRTEL_MONEY";
 
 async function main() {
   console.log("Clearing old data...");
@@ -101,7 +128,7 @@ async function main() {
         skills: fundi.skills,
         areas: [...fundi.areas],
         experience: fundi.experience,
-        workType: upper(fundi.workType),
+        workType: toWorkType(fundi.workType),
         teamSize: fundi.teamSize,
         cooperative: fundi.cooperative,
         badges: fundi.badges,
@@ -163,9 +190,10 @@ async function main() {
     await prisma.job.create({
       data: {
         id: job.id,
-        kind: upper(job.kind),
+        kind: toJobKind(job.kind),
         title: job.title,
-        status: upper(job.status),
+        category: service?.category,
+        status: toJobStatus(job.status),
         customerId: customerIds.get(job.customerName)!,
         customerName: job.customerName,
         customerPhone: cleanPhone(job.customerPhone),
@@ -174,7 +202,7 @@ async function main() {
         area: job.area,
         address: job.address,
         date: day(job.date),
-        slot: upper(job.slot),
+        slot: toSlot(job.slot),
         note: job.note,
         price: job.price,
         completionCode: job.completionCode,
@@ -193,7 +221,7 @@ async function main() {
         days: quote.days,
         message: quote.message,
         materials: quote.materials,
-        status: upper(quote.status),
+        status: toQuoteStatus(quote.status),
       },
     });
   }
@@ -211,9 +239,9 @@ async function main() {
         area: order.area,
         address: order.address,
         deliveryDate: day(order.deliveryDate),
-        deliverySlot: upper(order.deliverySlot),
+        deliverySlot: toSlot(order.deliverySlot),
         deliveryFee: order.deliveryFee,
-        status: upper(order.status),
+        status: toOrderStatus(order.status),
         deliveryCode: order.deliveryCode,
         items: {
           create: order.items.map((item) => ({
@@ -242,8 +270,8 @@ async function main() {
         jobId: isJob ? payment.refId : undefined,
         orderId: isJob ? undefined : payment.refId,
         amount: payment.amount,
-        method: payMethod(payment.method),
-        status: upper(payment.status),
+        method: toPayMethod(payment.method),
+        status: toPaymentStatus(payment.status),
         createdAt: day(payment.date),
       },
     });
