@@ -1,4 +1,4 @@
-// KoFi database schema
+// KoFi database schema (matches src/lib/types.ts)
 
 generator client {
   provider = "prisma-client"
@@ -24,17 +24,28 @@ enum ApplicationStatus {
   REJECTED
 }
 
-enum JobType {
+enum WorkType {
+  SOLO
+  TEAM
+}
+
+enum TimeSlot {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+enum JobKind {
   QUICK_FIX
   QUOTE
 }
 
 enum JobStatus {
   REQUESTED
-  QUOTING
+  QUOTED
   ASSIGNED
   IN_PROGRESS
-  DONE
+  COMPLETED
   CANCELLED
 }
 
@@ -45,31 +56,34 @@ enum QuoteStatus {
 }
 
 enum OrderStatus {
-  AWAITING_PAYMENT
-  PAID
-  PREPARING
+  PLACED
+  CONFIRMED
   OUT_FOR_DELIVERY
   DELIVERED
-  CANCELLED
+  REJECTED
 }
 
 enum PayMethod {
   MOMO
-  AIRTEL
+  AIRTEL_MONEY
+}
+
+enum PaymentKind {
+  JOB
+  MATERIALS
 }
 
 enum PaymentStatus {
   PENDING
   HELD
   RELEASED
-  FAILED
   REFUNDED
 }
 
 // ─────────────── Log-in (used by Better Auth) ───────────────
 
 model User {
-  id                  String   @id
+  id                  String   @id @default(cuid())
   name                String
   email               String   @unique
   emailVerified       Boolean  @default(false)
@@ -143,10 +157,10 @@ model Verification {
 model Service {
   id          String  @id @default(cuid())
   slug        String  @unique
-  name        String
+  title       String
   category    String
   description String
-  priceRwf    Int
+  price       Int
   duration    String
   active      Boolean @default(true)
 
@@ -156,24 +170,25 @@ model Service {
 // ─────────────── Fundis ───────────────
 
 model FundiProfile {
-  id         String            @id @default(cuid())
-  userId     String?           @unique
-  user       User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
-  fullName   String
-  phone      String            @unique
-  trades     String[]
-  areas      String[]
-  experience String?
-  bio        String?
-  photoUrl   String?
-  tvetBadge  Boolean           @default(false)
-  teamLeader Boolean           @default(false)
-  verified   Boolean           @default(false)
-  status     ApplicationStatus @default(PENDING)
-  rating     Float             @default(0)
-  jobsDone   Int               @default(0)
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
+  id          String            @id @default(cuid())
+  userId      String?           @unique
+  user        User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name        String
+  phone       String            @unique
+  skills      String[]
+  areas       String[]
+  experience  String
+  workType    WorkType          @default(SOLO)
+  teamSize    Int?
+  cooperative String?
+  badges      String[]
+  photoUrl    String?
+  verified    Boolean           @default(false)
+  status      ApplicationStatus @default(PENDING)
+  rating      Float             @default(0)
+  jobsDone    Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
   jobs   Job[]
   quotes Quote[]
@@ -182,18 +197,21 @@ model FundiProfile {
 // ─────────────── Shops and products ───────────────
 
 model Shop {
-  id        String            @id @default(cuid())
-  ownerId   String?           @unique
-  owner     User?             @relation(fields: [ownerId], references: [id], onDelete: SetNull)
-  name      String
-  ownerName String
-  phone     String            @unique
-  area      String
-  address   String
-  verified  Boolean           @default(false)
-  status    ApplicationStatus @default(PENDING)
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id           String            @id @default(cuid())
+  ownerId      String?           @unique
+  owner        User?             @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  name         String
+  ownerName    String?
+  phone        String            @unique
+  location     String
+  address      String?
+  deliversTo   String[]
+  deliveryFee  Int
+  deliveryTime String
+  verified     Boolean           @default(false)
+  status       ApplicationStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   products Product[]
   orders   MaterialOrder[]
@@ -206,7 +224,7 @@ model Product {
   name     String
   category String
   unit     String
-  priceRwf Int
+  price    Int
   inStock  Boolean @default(true)
   imageUrl String?
 
@@ -218,31 +236,33 @@ model Product {
 // ─────────────── Jobs and quotes ───────────────
 
 model Job {
-  id             String     @id @default(cuid())
-  type           JobType
-  status         JobStatus  @default(REQUESTED)
+  id             String        @id @default(cuid())
+  kind           JobKind
+  title          String
+  status         JobStatus     @default(REQUESTED)
   customerId     String
-  customer       User       @relation(fields: [customerId], references: [id])
+  customer       User          @relation(fields: [customerId], references: [id])
+  customerName   String
+  customerPhone  String
   serviceId      String?
-  service        Service?   @relation(fields: [serviceId], references: [id])
+  service        Service?      @relation(fields: [serviceId], references: [id])
   fundiId        String?
   fundi          FundiProfile? @relation(fields: [fundiId], references: [id])
-  title          String
-  description    String?
-  photos         String[]
   area           String
-  address        String
-  scheduledDate  DateTime?
-  timeSlot       String?
+  address        String?
+  date           DateTime      @db.Date
+  slot           TimeSlot
   note           String?
-  priceRwf       Int?
-  completionCode String?
+  photos         String[]
+  price          Int?
+  completionCode String
   rating         Int?
   review         String?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   quotes   Quote[]
+  orders   MaterialOrder[]
   payments Payment[]
 
   @@index([customerId])
@@ -255,9 +275,10 @@ model Quote {
   job       Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
   fundiId   String
   fundi     FundiProfile @relation(fields: [fundiId], references: [id])
-  amountRwf Int
-  message   String?
-  days      Int?
+  amount    Int
+  days      Int
+  message   String
+  materials Json         @default("[]")
   status    QuoteStatus  @default(SENT)
   createdAt DateTime     @default(now())
 
@@ -268,19 +289,20 @@ model Quote {
 
 model MaterialOrder {
   id           String      @id @default(cuid())
+  jobId        String?
+  job          Job?        @relation(fields: [jobId], references: [id])
   customerId   String
   customer     User        @relation(fields: [customerId], references: [id])
+  customerName String
   shopId       String
   shop         Shop        @relation(fields: [shopId], references: [id])
-  status       OrderStatus @default(AWAITING_PAYMENT)
   area         String
-  address      String
-  deliveryDate DateTime
-  deliverySlot String
+  address      String?
+  deliveryDate DateTime    @db.Date
+  deliverySlot TimeSlot
+  deliveryFee  Int
+  status       OrderStatus @default(PLACED)
   deliveryCode String
-  subtotalRwf  Int
-  deliveryRwf  Int         @default(0)
-  totalRwf     Int
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -298,7 +320,7 @@ model OrderItem {
   productId String
   product   Product       @relation(fields: [productId], references: [id])
   quantity  Int
-  priceRwf  Int
+  price     Int
 
   @@index([orderId])
 }
@@ -307,15 +329,16 @@ model OrderItem {
 
 model Payment {
   id        String         @id @default(cuid())
-  userId    String
-  user      User           @relation(fields: [userId], references: [id])
+  kind      PaymentKind
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id])
   jobId     String?
   job       Job?           @relation(fields: [jobId], references: [id])
   orderId   String?
   order     MaterialOrder? @relation(fields: [orderId], references: [id])
-  amountRwf Int
+  amount    Int
   method    PayMethod
-  phone     String
+  phone     String?
   status    PaymentStatus  @default(PENDING)
   reference String?        @unique
   createdAt DateTime       @default(now())
