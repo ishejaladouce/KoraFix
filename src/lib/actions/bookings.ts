@@ -82,6 +82,7 @@ export async function createBooking(input: BookingInput): Promise<ActionResult> 
       kind: "QUICK_FIX",
       status: "REQUESTED",
       title: service.title,
+      category: service.category,
       customerId: session.user.id,
       customerName: name,
       customerPhone: phone,

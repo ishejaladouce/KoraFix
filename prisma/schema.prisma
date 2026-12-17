@@ -239,6 +239,7 @@ model Job {
   id             String        @id @default(cuid())
   kind           JobKind
   title          String
+  category       String?
   status         JobStatus     @default(REQUESTED)
   customerId     String
   customer       User          @relation(fields: [customerId], references: [id])

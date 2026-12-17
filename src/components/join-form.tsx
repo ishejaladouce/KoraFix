@@ -1,193 +1,258 @@
 "use client";
 
-import { useState } from "react";
-import { Check } from "lucide-react";
+import { useState, useTransition } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { applyAsFundi } from "@/lib/actions/applications";
+import { AREAS } from "@/lib/types";
+import { EXPERIENCE, SKILLS } from "@/lib/validation";
 
-const skills = ["Plumbing", "Electrical", "Painting", "Tiling", "Roofing", "Masonry", "Carpentry"];
-const experienceLevels = ["Less than 1 year", "1–3 years", "3–5 years", "5+ years"];
-const workTypes = ["I work alone", "I lead a team"];
+const field =
+  "mt-2 w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-base outline-none focus:border-ink/50";
 
-// MTN (78, 79) and Airtel (72, 73) numbers, without +250 or 0
-const RWANDA_PHONE = /^7[2389]\d{7}$/;
-
-const inputClass =
-  "mt-2 w-full rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-sm outline-none placeholder:text-ink/30 focus:border-ink";
-
-const chipClass = (selected: boolean) =>
-  `rounded-full px-4 py-2 text-sm transition-colors ${
-    selected
-      ? "bg-ink text-cream"
-      : "border border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
-  }`;
+function Chip({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`rounded-full px-4 py-2 text-sm transition-colors ${
+        selected
+          ? "bg-ink text-white"
+          : "border border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
 
 export function JoinForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [chosenSkills, setChosenSkills] = useState<string[]>([]);
-  const [area, setArea] = useState("");
+  const [skills, setSkills] = useState<string[]>([]);
+  const [areas, setAreas] = useState<string[]>([]);
   const [experience, setExperience] = useState("");
-  const [workType, setWorkType] = useState("");
-  const [error, setError] = useState("");
+  const [workType, setWorkType] = useState<"SOLO" | "TEAM">("SOLO");
+  const [teamSize, setTeamSize] = useState("");
+  const [cooperative, setCooperative] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [saving, startSaving] = useTransition();
 
-  function toggleSkill(skill: string) {
-    setChosenSkills(
-      chosenSkills.includes(skill)
-        ? chosenSkills.filter((item) => item !== skill)
-        : [...chosenSkills, skill],
-    );
-  }
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const number = phone.replace(/\D/g, "").replace(/^(250|0)/, "");
-
-    if (name.trim().length < 3) {
-      setError("Enter your full name.");
-      return;
-    }
-    if (!RWANDA_PHONE.test(number)) {
-      setError("Enter a valid MTN or Airtel number, like 78 123 4567.");
-      return;
-    }
-    if (chosenSkills.length === 0) {
-      setError("Choose at least one skill.");
-      return;
-    }
-    if (area.trim().length < 2) {
-      setError("Tell us where you work, like Kicukiro.");
-      return;
-    }
-    if (!experience) {
-      setError("Choose your years of experience.");
-      return;
-    }
-    if (!workType) {
-      setError("Tell us if you work alone or lead a team.");
-      return;
-    }
-
-    setError("");
-    // TODO (backend): save the application for the KoFi team to review
-    setDone(true);
-  }
+  const toggle = (list: string[], value: string) =>
+    list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 
   if (done) {
     return (
-      <div className="rounded-2xl bg-white/60 p-6 sm:p-8">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-cream">
-          <Check size={18} strokeWidth={1.5} />
-        </span>
-        <h2 className="mt-6 text-3xl">Thank you, {name.split(" ")[0]}</h2>
-        <p className="mt-2 text-sm text-ink/60">
-          Our team will call you to check your details and invite you to a
-          short meeting.
+      <div className="rounded-3xl border border-ink/10 bg-white p-8 text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12" strokeWidth={1.5} aria-hidden="true" />
+        <h2 className="mt-4 text-2xl">Application received</h2>
+        <p className="mt-2 text-ink/70">
+          Thank you, {name.split(" ")[0]}. The KoFi team will call you within 3 working
+          days to check your ID and skills.
         </p>
       </div>
     );
   }
 
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+
+    if (name.trim().length < 3) return setError("Enter your full name.");
+    if (!/^7[2389]\d{7}$/.test(phone.replace(/\s+/g, "").replace(/^0/, "")))
+      return setError("Enter a valid MTN or Airtel number, like 788 123 456.");
+    if (skills.length === 0) return setError("Choose at least one skill.");
+    if (areas.length === 0) return setError("Choose at least one area where you work.");
+    if (!experience) return setError("Choose your experience.");
+    if (workType === "TEAM" && !(Number(teamSize) >= 2))
+      return setError("Enter your team size (2 or more).");
+
+    startSaving(async () => {
+      const result = await applyAsFundi({
+        name,
+        phone,
+        skills,
+        areas,
+        experience,
+        workType,
+        teamSize: workType === "TEAM" ? Number(teamSize) : undefined,
+        cooperative,
+      });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setDone(true);
+    });
+  }
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-2xl bg-white/60 p-6 sm:p-8">
-      <h2 className="text-3xl">Apply to join</h2>
-
-      <label htmlFor="name" className="mt-8 block text-sm font-medium">
-        Full name
-      </label>
-      <input
-        id="name"
-        type="text"
-        autoComplete="name"
-        placeholder="e.g. Jean Bosco Habimana"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        className={inputClass}
-      />
-
-      <label htmlFor="join-phone" className="mt-6 block text-sm font-medium">
-        Phone number
-      </label>
-      <div className="mt-2 flex items-center rounded-xl border border-ink/15 bg-white/60 focus-within:border-ink">
-        <span className="border-r border-ink/10 px-4 text-sm text-ink/60">+250</span>
-        <input
-          id="join-phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="78 123 4567"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          className="w-full bg-transparent px-4 py-3 text-sm outline-none placeholder:text-ink/30"
-        />
+    <form
+      onSubmit={submit}
+      noValidate
+      className="grid gap-6 rounded-3xl border border-ink/10 bg-white p-8"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="name" className="text-sm font-medium">
+            Full name
+          </label>
+          <input
+            id="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            className={field}
+          />
+        </div>
+        <div>
+          <label htmlFor="phone" className="text-sm font-medium">
+            Phone number
+          </label>
+          <div className="mt-2 flex items-center rounded-2xl border border-ink/15 focus-within:border-ink/50">
+            <span className="border-r border-ink/10 px-4 py-3 text-ink/60">+250</span>
+            <input
+              id="phone"
+              type="tel"
+              inputMode="numeric"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="788 123 456"
+              className="min-w-0 flex-1 bg-transparent px-4 py-3 text-base outline-none"
+            />
+          </div>
+        </div>
       </div>
 
-      <p className="mt-6 text-sm font-medium">
-        Skills <span className="text-ink/40">(choose all that apply)</span>
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {skills.map((skill) => (
-          <button
-            key={skill}
-            type="button"
-            onClick={() => toggleSkill(skill)}
-            className={chipClass(chosenSkills.includes(skill))}
-          >
-            {skill}
-          </button>
-        ))}
+      <fieldset>
+        <legend className="text-sm font-medium">Your skills</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SKILLS.map((skill) => (
+            <Chip
+              key={skill}
+              label={skill}
+              selected={skills.includes(skill)}
+              onClick={() => setSkills(toggle(skills, skill))}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="text-sm font-medium">Areas where you can work</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {AREAS.map((area) => (
+            <Chip
+              key={area}
+              label={area}
+              selected={areas.includes(area)}
+              onClick={() => setAreas(toggle(areas, area))}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <div>
+        <label htmlFor="experience" className="text-sm font-medium">
+          Experience
+        </label>
+        <select
+          id="experience"
+          value={experience}
+          onChange={(e) => setExperience(e.target.value)}
+          className={field}
+        >
+          <option value="">Choose one</option>
+          {EXPERIENCE.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <label htmlFor="join-area" className="mt-6 block text-sm font-medium">
-        Where do you work?
-      </label>
-      <input
-        id="join-area"
-        type="text"
-        placeholder="e.g. Kicukiro, Remera"
-        value={area}
-        onChange={(event) => setArea(event.target.value)}
-        className={inputClass}
-      />
+      <fieldset>
+        <legend className="text-sm font-medium">How do you work?</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {[
+            { value: "SOLO", label: "Alone" },
+            { value: "TEAM", label: "With a team" },
+          ].map((item) => (
+            <label
+              key={item.value}
+              className={`cursor-pointer rounded-2xl border px-4 py-3 text-center text-sm font-medium transition-colors ${
+                workType === item.value
+                  ? "border-ink bg-ink text-white"
+                  : "border-ink/15 hover:border-ink/40"
+              }`}
+            >
+              <input
+                type="radio"
+                name="workType"
+                value={item.value}
+                checked={workType === item.value}
+                onChange={() => setWorkType(item.value as "SOLO" | "TEAM")}
+                className="sr-only"
+              />
+              {item.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
-      <p className="mt-6 text-sm font-medium">Experience</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {experienceLevels.map((level) => (
-          <button
-            key={level}
-            type="button"
-            onClick={() => setExperience(level)}
-            className={chipClass(experience === level)}
-          >
-            {level}
-          </button>
-        ))}
-      </div>
+      {workType === "TEAM" && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="teamSize" className="text-sm font-medium">
+              Team size
+            </label>
+            <input
+              id="teamSize"
+              type="number"
+              min={2}
+              max={50}
+              value={teamSize}
+              onChange={(e) => setTeamSize(e.target.value)}
+              className={field}
+            />
+          </div>
+          <div>
+            <label htmlFor="cooperative" className="text-sm font-medium">
+              Cooperative <span className="font-normal text-ink/50">(optional)</span>
+            </label>
+            <input
+              id="cooperative"
+              value={cooperative}
+              onChange={(e) => setCooperative(e.target.value)}
+              className={field}
+            />
+          </div>
+        </div>
+      )}
 
-      <p className="mt-6 text-sm font-medium">How do you work?</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {workTypes.map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => setWorkType(type)}
-            className={chipClass(workType === type)}
-          >
-            {type}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="mt-6 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <button
         type="submit"
-        className="mt-8 w-full rounded-full bg-ink py-3 text-sm text-cream transition-colors hover:bg-ink/85"
+        disabled={saving}
+        className="flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-white transition hover:bg-ink/85 disabled:opacity-60"
       >
+        {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         Send application
       </button>
-      <p className="mt-3 text-center text-xs text-ink/50">
-        No smartphone? Call us and we will help you apply.
-      </p>
     </form>
   );
 }

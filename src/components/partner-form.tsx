@@ -1,209 +1,231 @@
 "use client";
 
-import { useState } from "react";
-import { Check } from "lucide-react";
-import { AREAS, type Area, type MaterialCategory } from "@/lib/types";
+import { useState, useTransition } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { applyAsPartner } from "@/lib/actions/applications";
+import { AREAS } from "@/lib/types";
+import { DELIVERY_TIMES } from "@/lib/validation";
 
-const categories: MaterialCategory[] = ["Paint", "Plumbing", "Electrical", "Tiles"];
-
-// MTN (78, 79) and Airtel (72, 73) numbers, without +250 or 0
-const RWANDA_PHONE = /^7[2389]\d{7}$/;
-
-const inputClass =
-  "mt-2 w-full rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-sm outline-none placeholder:text-ink/30 focus:border-ink";
-
-const chipClass = (selected: boolean) =>
-  `rounded-full px-4 py-2 text-sm transition-colors ${
-    selected
-      ? "bg-ink text-cream"
-      : "border border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
-  }`;
-
-function toggle<T>(list: T[], item: T) {
-  return list.includes(item) ? list.filter((value) => value !== item) : [...list, item];
-}
+const field =
+  "mt-2 w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-base outline-none focus:border-ink/50";
 
 export function PartnerForm() {
   const [shopName, setShopName] = useState("");
-  const [owner, setOwner] = useState("");
+  const [ownerName, setOwnerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [location, setLocation] = useState<Area | "">("");
-  const [deliversTo, setDeliversTo] = useState<Area[]>([]);
-  const [sells, setSells] = useState<MaterialCategory[]>([]);
-  const [ownDelivery, setOwnDelivery] = useState("");
-  const [error, setError] = useState("");
+  const [location, setLocation] = useState("");
+  const [address, setAddress] = useState("");
+  const [deliversTo, setDeliversTo] = useState<string[]>([]);
+  const [deliveryFee, setDeliveryFee] = useState("2000");
+  const [deliveryTime, setDeliveryTime] = useState<string>(DELIVERY_TIMES[0]);
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [saving, startSaving] = useTransition();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const number = phone.replace(/\D/g, "").replace(/^(250|0)/, "");
-
-    if (shopName.trim().length < 2) {
-      setError("Enter your shop's name.");
-      return;
-    }
-    if (owner.trim().length < 3) {
-      setError("Enter the owner's full name.");
-      return;
-    }
-    if (!RWANDA_PHONE.test(number)) {
-      setError("Enter a valid MTN or Airtel number, like 78 123 4567.");
-      return;
-    }
-    if (!location) {
-      setError("Where is your shop?");
-      return;
-    }
-    if (deliversTo.length === 0) {
-      setError("Choose at least one area you can deliver to.");
-      return;
-    }
-    if (sells.length === 0) {
-      setError("Choose what you sell.");
-      return;
-    }
-    if (!ownDelivery) {
-      setError("Tell us if you have your own delivery.");
-      return;
-    }
-
-    setError("");
-    // TODO (backend): save the application for the KoFi team to review
-    setDone(true);
-  }
+  const toggleArea = (area: string) =>
+    setDeliversTo((list) =>
+      list.includes(area) ? list.filter((item) => item !== area) : [...list, area],
+    );
 
   if (done) {
     return (
-      <div className="rounded-2xl bg-white/60 p-6 sm:p-8">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-cream">
-          <Check size={18} strokeWidth={1.5} />
-        </span>
-        <h2 className="mt-6 text-3xl">Thank you, {owner.split(" ")[0]}</h2>
-        <p className="mt-2 text-sm text-ink/60">
-          Our team will call you and visit {shopName} to set things up.
+      <div className="rounded-3xl border border-ink/10 bg-white p-8 text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12" strokeWidth={1.5} aria-hidden="true" />
+        <h2 className="mt-4 text-2xl">Application received</h2>
+        <p className="mt-2 text-ink/70">
+          Thank you. The KoFi team will call {ownerName.split(" ")[0]} within 3 working days
+          to visit {shopName} and set up your product list.
         </p>
       </div>
     );
   }
 
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+
+    if (shopName.trim().length < 2) return setError("Enter the shop name.");
+    if (ownerName.trim().length < 3) return setError("Enter the owner's full name.");
+    if (!/^7[2389]\d{7}$/.test(phone.replace(/\s+/g, "").replace(/^0/, "")))
+      return setError("Enter a valid MTN or Airtel number, like 788 123 456.");
+    if (!location) return setError("Choose where the shop is.");
+    if (address.trim().length < 5) return setError("Add the shop's street address.");
+    if (deliversTo.length === 0) return setError("Choose at least one delivery area.");
+
+    startSaving(async () => {
+      const result = await applyAsPartner({
+        shopName,
+        ownerName,
+        phone,
+        location,
+        address,
+        deliversTo,
+        deliveryFee: Number(deliveryFee),
+        deliveryTime,
+      });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setDone(true);
+    });
+  }
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-2xl bg-white/60 p-6 sm:p-8">
-      <h2 className="text-3xl">Apply as a partner</h2>
+    <form
+      onSubmit={submit}
+      noValidate
+      className="grid gap-6 rounded-3xl border border-ink/10 bg-white p-8"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="shopName" className="text-sm font-medium">
+            Shop name
+          </label>
+          <input
+            id="shopName"
+            value={shopName}
+            onChange={(e) => setShopName(e.target.value)}
+            className={field}
+          />
+        </div>
+        <div>
+          <label htmlFor="ownerName" className="text-sm font-medium">
+            Owner&apos;s full name
+          </label>
+          <input
+            id="ownerName"
+            value={ownerName}
+            onChange={(e) => setOwnerName(e.target.value)}
+            autoComplete="name"
+            className={field}
+          />
+        </div>
+      </div>
 
-      <label htmlFor="shop-name" className="mt-8 block text-sm font-medium">
-        Shop name
-      </label>
-      <input
-        id="shop-name"
-        type="text"
-        placeholder="e.g. Amahoro Hardware"
-        value={shopName}
-        onChange={(event) => setShopName(event.target.value)}
-        className={inputClass}
-      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="phone" className="text-sm font-medium">
+            Phone number
+          </label>
+          <div className="mt-2 flex items-center rounded-2xl border border-ink/15 focus-within:border-ink/50">
+            <span className="border-r border-ink/10 px-4 py-3 text-ink/60">+250</span>
+            <input
+              id="phone"
+              type="tel"
+              inputMode="numeric"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="788 123 456"
+              className="min-w-0 flex-1 bg-transparent px-4 py-3 text-base outline-none"
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="location" className="text-sm font-medium">
+            Shop area
+          </label>
+          <select
+            id="location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className={field}
+          >
+            <option value="">Choose the area</option>
+            {AREAS.map((area) => (
+              <option key={area} value={area}>
+                {area}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
 
-      <label htmlFor="owner" className="mt-6 block text-sm font-medium">
-        Owner&apos;s full name
-      </label>
-      <input
-        id="owner"
-        type="text"
-        autoComplete="name"
-        placeholder="e.g. Marie Claire Mukeshimana"
-        value={owner}
-        onChange={(event) => setOwner(event.target.value)}
-        className={inputClass}
-      />
-
-      <label htmlFor="partner-phone" className="mt-6 block text-sm font-medium">
-        Phone number
-      </label>
-      <div className="mt-2 flex items-center rounded-xl border border-ink/15 bg-white/60 focus-within:border-ink">
-        <span className="border-r border-ink/10 px-4 text-sm text-ink/60">+250</span>
+      <div>
+        <label htmlFor="address" className="text-sm font-medium">
+          Street address
+        </label>
         <input
-          id="partner-phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="78 123 4567"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          className="w-full bg-transparent px-4 py-3 text-sm outline-none placeholder:text-ink/30"
+          id="address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="KG 11 Ave, next to the market"
+          className={field}
         />
       </div>
 
-      <label htmlFor="shop-location" className="mt-6 block text-sm font-medium">
-        Where is your shop?
-      </label>
-      <select
-        id="shop-location"
-        value={location}
-        onChange={(event) => setLocation(event.target.value as Area | "")}
-        className={inputClass}
-      >
-        <option value="">Choose an area</option>
-        {AREAS.map((area) => (
-          <option key={area} value={area}>
-            {area}
-          </option>
-        ))}
-      </select>
+      <fieldset>
+        <legend className="text-sm font-medium">Areas you deliver to</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {AREAS.map((area) => {
+            const selected = deliversTo.includes(area);
+            return (
+              <button
+                key={area}
+                type="button"
+                onClick={() => toggleArea(area)}
+                aria-pressed={selected}
+                className={`rounded-full px-4 py-2 text-sm transition-colors ${
+                  selected
+                    ? "bg-ink text-white"
+                    : "border border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink"
+                }`}
+              >
+                {area}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
-      <p className="mt-6 text-sm font-medium">
-        You can deliver to <span className="text-ink/40">(choose all that apply)</span>
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {AREAS.map((area) => (
-          <button
-            key={area}
-            type="button"
-            onClick={() => setDeliversTo(toggle(deliversTo, area))}
-            className={chipClass(deliversTo.includes(area))}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="deliveryFee" className="text-sm font-medium">
+            Delivery fee (RWF)
+          </label>
+          <input
+            id="deliveryFee"
+            type="number"
+            min={0}
+            step={500}
+            value={deliveryFee}
+            onChange={(e) => setDeliveryFee(e.target.value)}
+            className={field}
+          />
+        </div>
+        <div>
+          <label htmlFor="deliveryTime" className="text-sm font-medium">
+            Delivery time
+          </label>
+          <select
+            id="deliveryTime"
+            value={deliveryTime}
+            onChange={(e) => setDeliveryTime(e.target.value)}
+            className={field}
           >
-            {area}
-          </button>
-        ))}
+            {DELIVERY_TIMES.map((time) => (
+              <option key={time} value={time}>
+                {time}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <p className="mt-6 text-sm font-medium">What do you sell?</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {categories.map((category) => (
-          <button
-            key={category}
-            type="button"
-            onClick={() => setSells(toggle(sells, category))}
-            className={chipClass(sells.includes(category))}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
-
-      <p className="mt-6 text-sm font-medium">Do you have your own delivery?</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {["Yes", "No, I need help"].map((answer) => (
-          <button
-            key={answer}
-            type="button"
-            onClick={() => setOwnDelivery(answer)}
-            className={chipClass(ownDelivery === answer)}
-          >
-            {answer}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="mt-6 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <button
         type="submit"
-        className="mt-8 w-full rounded-full bg-ink py-3 text-sm text-cream transition-colors hover:bg-ink/85"
+        disabled={saving}
+        className="flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-white transition hover:bg-ink/85 disabled:opacity-60"
       >
+        {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         Send application
       </button>
-      <p className="mt-3 text-center text-xs text-ink/50">
-        Free to join. You only pay a small fee on orders you receive.
-      </p>
     </form>
   );
 }

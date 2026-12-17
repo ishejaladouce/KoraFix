@@ -1,37 +1,43 @@
 import type { Metadata } from "next";
+import { Store, Truck, Wallet } from "lucide-react";
 import { PartnerForm } from "@/components/partner-form";
 
 export const metadata: Metadata = {
-  title: "Partner shops — KoFi",
-  description: "Sell materials to customers across Kigali, with sure payment after delivery.",
+  title: "Partner shops",
+  description: "Sell building materials to KoFi customers in Kigali.",
 };
 
-const reasons = [
-  { title: "New customers", text: "Homes across Kigali order from you through KoFi." },
-  { title: "Sure payment", text: "Customers pay first. We pay you by MoMo after delivery." },
-  { title: "Simple", text: "Get orders by WhatsApp or the shop portal. No new tools needed." },
+const benefits = [
+  { icon: Store, title: "New customers", text: "Homeowners and fundis order from your shop." },
+  { icon: Truck, title: "You set delivery", text: "Choose your areas, fee and delivery time." },
+  { icon: Wallet, title: "Safe payment", text: "Customers pay first. You get paid on delivery." },
 ];
 
 export default function PartnersPage() {
   return (
-    <main className="mx-auto grid max-w-6xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-2 md:py-20">
+    <main className="mx-auto grid max-w-6xl gap-10 px-6 pt-12 pb-24 md:pt-16 lg:grid-cols-[1fr_560px] lg:gap-16">
       <div>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">For shops</p>
-        <h1 className="mt-4 text-5xl leading-[1.05]">Sell more with KoFi</h1>
-        <p className="mt-4 max-w-md text-ink/60">
-          Become a partner shop and supply materials for jobs near you.
+        <p className="text-xs font-medium tracking-[0.18em] text-taupe uppercase">
+          For hardware shops
         </p>
-
-        <div className="mt-10 max-w-md space-y-6">
-          {reasons.map((reason) => (
-            <div key={reason.title} className="border-t border-ink/10 pt-5">
-              <h2 className="text-2xl">{reason.title}</h2>
-              <p className="mt-1 text-sm text-ink/60">{reason.text}</p>
-            </div>
+        <h1 className="mt-2 text-4xl md:text-5xl">Sell your materials on KoFi</h1>
+        <p className="mt-4 max-w-md text-lg leading-relaxed text-ink/70">
+          Apply in 2 minutes. We visit your shop, then your products go online.
+        </p>
+        <ul className="mt-8 grid max-w-md gap-6">
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-beige">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block font-medium">{title}</span>
+                <span className="block text-ink/70">{text}</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-
       <PartnerForm />
     </main>
   );
