@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import { MaterialsShop } from "@/components/materials-shop";
+import { Page, PageHeader } from "@/components/ui/layout";
+import { getCatalog } from "@/lib/queries/catalog";
 
 export const metadata: Metadata = {
-  title: "Materials — KoFi",
-  description: "Buy quality materials from trusted shops, delivered to your site.",
+  title: "Materials",
+  description: "Buy paint, pipes, cables and tiles from checked shops in Kigali, delivered to your home.",
 };
 
-export default function MaterialsPage() {
+export default async function MaterialsPage() {
+  const shops = await getCatalog();
   return (
-    <main className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-20">
-      <MaterialsShop />
-    </main>
+    <Page>
+      <PageHeader eyebrow="Materials" title="Everything for the job, delivered">
+        <p>Order from checked hardware shops in Kigali. The price you see is the price you pay.</p>
+      </PageHeader>
+      <MaterialsShop shops={shops} />
+    </Page>
   );
 }

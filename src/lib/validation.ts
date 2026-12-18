@@ -57,3 +57,30 @@ export function parseFutureDate(value: string): Date | null {
   today.setUTCHours(0, 0, 0, 0);
   return date < today ? null : date;
 }
+
+export const PAY_METHODS = ["MOMO", "AIRTEL_MONEY"] as const;
+export type PayMethodValue = (typeof PAY_METHODS)[number];
+
+export const PRODUCT_CATEGORIES = ["Paint", "Plumbing", "Electrical", "Tiles", "Tools"] as const;
+
+/** Checks that a number belongs to the chosen mobile money network */
+export function checkPayPhone(
+  method: string,
+  input: string,
+): { ok: true; phone: string; method: PayMethodValue } | { ok: false; error: string } {
+  if (!isOneOf(PAY_METHODS, method)) {
+    return { ok: false, error: "Choose MTN MoMo or Airtel Money." };
+  }
+  const phone = toRwandaPhone(input);
+  const matches = phone && (method === "MOMO" ? /^\+2507[89]/ : /^\+2507[23]/).test(phone);
+  if (!matches) {
+    return {
+      ok: false,
+      error:
+        method === "MOMO"
+          ? "Enter an MTN number that starts with 078 or 079."
+          : "Enter an Airtel number that starts with 072 or 073.",
+    };
+  }
+  return { ok: true, phone, method: method as PayMethodValue };
+}

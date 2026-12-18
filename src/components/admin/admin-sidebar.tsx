@@ -1,69 +1,109 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import {
   ArrowLeft,
   CreditCard,
   HardHat,
   LayoutDashboard,
+  LogOut,
   Package,
   Store,
   TrendingUp,
   Wrench,
 } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { authClient } from "@/lib/auth-client";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
   { href: "/admin/jobs", label: "Jobs", icon: Wrench },
-  { href: "/admin/fundis", label: "Fundis", icon: HardHat },
   { href: "/admin/orders", label: "Orders", icon: Package },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/fundis", label: "Fundis", icon: HardHat },
   { href: "/admin/shops", label: "Shops", icon: Store },
+  { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
 ];
+
+const quiet =
+  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white";
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On phones the menu scrolls sideways: keep the current page in view
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (nav && current) nav.scrollTo({ left: current.offsetLeft - nav.clientWidth / 2 + current.offsetWidth / 2 });
+  }, [pathname]);
+
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
+  async function logOut() {
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
   return (
-    <aside className="bg-ink text-cream lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
-      <div className="px-5 py-5 lg:px-6 lg:py-8">
-        <Link href="/admin" className="font-serif text-xl tracking-tight">
-          KoFi
-          <span className="ml-2 font-sans text-xs uppercase tracking-[0.2em] text-cream/50">
-            Admin
-          </span>
+    <aside className="on-dark sticky top-0 z-40 bg-ink text-white lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col">
+      <div className="flex items-center justify-between px-5 pt-4 pb-3 lg:px-6 lg:pt-8 lg:pb-8">
+        <Link href="/admin" aria-label="KoFi admin" className="flex rounded-lg">
+          <Logo note="Admin" />
         </Link>
+        <div className="flex lg:hidden">
+          <Link href="/" aria-label="Back to website" className="flex h-11 w-11 items-center justify-center rounded-full">
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={logOut}
+            aria-label="Log out"
+            className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-full"
+          >
+            <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0">
-        {items.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-              isActive(href)
-                ? "bg-cream/10 text-cream"
-                : "text-cream/60 hover:bg-cream/5 hover:text-cream"
-            }`}
-          >
-            <Icon size={18} strokeWidth={1.5} />
-            {label}
-          </Link>
-        ))}
+      <nav
+        ref={navRef}
+        aria-label="Admin"
+        className="relative flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0"
+      >
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = isActive(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors lg:gap-3 ${
+                active ? "bg-white font-medium text-ink" : "text-white/75 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+              {label}
+            </Link>
+          );
+        })}
       </nav>
 
-      <div className="hidden border-t border-cream/10 px-6 py-5 lg:block">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-sm text-cream/60 transition-colors hover:text-cream"
-        >
-          <ArrowLeft size={16} strokeWidth={1.5} />
+      <div className="hidden border-t border-white/10 p-3 lg:block">
+        <Link href="/" className={quiet}>
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           Back to website
         </Link>
+        <button type="button" onClick={logOut} className={`${quiet} w-full`}>
+          <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+          Log out
+        </button>
       </div>
     </aside>
   );

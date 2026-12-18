@@ -1,101 +1,97 @@
 "use client";
 
-import { useState } from "react";
-import { Check, MapPin, Phone } from "lucide-react";
-import { formatRwf } from "@/data/services";
-import type { Job, JobStatus } from "@/lib/types";
-import { StatusBadge } from "@/components/status-badge";
+import { MapPin, Phone, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CodeForm } from "@/components/code-form";
+import { JobBadge } from "@/components/status-badge";
+import { toast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form";
+import { Avatar, cardClass } from "@/components/ui/layout";
+import { useAction } from "@/components/use-action";
+import { finishJob, startJob } from "@/lib/actions/fundi";
+import { formatDay, formatPhone, formatRwf, initialsOf } from "@/lib/format";
+import type { FundiJob } from "@/lib/queries/fundi";
+import { SLOT_LABEL } from "@/lib/status";
 
-export function ActiveJob({ job }: { job: Job }) {
-  const [status, setStatus] = useState<JobStatus>(job.status);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-
-  function confirmCode(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // TODO (backend): the server checks the code, never the browser
-    if (code !== job.completionCode) {
-      setError("That code is not right. Ask the customer to check their KoFi account.");
-      return;
-    }
-    setError("");
-    setStatus("completed");
-  }
+export function ActiveJob({ job }: { job: FundiJob }) {
+  const { pending, error, run } = useAction();
+  const paid = job.payments.some((payment) => payment.status === "HELD");
+  const started = job.status === "IN_PROGRESS";
 
   return (
-    <div className="rounded-2xl bg-white/60 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <article className={`${cardClass} p-5 sm:p-7`}>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div>
-          <h3 className="text-2xl">{job.title}</h3>
-          <p className="mt-1 text-sm text-ink/60">
-            {job.date} · {job.slot}
+          <h3 className="text-xl sm:text-2xl">{job.title}</h3>
+          <p className="mt-1 text-ink/65">
+            {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()}
             {job.price ? ` · ${formatRwf(job.price)}` : ""}
           </p>
         </div>
-        <StatusBadge status={status} />
+        <JobBadge status={job.status} />
       </div>
 
-      <div className="mt-4 space-y-1 text-sm text-ink/70">
-        <p>{job.customerName}</p>
-        <p className="flex items-center gap-1.5">
-          <MapPin size={14} strokeWidth={1.5} />
-          {job.area}
-          {job.address ? `, ${job.address}` : ""}
-        </p>
-        <a
-          href={`tel:${job.customerPhone.replace(/\s/g, "")}`}
-          className="flex items-center gap-1.5 underline-offset-4 hover:underline"
-        >
-          <Phone size={14} strokeWidth={1.5} />
-          {job.customerPhone}
-        </a>
-      </div>
-
-      {status === "assigned" && (
-        <button
-          type="button"
-          onClick={() => setStatus("in_progress")}
-          className="mt-6 rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
-        >
-          Start job
-        </button>
-      )}
-
-      {status === "in_progress" && (
-        <form onSubmit={confirmCode} noValidate className="mt-6 border-t border-ink/10 pt-6">
-          <label htmlFor={`code-${job.id}`} className="text-sm font-medium">
-            Finished? Ask the customer for their 4-digit code.
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              id={`code-${job.id}`}
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="0000"
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              className="w-32 rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-center tracking-[0.4em] outline-none placeholder:text-ink/20 focus:border-ink"
-            />
-            <button
-              type="submit"
-              className="rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
-            >
-              Confirm
-            </button>
+      <div className="mt-5 grid gap-4 rounded-2xl border border-ink/15 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div className="flex items-start gap-3">
+          <Avatar initials={initialsOf(job.customerName)} />
+          <div className="min-w-0">
+            <p className="font-medium">{job.customerName}</p>
+            <p className="flex items-start gap-1.5 text-ink/70">
+              <MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+              {[job.address, job.area].filter(Boolean).join(", ")}
+            </p>
           </div>
-          {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
-        </form>
-      )}
+        </div>
+        <a
+          href={`tel:${job.customerPhone}`}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/20 px-5 text-sm font-medium transition hover:border-ink"
+        >
+          <Phone className="h-4 w-4" aria-hidden="true" />
+          {formatPhone(job.customerPhone)}
+        </a>
+        {job.note && <p className="text-ink/80 sm:col-span-2">“{job.note}”</p>}
+      </div>
 
-      {status === "completed" && (
-        <p className="mt-6 flex items-center gap-2 text-sm">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-cream">
-            <Check size={12} strokeWidth={1.5} />
-          </span>
-          Job complete. {job.price ? formatRwf(job.price) : "Your payment"} is on its way to your MoMo.
-        </p>
-      )}
-    </div>
+      <p className="mt-4 flex items-start gap-2.5 text-sm text-ink/75">
+        {paid ? (
+          <>
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            The customer has paid. KoFi holds the money until you finish.
+          </>
+        ) : (
+          <>
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            The customer has not paid yet. We show you here when the money arrives.
+          </>
+        )}
+      </p>
+
+      <div className="mt-5 grid justify-items-start gap-3">
+        {started ? (
+          <div className="w-full">
+            <CodeForm
+              id={`code-${job.id}`}
+              label="Finished? Ask the customer for their 4-digit code."
+              button="Finish job"
+              pending={pending}
+              error={error}
+              onSubmit={(code) =>
+                run(
+                  () => finishJob(job.id, code),
+                  () => toast("Well done! The job is complete."),
+                )
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <Button pending={pending} onClick={() => run(() => startJob(job.id))}>
+              Start job
+            </Button>
+            <FormError>{error}</FormError>
+          </>
+        )}
+      </div>
+    </article>
   );
 }

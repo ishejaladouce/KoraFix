@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/logo";
+import { container } from "@/components/ui/layout";
 
 const columns = [
   {
@@ -9,6 +11,7 @@ const columns = [
     links: [
       { href: "/services", label: "Quick fixes" },
       { href: "/quote", label: "Get a quote" },
+      { href: "/materials", label: "Materials" },
     ],
   },
   {
@@ -22,10 +25,13 @@ const columns = [
     title: "Help",
     links: [
       { href: "/help", label: "FAQ" },
-      { href: "/contact", label: "Contact" },
+      { href: "/contact", label: "Contact us" },
     ],
   },
 ];
+
+const linkClass =
+  "inline-flex min-h-9 items-center text-sm text-white/80 transition-colors hover:text-white";
 
 export function SiteFooter() {
   const pathname = usePathname();
@@ -34,42 +40,48 @@ export function SiteFooter() {
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <footer className="bg-ink text-cream">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-4">
-        <div>
-          <Link href="/" className="font-serif text-xl tracking-tight">
-            KoFi
+    <footer className="on-dark bg-ink text-white">
+      <div className={`${container} grid grid-cols-2 gap-x-6 gap-y-10 pt-16 pb-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]`}>
+        <div className="col-span-2 md:col-span-1">
+          <Link href="/" aria-label="KoFi home" className="rounded-lg">
+            <Logo />
           </Link>
-          <p className="mt-3 max-w-xs text-sm text-cream/60">
-            Trusted fundis for your home in Kigali.
+          <p className="mt-4 max-w-60 text-sm leading-relaxed text-white/70">
+            Verified fundis, fair prices and safe payments for homes in Kigali.
           </p>
         </div>
 
         {columns.map((column) => (
-          <div key={column.title}>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
+          <nav key={column.title} aria-label={column.title}>
+            <p className="text-xs font-medium tracking-[0.18em] text-white/60 uppercase">
               {column.title}
             </p>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-3">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-cream/70 transition-colors hover:text-cream"
-                  >
+                  <Link href={link.href} className={linkClass}>
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         ))}
       </div>
 
-      <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-cream/50 sm:flex-row sm:justify-between sm:px-8">
-          <p>© 2026 KoFi. All rights reserved.</p>
-          <p>Kigali, Rwanda</p>
+      <div className="border-t border-white/10">
+        <div
+          className={`${container} flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-5 pr-20 text-white/70 md:pr-24 xl:pr-8`}
+        >
+          <p className="text-sm">© 2026 KoFi · Kigali, Rwanda</p>
+          <div className="flex gap-6">
+            <Link href="/privacy" className={linkClass}>
+              Privacy
+            </Link>
+            <Link href="/terms" className={linkClass}>
+              Terms
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

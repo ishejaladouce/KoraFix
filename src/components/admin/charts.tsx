@@ -1,123 +1,98 @@
 "use client";
 
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import type { Point } from "@/data/analytics";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { Point } from "@/lib/queries/admin";
 
-const INK = "#161616";
-const TAUPE = "#a8987f";
-const GRID = "rgba(22, 22, 22, 0.07)";
-const axisTick = { fontSize: 11, fill: "rgba(22, 22, 22, 0.5)" };
+const INK = "#111111";
+const MUTED = "rgba(17, 17, 17, 0.65)";
+const axisTick = { fontSize: 12, fill: MUTED };
 
 const tooltipStyle = {
   contentStyle: {
     background: "#ffffff",
-    border: "1px solid rgba(22, 22, 22, 0.1)",
-    borderRadius: 12,
-    fontSize: 12,
-    boxShadow: "0 8px 24px rgba(22, 22, 22, 0.06)",
+    border: "1px solid rgba(17, 17, 17, 0.1)",
+    borderRadius: 14,
+    fontSize: 13,
+    boxShadow: "0 8px 24px rgba(17, 17, 17, 0.08)",
   },
-  labelStyle: { color: INK, fontWeight: 500, marginBottom: 4 },
+  labelStyle: { color: INK, fontWeight: 500, marginBottom: 2 },
   itemStyle: { color: INK },
-  cursor: { fill: "rgba(168, 152, 127, 0.12)" },
+  cursor: { fill: "#f4f1ea" },
 };
 
 const rwf = (value: number) => `RWF ${value.toLocaleString("en-US")}`;
-const short = (value: number) => (value >= 1000 ? `${Math.round(value / 1000)}k` : String(value));
+const short = (value: number) =>
+  value >= 1_000_000 ? `${value / 1_000_000}M` : value >= 1000 ? `${value / 1000}k` : String(value);
 
-/** Change over time: an area chart */
-export function TrendChart({ data, name }: { data: Point[]; name: string }) {
+/** The same numbers as text, for screen readers */
+function HiddenTable({ data, name, money }: { data: Point[]; name: string; money?: boolean }) {
   return (
-    <ResponsiveContainer width="100%" height={260} initialDimension={{ width: 600, height: 260 }}>
-      <AreaChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-        <defs>
-          <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={TAUPE} stopOpacity={0.35} />
-            <stop offset="100%" stopColor={TAUPE} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} minTickGap={24} />
-        <YAxis tick={axisTick} tickLine={false} axisLine={false} width={40} allowDecimals={false} />
-        <Tooltip {...tooltipStyle} cursor={{ stroke: TAUPE, strokeDasharray: "4 4" }} />
-        <Area
-          type="monotone"
-          dataKey="value"
-          name={name}
-          stroke={INK}
-          strokeWidth={2}
-          fill="url(#trendFill)"
-          activeDot={{ r: 4, fill: INK }}
-        />
-      </AreaChart>
-    </ResponsiveContainer>
+    <table className="sr-only">
+      <caption>{name}</caption>
+      <tbody>
+        {data.map((point) => (
+          <tr key={point.label}>
+            <th scope="row">{point.label}</th>
+            <td>{money ? rwf(point.value) : point.value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
-/** One value per week: a column chart */
-export function ColumnChart({ data, name, money }: { data: Point[]; name: string; money?: boolean }) {
+/** One value per week */
+export function WeekChart({ data, name, money }: { data: Point[]; name: string; money?: boolean }) {
   return (
-    <ResponsiveContainer width="100%" height={260} initialDimension={{ width: 600, height: 260 }}>
-      <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} />
-        <YAxis
-          tick={axisTick}
-          tickLine={false}
-          axisLine={false}
-          width={40}
-          allowDecimals={false}
-          tickFormatter={(value: number) => (money ? short(value) : String(value))}
-        />
-        <Tooltip
-          {...tooltipStyle}
-          formatter={(value) => [money ? rwf(Number(value)) : String(value), name]}
-        />
-        <Bar dataKey="value" name={name} fill={INK} radius={[6, 6, 0, 0]} maxBarSize={36} />
-      </BarChart>
-    </ResponsiveContainer>
+    <>
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={240} initialDimension={{ width: 600, height: 240 }}>
+          <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} accessibilityLayer={false}>
+            <CartesianGrid stroke="rgba(17, 17, 17, 0.08)" vertical={false} />
+            <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} minTickGap={8} />
+            <YAxis
+              tick={axisTick}
+              tickLine={false}
+              axisLine={false}
+              width={money ? 46 : 28}
+              allowDecimals={false}
+              tickFormatter={(value: number) => (money ? short(value) : String(value))}
+            />
+            <Tooltip
+              {...tooltipStyle}
+              labelFormatter={(label) => `Week of ${label}`}
+              formatter={(value) => [money ? rwf(Number(value)) : String(value), name]}
+            />
+            <Bar dataKey="value" name={name} fill={INK} radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <HiddenTable data={data} name={name} money={money} />
+    </>
   );
 }
 
-/** A ranking: horizontal bars, biggest first */
-export function RankedBars({ data, name }: { data: Point[]; name: string }) {
-  const sorted = [...data].sort((a, b) => b.value - a.value);
-
+/** A ranking, biggest first. Plain HTML, so long names always fit. */
+export function RankedBars({ data, money }: { data: Point[]; money?: boolean }) {
+  if (data.length === 0) {
+    return <p className="rounded-2xl bg-cream p-5 text-ink/70">Nothing to show yet.</p>;
+  }
+  const most = Math.max(...data.map((point) => point.value), 1);
   return (
-    <ResponsiveContainer
-      width="100%"
-      height={sorted.length * 44}
-      initialDimension={{ width: 500, height: sorted.length * 44 }}
-    >
-      <BarChart data={sorted} layout="vertical" margin={{ top: 0, right: 32, left: 0, bottom: 0 }}>
-        <XAxis type="number" hide />
-        <YAxis
-          type="category"
-          dataKey="label"
-          tick={{ fontSize: 12, fill: INK }}
-          tickLine={false}
-          axisLine={false}
-          width={150}
-        />
-        <Tooltip {...tooltipStyle} formatter={(value) => [String(value), name]} />
-        <Bar
-          dataKey="value"
-          name={name}
-          fill={INK}
-          radius={[0, 6, 6, 0]}
-          barSize={14}
-          label={{ position: "right", fontSize: 11, fill: "rgba(22, 22, 22, 0.6)" }}
-        />
-      </BarChart>
-    </ResponsiveContainer>
+    <ol className="grid gap-4">
+      {data.map((point) => (
+        <li key={point.label}>
+          <p className="flex justify-between gap-4 text-sm">
+            <span>{point.label}</span>
+            <span className="shrink-0 font-medium tabular-nums">
+              {money ? rwf(point.value) : point.value}
+            </span>
+          </p>
+          <div className="mt-1.5 h-2 rounded-full bg-cream" aria-hidden="true">
+            <div className="h-2 rounded-full bg-ink" style={{ width: `${(point.value / most) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

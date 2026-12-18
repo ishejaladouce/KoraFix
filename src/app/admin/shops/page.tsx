@@ -1,29 +1,64 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AdminPageHeader, DataTable, td } from "@/components/admin/ui";
-import { shops } from "@/data/sample";
-import { formatRwf } from "@/data/services";
+import { Store } from "lucide-react";
+import { DecideButtons } from "@/components/admin/decide-buttons";
+import { type AdminSearchParams, AdminPageHeader, AdminSkeleton, Cell, DataTable, ListToolbar, Row, readFilter } from "@/components/admin/ui";
+import { Badge } from "@/components/status-badge";
+import { formatPhone, formatRwf, plural } from "@/lib/format";
+import { listShops } from "@/lib/queries/admin";
+import { APPLICATION_LABEL } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Shops" };
 
-export default function AdminShopsPage() {
+const filters = Object.entries(APPLICATION_LABEL).map(([value, label]) => ({ value, label }));
+
+export default function AdminShopsPage({ searchParams }: { searchParams: AdminSearchParams }) {
+  return (
+    <Suspense fallback={<AdminSkeleton />}>
+      <Content searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Content({ searchParams }: { searchParams: AdminSearchParams }) {
+  const filter = await readFilter(searchParams);
+  const { rows, counts } = await listShops(filter);
+
   return (
     <>
-      <AdminPageHeader title="Shops" description={`${shops.length} partner shops and where they deliver.`} />
-
-      <DataTable head={["Shop", "Location", "Delivers to", "Delivery", "Status"]}>
-        {shops.map((shop) => (
-          <tr key={shop.id}>
-            <td className={td}>
+      <AdminPageHeader title="Shops" description="Partner hardware shops. Approving opens their shop portal." />
+      <ListToolbar path="/admin/shops" filters={filters} counts={counts} {...filter} placeholder="Search shops" />
+      <DataTable icon={Store} empty={rows.length === 0} head={["Shop", "Location", "Delivers to", "Delivery", "Activity", "Status"]}>
+        {rows.map((shop) => (
+          <Row key={shop.id}>
+            <Cell label="Shop" main>
               <p className="font-medium">{shop.name}</p>
-              <p className="text-xs text-ink/50">{shop.phone}</p>
-            </td>
-            <td className={td}>{shop.location}</td>
-            <td className={td}>{shop.deliversTo.join(", ")}</td>
-            <td className={td}>
-              {formatRwf(shop.deliveryFee)} · {shop.deliveryTime}
-            </td>
-            <td className={`${td} text-xs`}>{shop.verified ? "Verified" : "Pending"}</td>
-          </tr>
+              <p className="text-sm text-ink/65">
+                {shop.ownerName && `${shop.ownerName} · `}
+                {formatPhone(shop.phone)}
+              </p>
+            </Cell>
+            <Cell label="Location">
+              <p>{shop.location}</p>
+              {shop.address && <p className="text-ink/65">{shop.address}</p>}
+            </Cell>
+            <Cell label="Delivers to">{shop.deliversTo.join(", ")}</Cell>
+            <Cell label="Delivery">
+              <p>{formatRwf(shop.deliveryFee)}</p>
+              <p className="text-ink/65">{shop.deliveryTime}</p>
+            </Cell>
+            <Cell label="Activity">
+              <p>{plural(shop._count.products, "product")}</p>
+              <p className="text-ink/65">{plural(shop._count.orders, "order")}</p>
+            </Cell>
+            <Cell label="Status">
+              {shop.status === "APPROVED" ? (
+                <Badge tone="solid">Approved</Badge>
+              ) : (
+                <DecideButtons kind="shop" id={shop.id} name={shop.name} rejected={shop.status === "REJECTED"} />
+              )}
+            </Cell>
+          </Row>
         ))}
       </DataTable>
     </>

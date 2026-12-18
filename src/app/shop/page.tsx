@@ -1,85 +1,146 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Store } from "lucide-react";
+import { Banknote, Hourglass, Inbox, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { NoProfile } from "@/components/no-profile";
 import { ShopOrderCard } from "@/components/shop-order-card";
-import { StockList } from "@/components/stock-list";
-import { formatRwf } from "@/data/services";
-import { CURRENT_SHOP_ID, getShop, orders, payments, products } from "@/data/sample";
-import type { OrderStatus } from "@/lib/types";
+import { OrderBadge, PaymentBadge } from "@/components/status-badge";
+import { AddProduct, StockList } from "@/components/stock-list";
+import { ButtonLink } from "@/components/ui/button";
+import {
+  DashboardSkeleton,
+  EmptyState,
+  Page,
+  PageHeader,
+  SectionTitle,
+  StatGrid,
+  cardClass,
+} from "@/components/ui/layout";
+import { formatDay, formatRwf, plural, shortRef } from "@/lib/format";
+import { getShopPortal } from "@/lib/queries/shop";
+import { requireRole } from "@/lib/session";
 
-export const metadata: Metadata = {
-  title: "Shop portal — KoFi",
-};
+export const metadata: Metadata = { title: "Shop portal", robots: { index: false } };
 
-const statusOrder: OrderStatus[] = ["placed", "confirmed", "out_for_delivery", "delivered", "rejected"];
+const OPEN = ["PLACED", "CONFIRMED", "OUT_FOR_DELIVERY"];
 
 export default function ShopPage() {
-  const shop = getShop(CURRENT_SHOP_ID);
+  return (
+    <Page>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <ShopPortal />
+      </Suspense>
+    </Page>
+  );
+}
 
-  if (!shop) {
-    notFound();
+async function ShopPortal() {
+  const user = await requireRole("/shop", "SHOP", "ADMIN");
+  const portal = await getShopPortal(user.id);
+  if (!portal) return <NoProfile portal="shop" isAdmin={user.role === "ADMIN"} />;
+
+  const { shop, orders } = portal;
+
+  if (shop.status !== "APPROVED") {
+    return (
+      <>
+        <PageHeader eyebrow="Shop portal" title={shop.name} />
+        <div className="mt-10">
+          <EmptyState
+            icon={Hourglass}
+            title={shop.status === "PENDING" ? "We are checking your shop" : "Your shop was not approved"}
+            action={
+              <ButtonLink href="/contact" variant="outline">
+                Contact KoFi
+              </ButtonLink>
+            }
+          >
+            {shop.status === "PENDING"
+              ? "When your shop is approved, you can add products and receive orders here."
+              : "Talk to us if you think this is a mistake."}
+          </EmptyState>
+        </div>
+      </>
+    );
   }
 
-  const shopOrders = orders
-    .filter((order) => order.shopId === shop.id)
-    .sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status));
-  const orderIds = shopOrders.map((order) => order.id);
-  const shopPayments = payments.filter(
-    (payment) => payment.kind === "materials" && orderIds.includes(payment.refId),
-  );
-  const paidOut = shopPayments.filter((p) => p.status === "released").reduce((sum, p) => sum + p.amount, 0);
-  const waiting = shopPayments.filter((p) => p.status === "held").reduce((sum, p) => sum + p.amount, 0);
-  const newOrders = shopOrders.filter((order) => order.status === "placed").length;
-  const shopProducts = products.filter((product) => product.shopId === shop.id);
-
-  const stats = [
-    { label: "New orders", value: String(newOrders), note: "Confirm them quickly" },
-    { label: "Waiting", value: formatRwf(waiting), note: "Paid after delivery" },
-    { label: "Paid out", value: formatRwf(paidOut), note: "Sent to your MoMo" },
-  ];
+  const open = orders
+    .filter((order) => OPEN.includes(order.status))
+    .sort((a, b) => OPEN.indexOf(a.status) - OPEN.indexOf(b.status));
+  const closed = orders.filter((order) => !OPEN.includes(order.status));
+  const total = (status: string, list = orders) =>
+    list
+      .flatMap((order) => order.payments)
+      .filter((payment) => payment.status === status)
+      .reduce((sum, payment) => sum + payment.amount, 0);
+  const count = (status: string) => orders.filter((order) => order.status === status).length;
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">Shop portal</p>
-      <h1 className="mt-4 text-5xl leading-[1.05]">{shop.name}</h1>
-      <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink/60">
-        <Store size={14} strokeWidth={1.5} />
-        {shop.location} · {shop.deliveryTime} delivery · {formatRwf(shop.deliveryFee)}
-      </p>
-      <p className="mt-1 text-sm text-ink/60">Delivers to {shop.deliversTo.join(", ")}</p>
+    <>
+      <AutoRefresh />
+      <PageHeader eyebrow="Shop portal" title={shop.name}>
+        <p>
+          {shop.deliveryTime} delivery for {formatRwf(shop.deliveryFee)} to {shop.deliversTo.join(", ")}
+        </p>
+      </PageHeader>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-white/60 p-6">
-            <p className="text-xs text-ink/50">{stat.label}</p>
-            <p className="mt-2 font-serif text-3xl">{stat.value}</p>
-            <p className="mt-1 text-xs text-ink/50">{stat.note}</p>
-          </div>
-        ))}
+      <div className="mt-10">
+        <StatGrid
+          stats={[
+            { label: "New orders", value: String(count("PLACED")), note: "Waiting for you", icon: Inbox },
+            { label: "On the road", value: String(count("OUT_FOR_DELIVERY")), note: "With your driver", icon: Truck },
+            { label: "Held for you", value: formatRwf(total("HELD", open)), note: "Released on delivery", icon: ShieldCheck },
+            { label: "Paid out", value: formatRwf(total("RELEASED")), note: "From delivered orders", icon: Banknote },
+          ]}
+        />
       </div>
 
       <section className="mt-16">
-        <h2 className="text-3xl">Orders</h2>
-        {shopOrders.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/50">No orders yet.</p>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {shopOrders.map((order) => (
-              <ShopOrderCard key={order.id} order={order} />
+        <SectionTitle title="Orders to prepare" note="Confirm, send, then type the customer's code on delivery." />
+        <div className="mt-6 grid gap-5">
+          {open.length > 0 ? (
+            open.map((order) => <ShopOrderCard key={order.id} order={order} />)
+          ) : (
+            <EmptyState icon={PackageCheck} title="All orders are done">
+              Keep this page open. New orders appear by themselves.
+            </EmptyState>
+          )}
+        </div>
+      </section>
+
+      <section id="products" className="mt-16">
+        <SectionTitle title="My products" note="Customers can only order what is in stock." />
+        <div className="mt-6 grid justify-items-start gap-5 *:last:w-full">
+          <AddProduct />
+          <StockList products={shop.products} />
+        </div>
+      </section>
+
+      {closed.length > 0 && (
+        <section className="mt-16">
+          <SectionTitle title="Past orders" />
+          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+            {closed.map((order) => (
+              <li key={order.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-5 sm:px-7">
+                <div>
+                  <p className="font-medium">{order.customerName}</p>
+                  <p className="text-sm text-ink/65">
+                    Order {shortRef(order.id)} · {formatDay(order.deliveryDate)} ·{" "}
+                    {plural(order.items.reduce((sum, item) => sum + item.quantity, 0), "item")} ·{" "}
+                    {formatRwf(order.items.reduce((sum, item) => sum + item.price * item.quantity, order.deliveryFee))}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {order.payments[0] && (
+                    <PaymentBadge status={order.payments[0].status} closed={order.status === "REJECTED"} />
+                  )}
+                  <OrderBadge status={order.status} />
+                </div>
+              </li>
             ))}
-          </div>
-        )}
-      </section>
-
-      <section className="mt-16">
-        <h2 className="text-3xl">Products and stock</h2>
-        <p className="mt-2 text-sm text-ink/60">Customers can only order items that are in stock.</p>
-        <StockList products={shopProducts} />
-      </section>
-
-      <p className="mt-16 text-center text-xs text-ink/50">
-        Prefer WhatsApp? You get every order there too, and can reply to confirm.
-      </p>
-    </main>
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

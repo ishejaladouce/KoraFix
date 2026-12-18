@@ -1,44 +1,44 @@
 import type { Metadata } from "next";
 import { Store, Truck, Wallet } from "lucide-react";
 import { PartnerForm } from "@/components/partner-form";
+import { ReasonList } from "@/components/ui/aside";
+import { Page, PageHeader } from "@/components/ui/layout";
 
 export const metadata: Metadata = {
   title: "Partner shops",
-  description: "Sell building materials to KoFi customers in Kigali.",
+  description: "Sell your building materials to homes across Kigali with KoFi.",
 };
-
-const benefits = [
-  { icon: Store, title: "New customers", text: "Homeowners and fundis order from your shop." },
-  { icon: Truck, title: "You set delivery", text: "Choose your areas, fee and delivery time." },
-  { icon: Wallet, title: "Safe payment", text: "Customers pay first. You get paid on delivery." },
-];
 
 export default function PartnersPage() {
   return (
-    <main className="mx-auto grid max-w-6xl gap-10 px-6 pt-12 pb-24 md:pt-16 lg:grid-cols-[1fr_560px] lg:gap-16">
-      <div>
-        <p className="text-xs font-medium tracking-[0.18em] text-taupe uppercase">
-          For hardware shops
-        </p>
-        <h1 className="mt-2 text-4xl md:text-5xl">Sell your materials on KoFi</h1>
-        <p className="mt-4 max-w-md text-lg leading-relaxed text-ink/70">
-          Apply in 2 minutes. We visit your shop, then your products go online.
-        </p>
-        <ul className="mt-8 grid max-w-md gap-6">
-          {benefits.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex gap-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-beige">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block font-medium">{title}</span>
-                <span className="block text-ink/70">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+    <Page className="grid items-start gap-10 lg:grid-cols-[1fr_35rem] lg:gap-16">
+      <div className="lg:sticky lg:top-24">
+        <PageHeader eyebrow="For hardware shops" title="Sell to homes across Kigali">
+          Apply in 2 minutes. We check your shop, then you add your products.
+        </PageHeader>
+        <div className="mt-9">
+          <ReasonList
+            reasons={[
+              {
+                icon: Store,
+                title: "New customers",
+                text: "Homeowners with a repair find your products and order online.",
+              },
+              {
+                icon: Truck,
+                title: "You set the delivery",
+                text: "Choose your areas, your fee and your delivery time.",
+              },
+              {
+                icon: Wallet,
+                title: "Safe payment",
+                text: "KoFi holds the customer's money and releases it when the order arrives.",
+              },
+            ]}
+          />
+        </div>
       </div>
       <PartnerForm />
-    </main>
+    </Page>
   );
 }

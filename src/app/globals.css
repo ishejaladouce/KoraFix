@@ -9,11 +9,33 @@
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-outfit), system-ui, sans-serif;
   --font-heading: var(--font-outfit), system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px rgb(17 17 17 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(17 17 17 / 0.04), 0 16px 40px rgb(17 17 17 / 0.1);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -22,11 +44,68 @@
     font-family: var(--font-heading);
     font-weight: 600;
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  /* Our own arrow, with space around it */
+  select {
+    appearance: none;
+    padding-right: 2.75rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+    background-size: 1.15rem;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: white;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 3px;
-    border-radius: 4px;
+  }
+
+  /* On black areas the focus ring must be light */
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-beige);
+  }
+
+  /* Inputs show focus with a ring, so no second outline */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+
+  /* Hide the default arrow on FAQ rows */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

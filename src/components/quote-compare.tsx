@@ -1,98 +1,98 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { BadgeCheck, Check, Star } from "lucide-react";
-import { formatRwf } from "@/data/services";
-import type { Fundi, Quote } from "@/lib/types";
+import { BadgeCheck, Star } from "lucide-react";
+import { Badge } from "@/components/status-badge";
+import { toast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm";
+import { FormError } from "@/components/ui/form";
+import { Avatar } from "@/components/ui/layout";
+import { useAction } from "@/components/use-action";
+import { acceptQuote, declineQuote } from "@/lib/actions/jobs";
+import { formatRwf, initialsOf, plural } from "@/lib/format";
 
-type Offer = {
-  quote: Quote;
-  fundi: Fundi;
+export type Offer = {
+  id: string;
+  amount: number;
+  days: number;
+  message: string;
+  materials: { name: string; quantity: string }[];
+  fundi: { name: string; rating: number; jobsDone: number; teamSize: number | null };
+  tags: string[];
 };
 
 export function QuoteCompare({ offers }: { offers: Offer[] }) {
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const chosen = offers.find((offer) => offer.quote.id === chosenId);
-
-  if (chosen) {
-    return (
-      <div className="mt-6 rounded-2xl bg-white/60 p-6 sm:p-8">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-cream">
-          <Check size={18} strokeWidth={1.5} />
-        </span>
-        <h3 className="mt-4 text-2xl">You chose {chosen.fundi.name}</h3>
-        <p className="mt-2 text-sm text-ink/60">
-          We let them know. Next, buy the materials they listed so everything is
-          ready on the day.
-        </p>
-
-        <ul className="mt-4 space-y-1 text-sm text-ink/70">
-          {chosen.quote.materials.map((material) => (
-            <li key={material.name}>
-              {material.name} — {material.quantity}
-            </li>
-          ))}
-        </ul>
-
-        <Link
-          href="/materials"
-          className="mt-6 inline-block rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
-        >
-          Buy materials
-        </Link>
-      </div>
-    );
-  }
+  const { pending, error, run } = useAction();
 
   return (
-    <div className="mt-6 grid gap-4 md:grid-cols-2">
-      {offers.map(({ quote, fundi }) => (
-        <div key={quote.id} className="flex flex-col justify-between rounded-2xl bg-white/60 p-6">
-          <div>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="flex items-center gap-1.5 font-medium">
-                  {fundi.name}
-                  {fundi.verified && (
-                    <BadgeCheck size={16} strokeWidth={1.5} className="text-taupe" aria-label="Verified" />
+    <div className="grid gap-4">
+      <div className={`grid gap-4 ${offers.length > 1 ? "lg:grid-cols-2" : ""}`}>
+        {offers.map(({ id, amount, days, message, materials, fundi, tags }) => (
+          <article key={id} className="flex flex-col rounded-2xl border border-ink/15 p-5 sm:p-6">
+            <div className="flex items-start gap-3">
+              <Avatar initials={initialsOf(fundi.name)} />
+              <div className="min-w-0 flex-1">
+                <h4 className="flex items-center gap-1.5 font-medium">
+                  <span className="truncate">{fundi.name}</span>
+                  <BadgeCheck className="h-4 w-4 shrink-0" aria-label="Verified fundi" />
+                </h4>
+                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-sm text-ink/65">
+                  {fundi.jobsDone > 0 ? (
+                    <>
+                      <Star className="h-3.5 w-3.5 fill-ink text-ink" aria-hidden="true" />
+                      {fundi.rating.toFixed(1)} · {plural(fundi.jobsDone, "job")}
+                    </>
+                  ) : (
+                    "New on KoFi"
                   )}
+                  {fundi.teamSize ? ` · Team of ${fundi.teamSize}` : ""}
                 </p>
-                <p className="mt-1 flex items-center gap-1 text-xs text-ink/50">
-                  <Star size={12} strokeWidth={1.5} className="fill-ink text-ink" />
-                  {fundi.rating.toFixed(1)} · {fundi.jobsDone} jobs
-                  {fundi.workType === "team" && ` · Team of ${fundi.teamSize}`}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="font-serif text-2xl">{formatRwf(quote.amount)}</p>
-                <p className="text-xs text-ink/50">{quote.days} days · labour</p>
               </div>
             </div>
 
-            <p className="mt-4 text-sm text-ink/70">“{quote.message}”</p>
+            <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="font-heading text-3xl font-semibold tracking-tight">{formatRwf(amount)}</p>
+              <p className="text-sm text-ink/65">{plural(days, "day")} of work</p>
+            </div>
+            {tags.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <Badge key={tag}>{tag}</Badge>
+                ))}
+              </div>
+            )}
 
-            <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.2em] text-taupe">
-              Materials needed
-            </p>
-            <ul className="mt-2 space-y-1 text-sm text-ink/60">
-              {quote.materials.map((material) => (
-                <li key={material.name}>
-                  {material.name} — {material.quantity}
-                </li>
-              ))}
-            </ul>
-          </div>
+            <p className="mt-4 leading-relaxed text-ink/80">“{message}”</p>
+            {materials.length > 0 && (
+              <div className="mt-4 rounded-2xl bg-cream p-4 text-sm">
+                <p className="font-medium">Materials you need to buy</p>
+                <ul className="mt-2 grid gap-1 text-ink/75">
+                  {materials.map((row) => (
+                    <li key={row.name} className="flex justify-between gap-4">
+                      <span>{row.name}</span>
+                      <span className="shrink-0">{row.quantity}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-          <button
-            type="button"
-            onClick={() => setChosenId(quote.id)} // TODO (backend): accept the quote
-            className="mt-6 w-full rounded-full bg-ink py-3 text-sm text-cream transition-colors hover:bg-ink/85"
-          >
-            Choose this offer
-          </button>
-        </div>
-      ))}
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+              <Button size="sm" disabled={pending} onClick={() => run(() => acceptQuote(id), () => toast(`${fundi.name} is your fundi`))}>
+                Accept this quote
+              </Button>
+              <ConfirmButton
+                label="Decline"
+                question="Decline it?"
+                confirmLabel="Yes"
+                pending={pending}
+                onConfirm={() => run(() => declineQuote(id), () => toast("Quote declined"))}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+      <FormError>{error}</FormError>
     </div>
   );
 }

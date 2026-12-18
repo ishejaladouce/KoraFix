@@ -1,40 +1,44 @@
 import type { Metadata } from "next";
+import { MapPin, ShieldCheck, Star } from "lucide-react";
 import { JoinForm } from "@/components/join-form";
+import { ReasonList } from "@/components/ui/aside";
+import { Page, PageHeader } from "@/components/ui/layout";
 
 export const metadata: Metadata = {
-  title: "Join as a fundi — KoFi",
-  description: "Get steady jobs in Kigali, fair pay and a chance to grow your skills.",
+  title: "Join as a fundi",
+  description: "Get repair jobs near you in Kigali, with clear prices and safe payment.",
 };
-
-const reasons = [
-  { title: "Jobs by SMS", text: "No app needed. We send jobs to your phone." },
-  { title: "Fair pay", text: "Clear prices. Materials are paid by the customer." },
-  { title: "Grow", text: "Earn badges and certificates as you work." },
-];
 
 export default function JoinPage() {
   return (
-    <main className="mx-auto grid max-w-6xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-2 md:py-20">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">
-          For fundis
-        </p>
-        <h1 className="mt-4 text-5xl leading-[1.05]">Work with KoFi</h1>
-        <p className="mt-4 max-w-md text-ink/60">
-          Steady jobs from customers who trust you.
-        </p>
-
-        <div className="mt-10 max-w-md space-y-6">
-          {reasons.map((reason) => (
-            <div key={reason.title} className="border-t border-ink/10 pt-5">
-              <h2 className="text-2xl">{reason.title}</h2>
-              <p className="mt-1 text-sm text-ink/60">{reason.text}</p>
-            </div>
-          ))}
+    <Page className="grid items-start gap-10 lg:grid-cols-[1fr_35rem] lg:gap-16">
+      <div className="lg:sticky lg:top-24">
+        <PageHeader eyebrow="For fundis" title="Good work deserves steady jobs">
+          Join the verified fundis of Kigali. It is free to apply.
+        </PageHeader>
+        <div className="mt-9">
+          <ReasonList
+            reasons={[
+              {
+                icon: MapPin,
+                title: "Jobs near you",
+                text: "See jobs that match your skills, in the areas you choose.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Safe payment",
+                text: "KoFi holds the customer's money while you work. It is yours when the job is done.",
+              },
+              {
+                icon: Star,
+                title: "Build your name",
+                text: "Every good job adds to your rating, so more customers choose you.",
+              },
+            ]}
+          />
         </div>
       </div>
-
       <JoinForm />
-    </main>
+    </Page>
   );
 }

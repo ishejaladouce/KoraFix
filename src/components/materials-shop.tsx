@@ -1,94 +1,121 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Minus, Plus, Store } from "lucide-react";
-import { formatRwf } from "@/data/services";
-import { products, shopsForArea } from "@/data/sample";
-import { AREAS, type Area, type MaterialCategory } from "@/lib/types";
+import { PackageOpen, Plus, Store, Truck } from "lucide-react";
+import { CategoryIcon } from "@/components/category-icon";
 import { CheckoutPanel } from "@/components/checkout-panel";
+import { Quantity } from "@/components/quantity";
+import { buttonClass } from "@/components/ui/button";
+import { chipClass, inputClass } from "@/components/ui/form";
+import { EmptyState } from "@/components/ui/layout";
+import { updateCart, useCart } from "@/lib/cart";
+import { formatRwf, plural } from "@/lib/format";
+import type { CatalogShop } from "@/lib/queries/catalog";
+import { AREAS } from "@/lib/types";
 
-const categories: MaterialCategory[] = ["Paint", "Plumbing", "Electrical", "Tiles"];
+export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
+  const cart = useCart();
+  const [category, setCategory] = useState("All");
 
-export function MaterialsShop() {
-  const [area, setArea] = useState<Area | "">("");
-  const [shopId, setShopId] = useState("");
-  const [category, setCategory] = useState<MaterialCategory | "All">("All");
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const area = cart.area;
+  const available = area ? shops.filter((shop) => shop.deliversTo.includes(area)) : shops;
+  const shop = available.find((item) => item.id === cart.shopId) ?? available[0];
+  const categories = ["All", ...new Set(shop?.products.map((product) => product.category))];
+  const activeCategory = categories.includes(category) ? category : "All";
+  const shown = shop?.products.filter(
+    (product) => activeCategory === "All" || product.category === activeCategory,
+  );
 
-  const availableShops = area ? shopsForArea(area) : [];
-  const shop = availableShops.find((item) => item.id === shopId) ?? availableShops[0];
-  const shopProducts = shop ? products.filter((product) => product.shopId === shop.id) : [];
-  const shown =
-    category === "All"
-      ? shopProducts
-      : shopProducts.filter((product) => product.category === category);
+  const quantities = (shop && cart.items[shop.id]) || {};
+  // Only items the shop still has, so old carts can't cause surprises
+  const lines = (shop?.products ?? []).flatMap((product) =>
+    product.inStock && quantities[product.id] ? [{ product, quantity: quantities[product.id] }] : [],
+  );
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
 
-  function chooseArea(value: Area | "") {
-    setArea(value);
-    setShopId("");
-    setCart({});
-  }
-
-  function chooseShop(id: string) {
-    setShopId(id);
-    setCart({});
-  }
-
-  function changeQuantity(id: string, amount: number) {
-    setCart((current) => {
-      const next = { ...current, [id]: (current[id] ?? 0) + amount };
-      if (next[id] <= 0) delete next[id];
-      return next;
+  function setQuantity(productId: string, quantity: number) {
+    if (!shop) return;
+    updateCart((current) => {
+      const next = { ...current.items[shop.id] };
+      if (quantity > 0) next[productId] = quantity;
+      else delete next[productId];
+      return { ...current, shopId: shop.id, items: { ...current.items, [shop.id]: next } };
     });
   }
 
+  const setArea = (value: string) => updateCart((current) => ({ ...current, area: value }));
+
   return (
-    <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_340px]">
-      {/* Left: area, shops, products */}
-      <div>
-        <label htmlFor="delivery-area" className="block text-sm font-medium">
-          Where should we deliver?
-        </label>
-        <select
-          id="delivery-area"
-          value={area}
-          onChange={(event) => chooseArea(event.target.value as Area | "")}
-          className="mt-2 w-full max-w-xs rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-sm outline-none focus:border-ink"
-        >
-          <option value="">Choose your area</option>
-          {AREAS.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
+    <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
+      <div className="min-w-0">
+        <div className="flex flex-col gap-4 rounded-3xl bg-beige p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <label htmlFor="delivery-area" className="flex items-center gap-3 font-medium">
+            <Truck className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            Where should we deliver?
+          </label>
+          <select
+            id="delivery-area"
+            value={area}
+            onChange={(event) => setArea(event.target.value)}
+            className={`${inputClass} sm:max-w-56`}
+          >
+            <option value="">All areas</option>
+            {AREAS.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        </div>
 
-        {area && availableShops.length === 0 && (
-          <p className="mt-6 text-sm text-ink/60">
-            No partner shop delivers to {area} yet. We are adding more shops soon.
-          </p>
-        )}
-
-        {area && shop && (
+        {!shop ? (
+          <div className="mt-6">
+            <EmptyState
+              icon={Store}
+              title={area ? `No shop delivers to ${area} yet` : "No shops yet"}
+              action={
+                area && (
+                  <button type="button" onClick={() => setArea("")} className={buttonClass({ variant: "outline" })}>
+                    See all shops
+                  </button>
+                )
+              }
+            >
+              We are adding more partner shops. Try another area for now.
+            </EmptyState>
+          </div>
+        ) : (
           <>
-            <p className="mt-10 text-sm font-medium">Shops that deliver to {area}</p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {availableShops.map((item) => {
-                const selected = item.id === shop.id;
+            <h2 className="mt-10 text-2xl">Choose a shop</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {available.map((item) => {
+                const active = item.id === shop.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => chooseShop(item.id)}
-                    className={`flex items-center gap-3 rounded-2xl px-5 py-3 text-left transition-colors ${
-                      selected ? "bg-ink text-cream" : "bg-white/60 hover:bg-white"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setCategory("All");
+                      updateCart((current) => ({ ...current, shopId: item.id }));
+                    }}
+                    className={`flex items-center gap-4 rounded-3xl border p-5 text-left transition ${
+                      active ? "border-ink bg-ink text-white" : "border-ink/10 bg-white hover:border-ink/40"
                     }`}
                   >
-                    <Store size={18} strokeWidth={1.5} />
-                    <span>
-                      <span className="block text-sm font-medium">{item.name}</span>
-                      <span className={`block text-xs ${selected ? "text-cream/60" : "text-ink/50"}`}>
-                        {item.location} · {item.deliveryTime} · {formatRwf(item.deliveryFee)} delivery
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                        active ? "bg-white/10" : "bg-beige"
+                      }`}
+                    >
+                      <Store className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-medium">{item.name}</span>
+                      <span className={`mt-0.5 block text-sm ${active ? "text-white/75" : "text-ink/65"}`}>
+                        {item.location} · {item.deliveryTime}
+                      </span>
+                      <span className={`block text-sm ${active ? "text-white/75" : "text-ink/65"}`}>
+                        {formatRwf(item.deliveryFee)} delivery
                       </span>
                     </span>
                   </button>
@@ -96,102 +123,107 @@ export function MaterialsShop() {
               })}
             </div>
 
-            <div className="mt-10 flex gap-2 overflow-x-auto pb-2">
-              {(["All", ...categories] as const).map((item) => (
+            <div
+              className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+              role="group"
+              aria-label="Filter by category"
+            >
+              {categories.map((item) => (
                 <button
                   key={item}
                   type="button"
+                  aria-pressed={activeCategory === item}
                   onClick={() => setCategory(item)}
-                  className={`shrink-0 rounded-full px-5 py-2 text-sm transition-colors ${
-                    category === item
-                      ? "bg-ink text-cream"
-                      : "border border-ink/15 text-ink/70 hover:border-ink hover:text-ink"
-                  }`}
+                  className={chipClass(activeCategory === item)}
                 >
                   {item}
                 </button>
               ))}
             </div>
 
-            {shown.length === 0 && (
-              <p className="mt-8 text-sm text-ink/50">
-                This shop has no {category.toLowerCase()} items yet.
-              </p>
+            {shown?.length ? (
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {shown.map((product) => {
+                  const quantity = product.inStock ? (quantities[product.id] ?? 0) : 0;
+                  return (
+                    <li
+                      key={product.id}
+                      className={`flex flex-col rounded-3xl border bg-white p-5 transition ${
+                        quantity > 0 ? "border-ink" : "border-ink/10"
+                      }`}
+                    >
+                      <div
+                        className={`flex h-24 items-center justify-center rounded-2xl bg-cream ${
+                          product.inStock ? "text-ink" : "text-ink/30"
+                        }`}
+                      >
+                        <CategoryIcon category={product.category} className="h-8 w-8" />
+                      </div>
+                      <h3 className="mt-4 text-lg leading-snug">{product.name}</h3>
+                      <p className="mt-1 text-sm text-ink/65">{product.unit}</p>
+                      <p className="mt-3 font-medium">{formatRwf(product.price)}</p>
+                      <div className="mt-auto pt-4">
+                        {!product.inStock ? (
+                          <p className="flex min-h-10 items-center justify-center rounded-full bg-ink/5 text-sm text-ink/65">
+                            Out of stock
+                          </p>
+                        ) : quantity > 0 ? (
+                          <Quantity
+                            name={product.name}
+                            value={quantity}
+                            onChange={(value) => setQuantity(product.id, value)}
+                            wide
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label={`Add ${product.name}`}
+                            onClick={() => setQuantity(product.id, 1)}
+                            className={buttonClass({ size: "sm", variant: "outline" }, "w-full")}
+                          >
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            Add
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mt-5">
+                <EmptyState icon={PackageOpen} title="Nothing here yet">
+                  This shop has no products in this category.
+                </EmptyState>
+              </div>
             )}
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {shown.map((product) => {
-                const quantity = cart[product.id] ?? 0;
-
-                return (
-                  <div
-                    key={product.id}
-                    className={`flex flex-col justify-between rounded-2xl bg-white/60 p-6 ${
-                      product.inStock ? "" : "opacity-50"
-                    }`}
-                  >
-                    <div>
-                      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-taupe">
-                        {product.category}
-                      </p>
-                      <h3 className="mt-3 text-xl">{product.name}</h3>
-                      <p className="mt-1 text-sm text-ink/50">{product.unit}</p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-ink/10 pt-4">
-                      <p className="text-sm font-medium">{formatRwf(product.price)}</p>
-
-                      {!product.inStock ? (
-                        <span className="text-xs text-ink/60">Out of stock</span>
-                      ) : quantity === 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => changeQuantity(product.id, 1)}
-                          className="rounded-full bg-ink px-4 py-2 text-xs text-cream transition-colors hover:bg-ink/85"
-                        >
-                          Add
-                        </button>
-                      ) : (
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => changeQuantity(product.id, -1)}
-                            aria-label={`Remove one ${product.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 hover:border-ink"
-                          >
-                            <Minus size={14} strokeWidth={1.5} />
-                          </button>
-                          <span className="w-4 text-center text-sm">{quantity}</span>
-                          <button
-                            type="button"
-                            onClick={() => changeQuantity(product.id, 1)}
-                            aria-label={`Add one ${product.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-cream hover:bg-ink/85"
-                          >
-                            <Plus size={14} strokeWidth={1.5} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </>
         )}
       </div>
 
-      {/* Right: order panel, or a hint before an area is chosen */}
-      {area && shop ? (
-        <CheckoutPanel shop={shop} area={area} cart={cart} />
-      ) : (
-        <aside className="h-fit rounded-2xl bg-white/60 p-6">
-          <MapPin size={20} strokeWidth={1.5} />
-          <h2 className="mt-4 text-2xl">Your order</h2>
-          <p className="mt-2 text-sm text-ink/50">
-            Choose your area to see shops and prices.
-          </p>
-        </aside>
+      {shop && (
+        <CheckoutPanel
+          key={shop.id}
+          shop={shop}
+          area={area && shop.deliversTo.includes(area) ? area : ""}
+          lines={lines}
+          subtotal={subtotal}
+          onArea={setArea}
+          onQuantity={setQuantity}
+          onOrdered={() =>
+            updateCart((current) => ({ ...current, items: { ...current.items, [shop.id]: {} } }))
+          }
+        />
+      )}
+
+      {/* Always-visible summary on phones */}
+      {shop && count > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 animate-rise border-t border-ink/10 bg-white/95 p-3 backdrop-blur lg:hidden">
+          <a href="#checkout" className={buttonClass({}, "w-full justify-between whitespace-nowrap")}>
+            <span>Review order · {plural(count, "item")}</span>
+            <span>{formatRwf(subtotal + shop.deliveryFee)}</span>
+          </a>
+        </div>
       )}
     </div>
   );

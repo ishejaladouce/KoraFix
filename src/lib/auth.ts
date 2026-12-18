@@ -26,6 +26,15 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24, // refresh once a day
   },
 
+  // Limits are counted per internet connection, and many people can share one
+  // Wi-Fi. Every code still stops working after 3 wrong tries.
+  rateLimit: {
+    customRules: {
+      "/get-session": false, // only reads who is logged in
+      "/phone-number/*": { window: 60, max: 60 },
+    },
+  },
+
   plugins: [
     phoneNumber({
       otpLength: 6,

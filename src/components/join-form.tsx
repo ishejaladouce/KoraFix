@@ -1,36 +1,50 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { PhoneInput } from "@/components/phone-input";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Field, FormError, chipClass, choiceClass, inputClass } from "@/components/ui/form";
+import { SuccessPanel, panelClass } from "@/components/ui/panel";
+import { useAction } from "@/components/use-action";
 import { applyAsFundi } from "@/lib/actions/applications";
+import { firstName } from "@/lib/format";
 import { AREAS } from "@/lib/types";
-import { EXPERIENCE, SKILLS } from "@/lib/validation";
+import { EXPERIENCE, SKILLS, toRwandaPhone } from "@/lib/validation";
 
-const field =
-  "mt-2 w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-base outline-none focus:border-ink/50";
-
-function Chip({
-  label,
-  selected,
-  onClick,
+/** Choose several from a list */
+export function ChipPicker({
+  legend,
+  options,
+  value,
+  onChange,
 }: {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
+  legend: string;
+  options: readonly string[];
+  value: string[];
+  onChange: (value: string[]) => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`rounded-full px-4 py-2 text-sm transition-colors ${
-        selected
-          ? "bg-ink text-white"
-          : "border border-ink/15 text-ink/70 hover:border-ink/40 hover:text-ink"
-      }`}
-    >
-      {label}
-    </button>
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">
+        {legend} <span className="font-normal text-ink/65">(choose one or more)</span>
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((item) => {
+          const active = value.includes(item);
+          return (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(active ? value.filter((other) => other !== item) : [...value, item])}
+              className={chipClass(active)}
+            >
+              {item}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
@@ -43,216 +57,122 @@ export function JoinForm() {
   const [workType, setWorkType] = useState<"SOLO" | "TEAM">("SOLO");
   const [teamSize, setTeamSize] = useState("");
   const [cooperative, setCooperative] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const [saving, startSaving] = useTransition();
-
-  const toggle = (list: string[], value: string) =>
-    list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+  const { pending, error, setError, run } = useAction();
 
   if (done) {
     return (
-      <div className="rounded-3xl border border-ink/10 bg-white p-8 text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12" strokeWidth={1.5} aria-hidden="true" />
-        <h2 className="mt-4 text-2xl">Application received</h2>
-        <p className="mt-2 text-ink/70">
-          Thank you, {name.split(" ")[0]}. The KoFi team will call you within 3 working
-          days to check your ID and skills.
+      <SuccessPanel title="Application received" actions={<ButtonLink href="/">Back to home</ButtonLink>}>
+        <p>
+          Thank you, {firstName(name)}. We will call you within 3 working days to check your ID and
+          skills. After that, log in with this phone number to see job offers.
         </p>
-      </div>
+      </SuccessPanel>
     );
   }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
-
+    const team = workType === "TEAM";
     if (name.trim().length < 3) return setError("Enter your full name.");
-    if (!/^7[2389]\d{7}$/.test(phone.replace(/\s+/g, "").replace(/^0/, "")))
-      return setError("Enter a valid MTN or Airtel number, like 788 123 456.");
+    if (!toRwandaPhone(phone)) return setError("Enter a valid MTN or Airtel number, like 788 123 456.");
     if (skills.length === 0) return setError("Choose at least one skill.");
     if (areas.length === 0) return setError("Choose at least one area where you work.");
     if (!experience) return setError("Choose your experience.");
-    if (workType === "TEAM" && !(Number(teamSize) >= 2))
-      return setError("Enter your team size (2 or more).");
+    if (team && !(Number(teamSize) >= 2)) return setError("Enter your team size (2 or more).");
 
-    startSaving(async () => {
-      const result = await applyAsFundi({
-        name,
-        phone,
-        skills,
-        areas,
-        experience,
-        workType,
-        teamSize: workType === "TEAM" ? Number(teamSize) : undefined,
-        cooperative,
-      });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      setDone(true);
-    });
+    run(
+      () =>
+        applyAsFundi({
+          name,
+          phone,
+          skills,
+          areas,
+          experience,
+          workType,
+          teamSize: team ? Number(teamSize) : undefined,
+          cooperative: team ? cooperative : undefined,
+        }),
+      () => setDone(true),
+    );
   }
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="grid gap-6 rounded-3xl border border-ink/10 bg-white p-8"
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="name" className="text-sm font-medium">
-            Full name
-          </label>
+    <form onSubmit={submit} noValidate className={`${panelClass} grid gap-6`}>
+      <h2 className="text-2xl">Apply in 2 minutes</h2>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Field id="name" label="Full name">
           <input
             id="name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(event) => setName(event.target.value)}
             autoComplete="name"
-            className={field}
+            className={inputClass}
           />
-        </div>
-        <div>
-          <label htmlFor="phone" className="text-sm font-medium">
-            Phone number
-          </label>
-          <div className="mt-2 flex items-center rounded-2xl border border-ink/15 focus-within:border-ink/50">
-            <span className="border-r border-ink/10 px-4 py-3 text-ink/60">+250</span>
-            <input
-              id="phone"
-              type="tel"
-              inputMode="numeric"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="788 123 456"
-              className="min-w-0 flex-1 bg-transparent px-4 py-3 text-base outline-none"
-            />
-          </div>
-        </div>
+        </Field>
+        <Field id="phone" label="Phone number">
+          <PhoneInput id="phone" value={phone} onChange={setPhone} />
+        </Field>
       </div>
-
-      <fieldset>
-        <legend className="text-sm font-medium">Your skills</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {SKILLS.map((skill) => (
-            <Chip
-              key={skill}
-              label={skill}
-              selected={skills.includes(skill)}
-              onClick={() => setSkills(toggle(skills, skill))}
-            />
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="text-sm font-medium">Areas where you can work</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {AREAS.map((area) => (
-            <Chip
-              key={area}
-              label={area}
-              selected={areas.includes(area)}
-              onClick={() => setAreas(toggle(areas, area))}
-            />
-          ))}
-        </div>
-      </fieldset>
-
-      <div>
-        <label htmlFor="experience" className="text-sm font-medium">
-          Experience
-        </label>
+      <ChipPicker legend="Your skills" options={SKILLS} value={skills} onChange={setSkills} />
+      <ChipPicker legend="Where you work" options={AREAS} value={areas} onChange={setAreas} />
+      <Field id="experience" label="Experience">
         <select
           id="experience"
           value={experience}
-          onChange={(e) => setExperience(e.target.value)}
-          className={field}
+          onChange={(event) => setExperience(event.target.value)}
+          className={inputClass}
         >
           <option value="">Choose one</option>
           {EXPERIENCE.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
+            <option key={item}>{item}</option>
           ))}
         </select>
-      </div>
-
+      </Field>
       <fieldset>
-        <legend className="text-sm font-medium">How do you work?</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {[
-            { value: "SOLO", label: "Alone" },
-            { value: "TEAM", label: "With a team" },
-          ].map((item) => (
-            <label
-              key={item.value}
-              className={`cursor-pointer rounded-2xl border px-4 py-3 text-center text-sm font-medium transition-colors ${
-                workType === item.value
-                  ? "border-ink bg-ink text-white"
-                  : "border-ink/15 hover:border-ink/40"
-              }`}
-            >
+        <legend className="mb-2 text-sm font-medium">How do you work?</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {(["SOLO", "TEAM"] as const).map((item) => (
+            <label key={item} className={`${choiceClass(workType === item)} px-4 py-3 text-sm font-medium`}>
               <input
                 type="radio"
                 name="workType"
-                value={item.value}
-                checked={workType === item.value}
-                onChange={() => setWorkType(item.value as "SOLO" | "TEAM")}
+                value={item}
+                checked={workType === item}
+                onChange={() => setWorkType(item)}
                 className="sr-only"
               />
-              {item.label}
+              {item === "SOLO" ? "Alone" : "With a team"}
             </label>
           ))}
         </div>
       </fieldset>
-
       {workType === "TEAM" && (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="teamSize" className="text-sm font-medium">
-              Team size
-            </label>
+        <div className="grid animate-pop gap-6 sm:grid-cols-2">
+          <Field id="teamSize" label="People in your team">
             <input
               id="teamSize"
-              type="number"
-              min={2}
-              max={50}
+              inputMode="numeric"
               value={teamSize}
-              onChange={(e) => setTeamSize(e.target.value)}
-              className={field}
+              onChange={(event) => setTeamSize(event.target.value.replace(/\D/g, "").slice(0, 2))}
+              className={inputClass}
             />
-          </div>
-          <div>
-            <label htmlFor="cooperative" className="text-sm font-medium">
-              Cooperative <span className="font-normal text-ink/50">(optional)</span>
-            </label>
+          </Field>
+          <Field id="cooperative" label="Cooperative" optional>
             <input
               id="cooperative"
+              maxLength={80}
               value={cooperative}
-              onChange={(e) => setCooperative(e.target.value)}
-              className={field}
+              onChange={(event) => setCooperative(event.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
         </div>
       )}
-
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={saving}
-        className="flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-white transition hover:bg-ink/85 disabled:opacity-60"
-      >
-        {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+      <FormError>{error}</FormError>
+      <Button type="submit" pending={pending}>
         Send application
-      </button>
+      </Button>
     </form>
   );
 }

@@ -102,5 +102,6 @@ export const services: Service[] = [
 ];
 
 export function formatRwf(amount: number) {
-  return `RWF ${amount.toLocaleString("en-US")}`;
+  // \u00a0 keeps "RWF" and the number on one line
+  return `RWF\u00a0${amount.toLocaleString("en-US")}`;
 }

@@ -1,33 +1,65 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { StatusBadge } from "@/components/status-badge";
-import { AdminPageHeader, DataTable, td } from "@/components/admin/ui";
-import { getFundi, jobs } from "@/data/sample";
-import { formatRwf } from "@/data/services";
+import { Wrench } from "lucide-react";
+import { type AdminSearchParams, AdminPageHeader, AdminSkeleton, Cell, DataTable, ListToolbar, Row, readFilter } from "@/components/admin/ui";
+import { JobBadge } from "@/components/status-badge";
+import { formatDay, formatPhone, formatRwf, plural, shortRef } from "@/lib/format";
+import { listJobs } from "@/lib/queries/admin";
+import { JOB_LABEL, SLOT_LABEL } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Jobs" };
 
-export default function AdminJobsPage() {
+const filters = Object.entries(JOB_LABEL).map(([value, label]) => ({ value, label }));
+
+export default function AdminJobsPage({ searchParams }: { searchParams: AdminSearchParams }) {
+  return (
+    <Suspense fallback={<AdminSkeleton />}>
+      <Content searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Content({ searchParams }: { searchParams: AdminSearchParams }) {
+  const filter = await readFilter(searchParams);
+  const { rows, counts } = await listJobs(filter);
+
   return (
     <>
-      <AdminPageHeader title="Jobs" description={`${jobs.length} jobs: quick fixes and quote requests.`} />
-
-      <DataTable head={["Job", "Customer", "Area · Date", "Fundi", "Price", "Status"]}>
-        {jobs.map((job) => (
-          <tr key={job.id}>
-            <td className={td}>
+      <AdminPageHeader title="Jobs" description="Quick fixes and quote requests from customers." />
+      <ListToolbar path="/admin/jobs" filters={filters} counts={counts} {...filter} placeholder="Search jobs" />
+      <DataTable icon={Wrench} empty={rows.length === 0} head={["Job", "Customer", "Visit", "Fundi", "Price", "Status"]}>
+        {rows.map((job) => (
+          <Row key={job.id}>
+            <Cell label="Job" main>
               <p className="font-medium">{job.title}</p>
-              <p className="text-xs text-ink/50">{job.kind === "quick_fix" ? "Quick fix" : "Quote"}</p>
-            </td>
-            <td className={td}>{job.customerName}</td>
-            <td className={td}>
-              {job.area} · {job.date}
-            </td>
-            <td className={td}>{getFundi(job.fundiId)?.name ?? "—"}</td>
-            <td className={td}>{job.price ? formatRwf(job.price) : "—"}</td>
-            <td className={td}>
-              <StatusBadge status={job.status} />
-            </td>
-          </tr>
+              <p className="text-sm text-ink/65">
+                {job.kind === "QUOTE" ? "Quote" : "Quick fix"} · {shortRef(job.id)}
+              </p>
+            </Cell>
+            <Cell label="Customer">
+              <p>{job.customerName}</p>
+              <p className="text-ink/65">{formatPhone(job.customerPhone)}</p>
+            </Cell>
+            <Cell label="Visit">
+              <p>
+                {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()}
+              </p>
+              <p className="text-ink/65">{job.area}</p>
+            </Cell>
+            <Cell label="Fundi">
+              {job.fundi?.name ?? (
+                <span className="text-ink/65">
+                  {job._count.quotes > 0 ? plural(job._count.quotes, "quote") : "Not yet"}
+                </span>
+              )}
+            </Cell>
+            <Cell label="Price">
+              {job.price ? formatRwf(job.price) : <span className="text-ink/65">Not set</span>}
+            </Cell>
+            <Cell label="Status">
+              <JobBadge status={job.status} />
+            </Cell>
+          </Row>
         ))}
       </DataTable>
     </>

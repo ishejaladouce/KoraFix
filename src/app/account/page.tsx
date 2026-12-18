@@ -1,142 +1,198 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { QuoteCompare } from "@/components/quote-compare";
-import { RateJob } from "@/components/rate-job";
-import { StatusBadge } from "@/components/status-badge";
-import { formatRwf } from "@/data/services";
+import { ArrowRight, BadgeCheck, Hourglass, MessageSquareQuote, Package, Plus, Wrench } from "lucide-react";
+import { EditName } from "@/components/account/edit-name";
+import { JobCard, PastJob } from "@/components/account/job-card";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { OrderBadge } from "@/components/status-badge";
+import { ButtonLink } from "@/components/ui/button";
 import {
-  CURRENT_CUSTOMER,
-  getFundi,
-  getShop,
-  jobs,
-  orderSubtotal,
-  orders,
-  quotes,
-} from "@/data/sample";
+  DashboardSkeleton,
+  EmptyState,
+  IconTile,
+  Page,
+  PageHeader,
+  SectionTitle,
+  StatGrid,
+  cardClass,
+} from "@/components/ui/layout";
+import { firstName, formatDay, formatPhone, formatRwf, plural } from "@/lib/format";
+import { type AccountOrder, getAccount } from "@/lib/queries/account";
+import { requireUser } from "@/lib/session";
 
-export const metadata: Metadata = {
-  title: "My account — KoFi",
-};
+export const metadata: Metadata = { title: "My account", robots: { index: false } };
 
 export default function AccountPage() {
-  const myJobs = jobs.filter((job) => job.customerName === CURRENT_CUSTOMER);
-  const jobsWithOffers = myJobs.filter((job) => job.status === "quoted");
-  const bookings = myJobs.filter((job) => job.status !== "quoted");
-  const myOrders = orders.filter((order) => order.customerName === CURRENT_CUSTOMER);
-  const firstName = CURRENT_CUSTOMER.split(" ")[0];
+  return (
+    <Page>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <Account />
+      </Suspense>
+    </Page>
+  );
+}
+
+async function Account() {
+  const user = await requireUser("/account");
+  const { jobs, orders, fundiApplication, shopApplication } = await getAccount(user);
+
+  const past = jobs.filter((job) => job.status === "COMPLETED" || job.status === "CANCELLED");
+  const active = jobs.filter((job) => !past.includes(job));
+  const quotes = active.flatMap((job) => job.quotes.filter((quote) => quote.status === "SENT"));
+  const coming = orders.filter((order) => !["DELIVERED", "REJECTED"].includes(order.status));
+  const done = past.filter((job) => job.status === "COMPLETED");
+  const waitingFor =
+    fundiApplication?.status === "PENDING"
+      ? "fundi"
+      : shopApplication?.status === "PENDING"
+        ? "partner shop"
+        : null;
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">My account</p>
-      <h1 className="mt-4 text-5xl leading-[1.05]">Hello, {firstName}</h1>
-      <p className="mt-4 text-ink/60">Your jobs, offers and orders in one place.</p>
+    <>
+      <AutoRefresh />
+      <PageHeader
+        eyebrow="My account"
+        title={`Hello, ${firstName(user.name)}`}
+        action={
+          <ButtonLink href="/services">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Book a fix
+          </ButtonLink>
+        }
+      >
+        <p>
+          {quotes.length > 0
+            ? `You have ${plural(quotes.length, "quote")} to compare.`
+            : active.length > 0
+              ? "Here is what's happening with your jobs."
+              : "Your jobs, quotes and orders in one place."}
+        </p>
+      </PageHeader>
 
-      {/* Offers to compare */}
-      {jobsWithOffers.map((job) => {
-        const offers = quotes
-          .filter((quote) => quote.jobId === job.id)
-          .flatMap((quote) => {
-            const fundi = getFundi(quote.fundiId);
-            return fundi ? [{ quote, fundi }] : [];
-          });
+      {waitingFor && (
+        <div className="mt-8 flex items-start gap-4 rounded-3xl bg-beige p-5">
+          <Hourglass className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <p>
+            <strong className="font-medium">We are checking your {waitingFor} application.</strong>{" "}
+            <span className="text-ink/75">
+              When it is approved, your {waitingFor === "fundi" ? "fundi" : "shop"} portal opens here.
+            </span>
+          </p>
+        </div>
+      )}
 
-        return (
-          <section key={job.id} className="mt-16">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-3xl">Offers for “{job.title}”</h2>
-              <StatusBadge status={job.status} />
-            </div>
-            <p className="mt-2 text-sm text-ink/60">
-              {offers.length} fundis sent offers. Compare and choose.
-            </p>
-            <QuoteCompare offers={offers} />
-          </section>
-        );
-      })}
+      <div className="mt-10">
+        <StatGrid
+          stats={[
+            { label: "Active jobs", value: String(active.length), note: "Requested or in progress", icon: Wrench },
+            { label: "Quotes", value: String(quotes.length), note: "Waiting for your answer", icon: MessageSquareQuote },
+            { label: "Deliveries", value: String(coming.length), note: "Orders on the way", icon: Package },
+            { label: "Jobs done", value: String(done.length), note: "Finished with KoFi", icon: BadgeCheck },
+          ]}
+        />
+      </div>
 
-      {/* Bookings */}
-      <section className="mt-16">
-        <h2 className="text-3xl">My bookings</h2>
-
-        {bookings.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/50">No bookings yet.</p>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {bookings.map((job) => {
-              const fundi = getFundi(job.fundiId);
-              const active = job.status === "assigned" || job.status === "in_progress";
-
-              return (
-                <div key={job.id} className="rounded-2xl bg-white/60 p-6">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-2xl">{job.title}</h3>
-                      <p className="mt-1 text-sm text-ink/60">
-                        {job.date} · {job.slot} · {job.area}
-                        {job.price ? ` · ${formatRwf(job.price)}` : ""}
-                      </p>
-                      {fundi && <p className="mt-1 text-sm text-ink/60">Fundi: {fundi.name}</p>}
-                    </div>
-                    <StatusBadge status={job.status} />
-                  </div>
-
-                  {active && (
-                    <div className="mt-5 flex flex-wrap items-center gap-4 rounded-xl border border-ink/10 p-4">
-                      <p className="font-serif text-3xl tracking-[0.3em]">{job.completionCode}</p>
-                      <p className="max-w-xs text-xs text-ink/50">
-                        Give this code to your fundi only when the job is done well.
-                        Then we pay them.
-                      </p>
-                    </div>
-                  )}
-
-                  {job.status === "completed" && fundi && (
-                    <div className="mt-5 border-t border-ink/10 pt-5">
-                      <RateJob fundiName={fundi.name.split(" ")[0]} initial={job.rating} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+      <section className="mt-16" aria-labelledby="jobs">
+        <SectionTitle id="jobs" title="My jobs" />
+        <div className="mt-6 grid gap-5">
+          {active.length > 0 ? (
+            active.map((job) => <JobCard key={job.id} job={job} />)
+          ) : (
+            <EmptyState
+              icon={Wrench}
+              title="Nothing to fix right now"
+              action={
+                <>
+                  <ButtonLink href="/services">See fixed prices</ButtonLink>
+                  <ButtonLink href="/quote" variant="outline">
+                    Get a quote
+                  </ButtonLink>
+                </>
+              }
+            >
+              When something breaks, book a verified fundi in two minutes.
+            </EmptyState>
+          )}
+        </div>
       </section>
 
-      {/* Material orders */}
-      <section className="mt-16">
-        <h2 className="text-3xl">My material orders</h2>
+      <section id="orders" className="mt-16">
+        <SectionTitle title="My material orders" />
+        <div className="mt-6">
+          {orders.length > 0 ? (
+            <ul className={`${cardClass} divide-y divide-ink/10 overflow-hidden`}>
+              {orders.map((order) => (
+                <OrderRow key={order.id} order={order} />
+              ))}
+            </ul>
+          ) : (
+            <EmptyState
+              icon={Package}
+              title="No orders yet"
+              action={
+                <ButtonLink href="/materials" variant="outline">
+                  See materials
+                </ButtonLink>
+              }
+            >
+              Need paint, pipes or tiles? Order from checked shops and we deliver.
+            </EmptyState>
+          )}
+        </div>
+      </section>
 
-        {myOrders.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/50">No orders yet.</p>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {myOrders.map((order) => (
-              <Link
-                key={order.id}
-                href={`/orders/${order.id}`}
-                className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white/60 p-6 transition-colors hover:bg-white"
-              >
-                <div>
-                  <h3 className="text-xl">{getShop(order.shopId)?.name}</h3>
-                  <p className="mt-1 text-sm text-ink/60">
-                    {order.deliveryDate} · {order.deliverySlot} ·{" "}
-                    {formatRwf(orderSubtotal(order) + order.deliveryFee)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <StatusBadge status={order.status} />
-                  <ArrowUpRight
-                    size={18}
-                    strokeWidth={1.5}
-                    className="text-ink/40 transition-colors group-hover:text-ink"
-                  />
-                </div>
-              </Link>
+      {past.length > 0 && (
+        <section className="mt-16">
+          <SectionTitle title="Past jobs" />
+          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+            {past.map((job) => (
+              <PastJob key={job.id} job={job} />
             ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-16">
+        <SectionTitle title="My details" />
+        <div className={`${cardClass} mt-6 grid gap-8 p-5 sm:p-8 md:grid-cols-2`}>
+          <EditName key={user.name} name={user.name} />
+          <div>
+            <p className="text-sm font-medium">Phone number</p>
+            <p className="mt-2 text-lg">{formatPhone(user.phone)}</p>
+            <p className="mt-1 text-sm text-ink/65">You log in with this number.</p>
           </div>
-        )}
+        </div>
       </section>
-    </main>
+    </>
+  );
+}
+
+function OrderRow({ order }: { order: AccountOrder }) {
+  const items = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const total = order.items.reduce((sum, item) => sum + item.price * item.quantity, order.deliveryFee);
+  return (
+    <li>
+      <Link
+        href={`/orders/${order.id}`}
+        className="group flex flex-wrap items-center gap-x-4 gap-y-3 p-5 transition hover:bg-cream focus-visible:-outline-offset-2 sm:px-8"
+      >
+        <span className="hidden sm:block">
+          <IconTile icon={Package} />
+        </span>
+        <span className="min-w-0 flex-1 basis-48">
+          <span className="block font-medium">{order.shop.name}</span>
+          <span className="block text-sm text-ink/65">
+            {plural(items, "item")} · {formatRwf(total)} · {formatDay(order.deliveryDate)}
+          </span>
+        </span>
+        <OrderBadge status={order.status} />
+        <ArrowRight
+          className="h-4 w-4 text-ink/50 transition group-hover:translate-x-1 group-hover:text-ink"
+          aria-hidden="true"
+        />
+      </Link>
+    </li>
   );
 }

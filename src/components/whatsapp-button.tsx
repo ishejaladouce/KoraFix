@@ -4,10 +4,15 @@ import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { WHATSAPP_LINK } from "@/lib/contact";
 
+// On phones these pages need the space for their own buttons
+const QUIET_ON_PHONE = ["/materials", "/fundi", "/shop", "/login"];
+
 export function WhatsAppButton() {
   const pathname = usePathname();
 
   if (pathname.startsWith("/admin")) return null;
+
+  const quiet = QUIET_ON_PHONE.some((path) => pathname.startsWith(path));
 
   return (
     <a
@@ -15,9 +20,11 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with KoFi on WhatsApp"
-      className="fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-lg transition hover:scale-105 md:right-8 md:bottom-8"
+      className={`fixed right-4 bottom-4 z-40 h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-lift ring-2 ring-white transition hover:scale-105 md:right-8 md:bottom-8 ${
+        quiet ? "hidden lg:flex" : "flex"
+      }`}
     >
-      <MessageCircle className="h-6 w-6" aria-hidden="true" />
+      <MessageCircle className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
     </a>
   );
 }

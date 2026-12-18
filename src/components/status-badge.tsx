@@ -1,32 +1,42 @@
-import type { JobStatus, OrderStatus } from "@/lib/types";
+import type { JobStatus, OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
+import {
+  JOB_LABEL,
+  JOB_TONE,
+  ORDER_LABEL,
+  ORDER_TONE,
+  PAYMENT_LABEL,
+  PAYMENT_TONE,
+  type Tone,
+} from "@/lib/status";
 
-const labels: Record<JobStatus | OrderStatus, string> = {
-  requested: "Finding a fundi",
-  quoted: "Offers ready",
-  assigned: "Fundi confirmed",
-  in_progress: "In progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  placed: "Order placed",
-  confirmed: "Shop confirmed",
-  out_for_delivery: "Out for delivery",
-  delivered: "Delivered",
-  rejected: "Rejected",
+const tones: Record<Tone, string> = {
+  solid: "bg-ink text-white",
+  soft: "bg-beige text-ink",
+  outline: "border border-ink/25 text-ink",
+  muted: "bg-ink/5 text-ink/65",
 };
 
-const finished = ["completed", "delivered"];
-const problems = ["cancelled", "rejected"];
-
-export function StatusBadge({ status }: { status: JobStatus | OrderStatus }) {
-  const style = finished.includes(status)
-    ? "bg-ink text-cream"
-    : problems.includes(status)
-      ? "border border-red-700/30 text-red-700"
-      : "bg-taupe/20 text-ink";
-
+export function Badge({ tone = "soft", children }: { tone?: Tone; children: React.ReactNode }) {
   return (
-    <span className={`inline-block shrink-0 rounded-full px-3 py-1 text-[11px] font-medium ${style}`}>
-      {labels[status]}
+    <span
+      className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${tones[tone]}`}
+    >
+      {children}
     </span>
   );
+}
+
+export const JobBadge = ({ status }: { status: JobStatus }) => (
+  <Badge tone={JOB_TONE[status]}>{JOB_LABEL[status]}</Badge>
+);
+
+export const OrderBadge = ({ status }: { status: OrderStatus }) => (
+  <Badge tone={ORDER_TONE[status]}>{ORDER_LABEL[status]}</Badge>
+);
+
+export function PaymentBadge({ status, closed = false }: { status: PaymentStatus; closed?: boolean }) {
+  // The job or order was cancelled before any money moved
+  if (closed && status === "PENDING") return <Badge tone="muted">Not charged</Badge>;
+  if (closed && status === "HELD") return <Badge tone="soft">Refund on its way</Badge>;
+  return <Badge tone={PAYMENT_TONE[status]}>{PAYMENT_LABEL[status]}</Badge>;
 }

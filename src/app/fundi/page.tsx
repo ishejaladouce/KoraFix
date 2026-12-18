@@ -1,136 +1,184 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { BadgeCheck, Star, Users } from "lucide-react";
+import { BadgeCheck, Banknote, Briefcase, Hourglass, Inbox, ShieldCheck, Star } from "lucide-react";
 import { ActiveJob } from "@/components/active-job";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { OfferCard } from "@/components/offer-card";
-import { formatRwf } from "@/data/services";
-import { CURRENT_FUNDI_ID, getFundi, getJob, jobs, payments, quotes } from "@/data/sample";
+import { NoProfile } from "@/components/no-profile";
+import { Stars } from "@/components/rate-job";
+import { Badge, PaymentBadge } from "@/components/status-badge";
+import { ButtonLink } from "@/components/ui/button";
+import {
+  DashboardSkeleton,
+  EmptyState,
+  Page,
+  PageHeader,
+  SectionTitle,
+  StatGrid,
+  cardClass,
+} from "@/components/ui/layout";
+import { firstName, formatDay, formatRwf, isPastDay, plural } from "@/lib/format";
+import { getFundiPortal } from "@/lib/queries/fundi";
+import { requireRole } from "@/lib/session";
 
-export const metadata: Metadata = {
-  title: "Fundi portal — KoFi",
-};
+export const metadata: Metadata = { title: "Fundi portal", robots: { index: false } };
 
 export default function FundiPage() {
-  const fundi = getFundi(CURRENT_FUNDI_ID);
+  return (
+    <Page>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <FundiPortal />
+      </Suspense>
+    </Page>
+  );
+}
 
-  if (!fundi) {
-    notFound();
+async function FundiPortal() {
+  const user = await requireRole("/fundi", "FUNDI", "ADMIN");
+  const portal = await getFundiPortal(user.id);
+  if (!portal) return <NoProfile portal="fundi" isAdmin={user.role === "ADMIN"} />;
+
+  const { fundi, offers, jobs, quotes } = portal;
+
+  if (fundi.status !== "APPROVED") {
+    return (
+      <>
+        <PageHeader eyebrow="Fundi portal" title={`Hello, ${firstName(fundi.name)}`} />
+        <div className="mt-10">
+          <EmptyState
+            icon={Hourglass}
+            title={fundi.status === "PENDING" ? "We are checking your details" : "Your application was not approved"}
+            action={
+              <ButtonLink href="/contact" variant="outline">
+                Contact KoFi
+              </ButtonLink>
+            }
+          >
+            {fundi.status === "PENDING"
+              ? "We check your ID and your skills first. When you are approved, job offers appear here."
+              : "Talk to us if you think this is a mistake or if you have new documents."}
+          </EmptyState>
+        </div>
+      </>
+    );
   }
 
-  // Offers: open jobs in the areas this fundi works in
-  const offers = jobs.filter((job) => job.status === "requested" && fundi.areas.includes(job.area));
-  const myJobs = jobs.filter((job) => job.fundiId === fundi.id);
-  const activeJobs = myJobs.filter((job) => job.status === "assigned" || job.status === "in_progress");
-  const myJobIds = myJobs.map((job) => job.id);
-  const myPayments = payments.filter((payment) => payment.kind === "job" && myJobIds.includes(payment.refId));
-  const earned = myPayments.filter((p) => p.status === "released").reduce((sum, p) => sum + p.amount, 0);
-  const waiting = myPayments.filter((p) => p.status === "held").reduce((sum, p) => sum + p.amount, 0);
-  const myQuotes = quotes.filter((quote) => quote.fundiId === fundi.id);
-
-  const stats = [
-    { label: "Earned", value: formatRwf(earned), note: "Paid to your MoMo" },
-    { label: "Waiting", value: formatRwf(waiting), note: "Paid when customers confirm" },
-    { label: "Jobs done", value: String(fundi.jobsDone), note: "With KoFi" },
-  ];
+  const active = jobs.filter((job) => job.status !== "COMPLETED");
+  const finished = jobs.filter((job) => job.status === "COMPLETED").reverse();
+  const payments = jobs.flatMap((job) => job.payments);
+  const total = (status: string) =>
+    payments.filter((payment) => payment.status === status).reduce((sum, payment) => sum + payment.amount, 0);
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-taupe">Fundi portal</p>
-      <h1 className="mt-4 flex items-center gap-3 text-5xl leading-[1.05]">
-        Hello, {fundi.name.split(" ")[0]}
-        {fundi.verified && <BadgeCheck size={28} strokeWidth={1.5} className="text-taupe" aria-label="Verified" />}
-      </h1>
-      <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink/60">
-        <Star size={14} strokeWidth={1.5} className="fill-ink text-ink" />
-        {fundi.rating.toFixed(1)} · {fundi.skills.join(", ")} · {fundi.areas.join(", ")}
-      </p>
-      {fundi.badges.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {fundi.badges.map((badge) => (
-            <span key={badge} className="rounded-full border border-ink/15 px-3 py-1 text-xs">
-              {badge}
+    <>
+      <AutoRefresh />
+      <PageHeader eyebrow="Fundi portal" title={`Hello, ${firstName(fundi.name)}`}>
+        <p>
+          {fundi.skills.join(", ")} in {fundi.areas.join(", ")}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-ink">
+          {fundi.rating > 0 && (
+            <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-medium">
+              <Star className="h-4 w-4 fill-ink" aria-hidden="true" />
+              {fundi.rating.toFixed(1)} rating
             </span>
+          )}
+          {fundi.badges.map((badge) => (
+            <Badge key={badge}>{badge}</Badge>
           ))}
+          {fundi.workType === "TEAM" && <Badge>Team of {fundi.teamSize}</Badge>}
         </div>
-      )}
+      </PageHeader>
 
-      {/* Earnings */}
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-white/60 p-6">
-            <p className="text-xs text-ink/50">{stat.label}</p>
-            <p className="mt-2 font-serif text-3xl">{stat.value}</p>
-            <p className="mt-1 text-xs text-ink/50">{stat.note}</p>
-          </div>
-        ))}
+      <div className="mt-10">
+        <StatGrid
+          stats={[
+            { label: "Earned", value: formatRwf(total("RELEASED")), note: "From finished jobs", icon: Banknote },
+            { label: "Held for you", value: formatRwf(total("HELD")), note: "Released when you finish", icon: ShieldCheck },
+            { label: "Job offers", value: String(offers.length), note: "In your areas now", icon: Inbox },
+            { label: "Jobs done", value: String(fundi.jobsDone), note: "With KoFi", icon: BadgeCheck },
+          ]}
+        />
       </div>
 
-      {/* Offers */}
-      <section className="mt-16">
-        <h2 className="text-3xl">New job offers</h2>
-        {offers.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/50">No new offers. We will send you an SMS when one comes.</p>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {offers.map((job) => (
-              <OfferCard key={job.id} job={job} />
-            ))}
-          </div>
-        )}
+      <section id="my-jobs" className="mt-16">
+        <SectionTitle title="My jobs" />
+        <div className="mt-6 grid gap-5">
+          {active.length > 0 ? (
+            active.map((job) => <ActiveJob key={job.id} job={job} />)
+          ) : (
+            <EmptyState icon={Briefcase} title="No active jobs">
+              {offers.length > 0
+                ? "Accept an offer below and it will appear here."
+                : "When you get a job, the address and phone number appear here."}
+            </EmptyState>
+          )}
+        </div>
       </section>
 
-      {/* Active jobs */}
       <section className="mt-16">
-        <h2 className="text-3xl">My jobs</h2>
-        {activeJobs.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/50">No jobs right now.</p>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {activeJobs.map((job) => (
-              <ActiveJob key={job.id} job={job} />
-            ))}
-          </div>
-        )}
+        <SectionTitle title="Job offers" note="New jobs that match your skills and areas." />
+        <div className="mt-6 grid gap-5">
+          {offers.length > 0 ? (
+            offers.map((job) => <OfferCard key={job.id} job={job} late={isPastDay(job.date)} />)
+          ) : (
+            <EmptyState icon={Inbox} title="No new offers right now">
+              Keep this page open. New jobs appear by themselves.
+            </EmptyState>
+          )}
+        </div>
       </section>
 
-      {/* Quotes */}
-      <section className="mt-16">
-        <h2 className="text-3xl">Quotes I sent</h2>
-        {myQuotes.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/50">No quotes yet.</p>
-        ) : (
-          <div className="mt-6 space-y-3">
-            {myQuotes.map((quote) => (
-              <div key={quote.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/60 p-5">
+      {quotes.length > 0 && (
+        <section className="mt-16">
+          <SectionTitle title="Quotes I sent" />
+          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+            {quotes.map((quote) => (
+              <li key={quote.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-5 sm:px-7">
                 <div>
-                  <p className="font-medium">{getJob(quote.jobId)?.title}</p>
-                  <p className="text-sm text-ink/60">
-                    {formatRwf(quote.amount)} · {quote.days} days
+                  <p className="font-medium">{quote.job.title}</p>
+                  <p className="text-sm text-ink/65">
+                    {formatRwf(quote.amount)} · {plural(quote.days, "day")} · {quote.job.area}
                   </p>
                 </div>
-                <span className="rounded-full bg-taupe/20 px-3 py-1 text-[11px] font-medium">
-                  {quote.status === "sent" ? "Waiting for customer" : quote.status === "accepted" ? "Chosen" : "Not chosen"}
-                </span>
-              </div>
+                <Badge tone={quote.status === "ACCEPTED" ? "solid" : quote.status === "SENT" ? "outline" : "muted"}>
+                  {quote.status === "ACCEPTED"
+                    ? "You were chosen"
+                    : quote.status === "SENT"
+                      ? "Waiting for the customer"
+                      : "Not chosen"}
+                </Badge>
+              </li>
             ))}
-          </div>
-        )}
-      </section>
-
-      {/* Team (team leaders only) */}
-      {fundi.workType === "team" && (
-        <section className="mt-16 rounded-2xl bg-white/60 p-6">
-          <Users size={20} strokeWidth={1.5} />
-          <h2 className="mt-4 text-3xl">My team</h2>
-          <p className="mt-2 text-sm text-ink/60">
-            Team of {fundi.teamSize}. You are responsible for your helpers on every KoFi job.
-          </p>
+          </ul>
         </section>
       )}
 
-      <p className="mt-16 text-center text-xs text-ink/50">
-        No smartphone? You get the same offers by SMS and can reply YES or NO.
-      </p>
-    </main>
+      {finished.length > 0 && (
+        <section className="mt-16">
+          <SectionTitle title="Finished jobs" />
+          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+            {finished.map((job) => (
+              <li key={job.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-5 sm:px-7">
+                <div>
+                  <p className="font-medium">{job.title}</p>
+                  <p className="text-sm text-ink/65">
+                    {formatDay(job.date)} · {job.area}
+                    {job.price ? ` · ${formatRwf(job.price)}` : ""}
+                  </p>
+                  {job.rating && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink/75">
+                      <Stars rating={job.rating} />
+                      {job.review && `“${job.review}”`}
+                    </p>
+                  )}
+                </div>
+                <PaymentBadge status={job.payments[0]?.status ?? "PENDING"} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

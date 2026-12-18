@@ -1,59 +1,50 @@
-"use client";
+import { PaymentButtons } from "@/components/admin/decide-buttons";
+import { Cell, Row } from "@/components/admin/ui";
+import { PaymentBadge } from "@/components/status-badge";
+import { formatMoment, formatPhone, formatRwf } from "@/lib/format";
+import type { PaymentRow } from "@/lib/queries/admin";
+import { METHOD_LABEL } from "@/lib/status";
 
-import { useState } from "react";
-import { formatRwf } from "@/data/services";
-import type { Payment, PaymentStatus } from "@/lib/types";
-import { DataTable, smallButton, td } from "@/components/admin/ui";
-
-const labels: Record<PaymentStatus, string> = {
-  pending: "Waiting",
-  held: "Held",
-  released: "Released",
-  refunded: "Refunded",
-};
-
-export function PaymentsTable({ payments }: { payments: Payment[] }) {
-  const [state, setState] = useState<Record<string, PaymentStatus>>(() =>
-    Object.fromEntries(payments.map((payment) => [payment.id, payment.status])),
-  );
-
-  return (
-    <DataTable head={["Payment", "For", "Amount", "Method · Date", "Status"]}>
-      {payments.map((payment) => (
-        <tr key={payment.id}>
-          <td className={`${td} font-medium`}>{payment.id.toUpperCase()}</td>
-          <td className={td}>
-            {payment.kind === "job" ? "Job" : "Materials"} {payment.refId.toUpperCase()}
-          </td>
-          <td className={td}>{formatRwf(payment.amount)}</td>
-          <td className={td}>
-            {payment.method} · {payment.date}
-          </td>
-          <td className={td}>
-            {state[payment.id] === "held" ? (
-              <div className="flex flex-wrap items-center gap-2">
-                {/* TODO (backend): real payouts and refunds */}
-                <button
-                  type="button"
-                  onClick={() => setState({ ...state, [payment.id]: "released" })}
-                  className={`${smallButton} bg-ink text-cream hover:bg-ink/85`}
-                >
-                  Release
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setState({ ...state, [payment.id]: "refunded" })}
-                  className={`${smallButton} border border-ink/15 hover:border-ink`}
-                >
-                  Refund
-                </button>
-              </div>
-            ) : (
-              <span className="text-xs">{labels[state[payment.id]]}</span>
-            )}
-          </td>
-        </tr>
-      ))}
-    </DataTable>
-  );
+export function PaymentsTable({ payments }: { payments: PaymentRow[] }) {
+  return payments.map((payment) => {
+    const hasNext =
+      (payment.status === "PENDING" && !payment.closed) ||
+      (payment.status === "HELD" && (payment.closed || payment.finished));
+    return (
+      <Row key={payment.id}>
+        <Cell label="For" main>
+          <p className="font-medium">{payment.what}</p>
+          <p className="text-sm text-ink/65">
+            {payment.to ? `${payment.to} · ` : ""}
+            {formatMoment(payment.createdAt)}
+          </p>
+        </Cell>
+        <Cell label="Customer">{payment.customer}</Cell>
+        <Cell label="Amount">
+          <span className="font-medium">{formatRwf(payment.amount)}</span>
+        </Cell>
+        <Cell label="Method">
+          <p>{METHOD_LABEL[payment.method]}</p>
+          {payment.phone && <p className="text-ink/65">{formatPhone(payment.phone)}</p>}
+        </Cell>
+        <Cell label="Status">
+          <PaymentBadge status={payment.status} closed={payment.closed} />
+        </Cell>
+        <Cell label="Next step">
+          {hasNext ? (
+            <PaymentButtons
+              id={payment.id}
+              status={payment.status}
+              closed={payment.closed}
+              finished={payment.finished}
+            />
+          ) : (
+            <span className="text-ink/65">
+              {payment.status === "HELD" ? "Waiting for the code" : "Nothing to do"}
+            </span>
+          )}
+        </Cell>
+      </Row>
+    );
+  });
 }

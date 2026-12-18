@@ -1,141 +1,140 @@
 "use client";
 
-import { useState } from "react";
-import { Check, MapPin } from "lucide-react";
-import { formatRwf } from "@/data/services";
-import { getProduct } from "@/data/sample";
-import type { MaterialOrder, OrderStatus } from "@/lib/types";
-import { StatusBadge } from "@/components/status-badge";
+import { CalendarDays, MapPin, Phone, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CodeForm } from "@/components/code-form";
+import { OrderBadge } from "@/components/status-badge";
+import { toast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm";
+import { FormError } from "@/components/ui/form";
+import { cardClass } from "@/components/ui/layout";
+import { useAction } from "@/components/use-action";
+import { deliverOrder, moveOrder } from "@/lib/actions/shop";
+import { formatDay, formatPhone, formatRwf, shortRef } from "@/lib/format";
+import type { ShopOrder } from "@/lib/queries/shop";
+import { SLOT_LABEL } from "@/lib/status";
 
-export function ShopOrderCard({ order }: { order: MaterialOrder }) {
-  const [status, setStatus] = useState<OrderStatus>(order.status);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-
-  const items = order.items.flatMap((item) => {
-    const product = getProduct(item.productId);
-    return product ? [{ product, quantity: item.quantity }] : [];
-  });
-  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-
-  function confirmDelivery(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // TODO (backend): the server checks the code, never the browser
-    if (code !== order.deliveryCode) {
-      setError("Wrong code. The driver must get it from the customer.");
-      return;
-    }
-    setError("");
-    setStatus("delivered");
-  }
+export function ShopOrderCard({ order }: { order: ShopOrder }) {
+  const { pending, error, run } = useAction();
+  const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const paid = order.payments.some((payment) => payment.status === "HELD");
+  const phone = order.customer.phoneNumber;
 
   return (
-    <div className="rounded-2xl bg-white/60 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-2xl">Order {order.id.toUpperCase()}</h3>
-          <p className="mt-1 text-sm text-ink/60">
-            {order.customerName} · {order.deliveryDate} · {order.deliverySlot}
-          </p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/60">
-            <MapPin size={14} strokeWidth={1.5} />
-            {order.area}
-            {order.address ? `, ${order.address}` : ""}
-          </p>
+    <article className={`${cardClass} grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_300px] lg:gap-10`}>
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <div>
+            <p className="text-sm text-taupe">Order {shortRef(order.id)}</p>
+            <h3 className="mt-0.5 text-xl">{order.customerName}</h3>
+          </div>
+          <OrderBadge status={order.status} />
         </div>
-        <StatusBadge status={status} />
+
+        <ul className="mt-4 divide-y divide-ink/10 border-y border-ink/10">
+          {order.items.map((item) => (
+            <li key={item.id} className="flex justify-between gap-4 py-2.5">
+              <span>
+                <strong className="font-medium">{item.quantity} ×</strong> {item.product.name}{" "}
+                <span className="text-sm text-ink/65">({item.product.unit})</span>
+              </span>
+              <span className="shrink-0">{formatRwf(item.price * item.quantity)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 flex justify-between gap-4 text-sm text-ink/70">
+          <span>Delivery</span>
+          <span>{formatRwf(order.deliveryFee)}</span>
+        </p>
+        <p className="mt-1 flex justify-between gap-4 font-medium">
+          <span>You receive</span>
+          <span>{formatRwf(subtotal + order.deliveryFee)}</span>
+        </p>
       </div>
 
-      <ul className="mt-5 space-y-1 text-sm">
-        {items.map(({ product, quantity }) => (
-          <li key={product.id} className="flex justify-between gap-4">
-            <span className="text-ink/70">
-              {product.name} × {quantity}
-            </span>
-            <span>{formatRwf(product.price * quantity)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 flex justify-between border-t border-ink/10 pt-3 text-sm font-medium">
-        <span>Items total</span>
-        <span>{formatRwf(subtotal)}</span>
-      </p>
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-2 text-ink/75">
+          <p className="flex items-start gap-2">
+            <CalendarDays className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+            {formatDay(order.deliveryDate)}, {SLOT_LABEL[order.deliverySlot].toLowerCase()}
+          </p>
+          <p className="flex items-start gap-2">
+            <MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+            {[order.address, order.area].filter(Boolean).join(", ")}
+          </p>
+          {phone && (
+            <a href={`tel:${phone}`} className="flex items-start gap-2 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+              <Phone className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+              {formatPhone(phone)}
+            </a>
+          )}
+          <p className="flex items-start gap-2">
+            {paid ? (
+              <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            ) : (
+              <TriangleAlert className="mt-1 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            )}
+            {paid ? "Paid. KoFi holds the money for you." : "The customer has not paid yet."}
+          </p>
+        </div>
 
-      {/* TODO (backend): save every status change */}
-      {status === "placed" && (
-        <div className="mt-6">
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => setStatus("confirmed")}
-              className="rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
+        <div className="mt-auto grid gap-2">
+          {order.status === "PLACED" && (
+            <Button
+              pending={pending}
+              onClick={() =>
+                run(
+                  () => moveOrder(order.id, "confirm"),
+                  () => toast("Order confirmed. The customer can see it."),
+                )
+              }
             >
               Confirm order
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatus("rejected")}
-              className="rounded-full border border-ink/15 px-6 py-3 text-sm transition-colors hover:border-ink"
+            </Button>
+          )}
+          {order.status === "CONFIRMED" && (
+            <Button
+              pending={pending}
+              onClick={() =>
+                run(
+                  () => moveOrder(order.id, "send"),
+                  () => toast("The customer knows it is on the way."),
+                )
+              }
             >
-              Reject
-            </button>
-          </div>
-          <p className="mt-3 text-xs text-ink/50">Confirm only if you have everything in stock.</p>
-        </div>
-      )}
-
-      {status === "confirmed" && (
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => setStatus("out_for_delivery")}
-            className="rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
-          >
-            Mark as sent
-          </button>
-          <p className="mt-3 text-xs text-ink/50">Press this when your driver leaves with the order.</p>
-        </div>
-      )}
-
-      {status === "out_for_delivery" && (
-        <form onSubmit={confirmDelivery} noValidate className="mt-6 border-t border-ink/10 pt-6">
-          <label htmlFor={`delivery-${order.id}`} className="text-sm font-medium">
-            Delivery code from the customer
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
+              Driver has left
+            </Button>
+          )}
+          {(order.status === "PLACED" || order.status === "CONFIRMED") && (
+            <div className="flex justify-center">
+              <ConfirmButton
+                label="Can't deliver this order"
+                question="Reject this order?"
+                confirmLabel="Yes, reject"
+                pending={pending}
+                onConfirm={() => run(() => moveOrder(order.id, "reject"))}
+              />
+            </div>
+          )}
+          {order.status === "OUT_FOR_DELIVERY" ? (
+            <CodeForm
               id={`delivery-${order.id}`}
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="0000"
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              className="w-32 rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-center tracking-[0.4em] outline-none placeholder:text-ink/20 focus:border-ink"
+              label="Type the customer's 4-digit code"
+              button="Delivered"
+              pending={pending}
+              error={error}
+              onSubmit={(code) =>
+                run(
+                  () => deliverOrder(order.id, code),
+                  () => toast("Delivered! The order is complete."),
+                )
+              }
             />
-            <button
-              type="submit"
-              className="rounded-full bg-ink px-6 py-3 text-sm text-cream transition-colors hover:bg-ink/85"
-            >
-              Confirm
-            </button>
-          </div>
-          {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
-        </form>
-      )}
-
-      {status === "delivered" && (
-        <p className="mt-6 flex items-center gap-2 text-sm">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-cream">
-            <Check size={12} strokeWidth={1.5} />
-          </span>
-          Delivered. Payment released to your MoMo.
-        </p>
-      )}
-
-      {status === "rejected" && (
-        <p className="mt-6 text-sm text-red-700">Rejected. The customer will get a refund.</p>
-      )}
-    </div>
+          ) : (
+            <FormError>{error}</FormError>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

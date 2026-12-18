@@ -8,6 +8,7 @@ const ACCESS: { prefix: string; roles: Role[] }[] = [
   { prefix: "/fundi", roles: ["FUNDI", "ADMIN"] },
   { prefix: "/shop", roles: ["SHOP", "ADMIN"] },
   { prefix: "/account", roles: ["CUSTOMER", "FUNDI", "SHOP", "ADMIN"] },
+  { prefix: "/orders", roles: ["CUSTOMER", "FUNDI", "SHOP", "ADMIN"] },
 ];
 
 export async function proxy(request: NextRequest) {
@@ -52,6 +53,7 @@ export const config = {
     "/fundi/:path*",
     "/shop/:path*",
     "/account/:path*",
+    "/orders/:path*",
     "/dashboard",
     "/login",
   ],

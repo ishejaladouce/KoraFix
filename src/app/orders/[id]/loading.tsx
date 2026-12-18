@@ -1,10 +1,19 @@
-export default function Loading() {
+import { Page, Skeleton } from "@/components/ui/layout";
+
+export default function OrderLoading() {
   return (
-    <main className="mx-auto max-w-3xl px-5 py-14 sm:px-8 md:py-20">
-      <div className="h-3 w-24 animate-pulse rounded-full bg-ink/10" />
-      <div className="mt-6 h-12 w-3/4 animate-pulse rounded-xl bg-ink/10" />
-      <div className="mt-4 h-4 w-1/2 animate-pulse rounded-full bg-ink/10" />
-      <div className="mt-10 h-48 animate-pulse rounded-2xl bg-ink/5" />
-    </main>
+    <Page className="max-w-5xl">
+      <div role="status" aria-label="Loading your order">
+        <Skeleton className="h-3 w-40 rounded-full" />
+        <Skeleton className="mt-6 h-12 w-96 max-w-full" />
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="grid gap-6">
+            <Skeleton className="h-64" />
+            <Skeleton className="h-56" />
+          </div>
+          <Skeleton className="h-80" />
+        </div>
+      </div>
+    </Page>
   );
 }

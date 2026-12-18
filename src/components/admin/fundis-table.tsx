@@ -1,57 +1,44 @@
-"use client";
+import { DecideButtons } from "@/components/admin/decide-buttons";
+import { Cell, Row } from "@/components/admin/ui";
+import { Badge } from "@/components/status-badge";
+import { formatPhone, plural } from "@/lib/format";
+import type { FundiProfile } from "@/generated/prisma/client";
 
-import { useState } from "react";
-import type { Fundi } from "@/lib/types";
-import { DataTable, smallButton, td } from "@/components/admin/ui";
-
-type State = "verified" | "pending" | "rejected";
-
-export function FundisTable({ fundis }: { fundis: Fundi[] }) {
-  const [state, setState] = useState<Record<string, State>>(() =>
-    Object.fromEntries(fundis.map((fundi) => [fundi.id, fundi.verified ? "verified" : "pending"])),
-  );
-
-  return (
-    <DataTable head={["Name", "Skills", "Areas", "Rating", "Status"]}>
-      {fundis.map((fundi) => (
-        <tr key={fundi.id}>
-          <td className={td}>
-            <p className="font-medium">{fundi.name}</p>
-            <p className="text-xs text-ink/50">
-              {fundi.phone} · {fundi.experience}
-              {fundi.workType === "team" ? ` · Team of ${fundi.teamSize}` : ""}
-            </p>
-          </td>
-          <td className={td}>{fundi.skills.join(", ")}</td>
-          <td className={td}>{fundi.areas.join(", ")}</td>
-          <td className={td}>{fundi.jobsDone > 0 ? `${fundi.rating.toFixed(1)} ★` : "New"}</td>
-          <td className={td}>
-            {state[fundi.id] === "pending" ? (
-              <div className="flex gap-2">
-                {/* TODO (backend): save the decision */}
-                <button
-                  type="button"
-                  onClick={() => setState({ ...state, [fundi.id]: "verified" })}
-                  className={`${smallButton} bg-ink text-cream hover:bg-ink/85`}
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setState({ ...state, [fundi.id]: "rejected" })}
-                  className={`${smallButton} border border-ink/15 hover:border-ink`}
-                >
-                  Reject
-                </button>
-              </div>
-            ) : (
-              <span className={`text-xs ${state[fundi.id] === "verified" ? "text-ink" : "text-red-700"}`}>
-                {state[fundi.id] === "verified" ? "Verified" : "Rejected"}
-              </span>
-            )}
-          </td>
-        </tr>
-      ))}
-    </DataTable>
-  );
+export function FundisTable({ fundis }: { fundis: FundiProfile[] }) {
+  return fundis.map((fundi) => (
+    <Row key={fundi.id}>
+      <Cell label="Fundi" main>
+        <p className="font-medium">{fundi.name}</p>
+        <a href={`tel:${fundi.phone}`} className="text-sm text-ink/65 hover:text-ink">
+          {formatPhone(fundi.phone)}
+        </a>
+      </Cell>
+      <Cell label="Skills">{fundi.skills.join(", ")}</Cell>
+      <Cell label="Areas">{fundi.areas.join(", ")}</Cell>
+      <Cell label="Experience">
+        <p>{fundi.experience}</p>
+        <p className="text-ink/65">
+          {fundi.workType === "TEAM" ? `Team of ${fundi.teamSize}` : "Works alone"}
+          {fundi.cooperative && ` · ${fundi.cooperative}`}
+        </p>
+      </Cell>
+      <Cell label="Rating">
+        {fundi.jobsDone > 0 ? (
+          <>
+            <p>{fundi.rating > 0 ? `${fundi.rating.toFixed(1)} / 5` : "Not rated"}</p>
+            <p className="text-ink/65">{plural(fundi.jobsDone, "job")}</p>
+          </>
+        ) : (
+          <span className="text-ink/65">New</span>
+        )}
+      </Cell>
+      <Cell label="Status">
+        {fundi.status === "APPROVED" ? (
+          <Badge tone="solid">Approved</Badge>
+        ) : (
+          <DecideButtons kind="fundi" id={fundi.id} name={fundi.name} rejected={fundi.status === "REJECTED"} />
+        )}
+      </Cell>
+    </Row>
+  ));
 }
