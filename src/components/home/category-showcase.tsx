@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
-import { formatRwf, plural } from "@/lib/format";
+import { formatRwf } from "@/lib/format";
+import { useT } from "@/i18n/client";
 
 export type ShowcaseItem = {
   category: string;
@@ -24,6 +25,7 @@ const SECONDS = 5;
  * chooses one or presses pause.
  */
 export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
+  const t = useT();
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(false);
@@ -70,7 +72,7 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
             <Image
               key={item.category}
               src={item.image}
-              alt={index === active ? item.alt : ""}
+              alt={index === active ? t.say(item.alt) : ""}
               fill
               sizes="(min-width: 1024px) 40rem, 100vw"
               className={`photo object-cover ${index === active ? "opacity-100" : "opacity-0"}`}
@@ -80,7 +82,7 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
           <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/90 via-black/25 to-transparent" />
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 p-6 sm:p-8">
             <span key={current.category} className="animate-rise">
-              <span className="block text-sm text-white/80">{plural(current.count, "service")} from</span>
+              <span className="block text-sm text-white/80">{t.count(current.count, "{} service from", "{} services from")}</span>
               <span className="mt-1 block font-heading text-3xl font-medium tracking-tight sm:text-5xl">
                 {formatRwf(current.from)}
               </span>
@@ -91,7 +93,7 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-fg text-bg transition duration-300 group-hover:rotate-45">
               <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="sr-only">See {current.category.toLowerCase()} services</span>
+            <span className="sr-only">{t("See {} services", t.say(current.category).toLowerCase())}</span>
           </span>
         </Link>
       </div>
@@ -124,7 +126,7 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
                       open ? "translate-x-1" : "text-fg/45"
                     }`}
                   >
-                    {item.category}
+                    {t.say(item.category)}
                   </span>
                   <ArrowRight
                     className={`h-5 w-5 shrink-0 transition duration-500 ${open ? "" : "-translate-x-3 opacity-0"}`}
@@ -137,7 +139,7 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="max-w-md pb-6 pl-12 leading-relaxed text-fg/75">{item.text}</p>
+                    <p className="max-w-md pb-6 pl-12 leading-relaxed text-fg/75">{t.say(item.text)}</p>
                   </div>
                 </div>
               </li>
@@ -149,14 +151,14 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
             href="/services"
             className="group inline-flex min-h-11 items-center gap-2 font-medium underline decoration-fg/30 underline-offset-8 transition hover:decoration-fg"
           >
-            See all services
+            {t("See all services")}
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
           </Link>
           {several && (
             <button
               type="button"
               onClick={() => setPlaying(!playing)}
-              aria-label={playing ? "Stop changing the category" : "Change the category by itself"}
+              aria-label={playing ? t("Stop changing the category") : t("Change the category by itself")}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-fg/20 transition hover:border-fg motion-reduce:hidden"
             >
               {playing ? (

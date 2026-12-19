@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import {
   ArrowLeft,
@@ -13,13 +13,17 @@ import {
   Package,
   Store,
   TrendingUp,
+  Users,
   Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { PreferencesMenu } from "@/components/preferences-menu";
+import { LanguageSwitch, ThemeToggle } from "@/components/preferences-menu";
 import { authClient } from "@/lib/auth-client";
+import { usePath, useT } from "@/i18n/client";
+import type { Key } from "@/i18n/en";
 
-const items = [
+const items: { href: string; label: Key; icon: LucideIcon }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/jobs", label: "Jobs", icon: Wrench },
   { href: "/admin/orders", label: "Orders", icon: Package },
@@ -27,6 +31,7 @@ const items = [
   { href: "/admin/services", label: "Services", icon: Hammer },
   { href: "/admin/fundis", label: "Fundis", icon: HardHat },
   { href: "/admin/shops", label: "Shops", icon: Store },
+  { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
 ];
 
@@ -34,7 +39,8 @@ const quiet =
   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-fg/75 transition-colors hover:bg-fg/6 hover:text-fg";
 
 export function AdminSidebar() {
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = usePath();
   const router = useRouter();
   const navRef = useRef<HTMLElement>(null);
 
@@ -57,19 +63,20 @@ export function AdminSidebar() {
   return (
     <aside className="theme-dark sticky top-0 z-40 border-b border-fg/10 bg-bg/90 backdrop-blur-xl lg:border-r lg:border-b-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col">
       <div className="flex items-center justify-between px-5 pt-4 pb-3 lg:px-6 lg:pt-8 lg:pb-8">
-        <Link href="/admin" aria-label="KoFi admin" className="flex rounded-lg">
-          <Logo note="Admin" />
+        <Link href="/admin" aria-label={t("KoFi admin")} className="flex rounded-lg">
+          <Logo note={t("Admin")} />
         </Link>
         <div className="flex items-center lg:hidden">
-          <PreferencesMenu />
-          <Link href="/" aria-label="Back to website" className="flex h-11 w-11 items-center justify-center rounded-full">
+          <LanguageSwitch />
+          <ThemeToggle />
+          <Link href="/" aria-label={t("Back to website")} className="flex h-11 w-9 items-center justify-center rounded-full">
             <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           </Link>
           <button
             type="button"
             onClick={logOut}
-            aria-label="Log out"
-            className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-full"
+            aria-label={t("Log out")}
+            className="-mr-2 flex h-11 w-9 items-center justify-center rounded-full"
           >
             <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -78,7 +85,7 @@ export function AdminSidebar() {
 
       <nav
         ref={navRef}
-        aria-label="Admin"
+        aria-label={t("Admin")}
         className="relative flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0"
       >
         {items.map(({ href, label, icon: Icon }) => {
@@ -93,21 +100,24 @@ export function AdminSidebar() {
               }`}
             >
               <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-              {label}
+              {t(label)}
             </Link>
           );
         })}
       </nav>
 
       <div className="hidden border-t border-fg/10 p-3 lg:block">
-        <PreferencesMenu wide className="w-full gap-3 rounded-xl px-3" panelClassName="bottom-full left-0 mb-2" />
+        <div className="flex items-center justify-between pl-1">
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
         <Link href="/" className={quiet}>
           <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-          Back to website
+          {t("Back to website")}
         </Link>
         <button type="button" onClick={logOut} className={`${quiet} w-full`}>
           <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
-          Log out
+          {t("Log out")}
         </button>
       </div>
     </aside>

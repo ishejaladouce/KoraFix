@@ -5,21 +5,23 @@ import { IconTile } from "@/components/ui/layout";
 import { firstName } from "@/lib/format";
 import { getReviewChance } from "@/lib/queries/reviews";
 import { getCurrentUser } from "@/lib/session";
+import { getT } from "@/i18n/server";
 
 /**
  * On a fundi's page. Customers with a finished job write their review right here.
  * Everyone else sees how they can, so only real customers can review.
  */
 export async function WriteReview({ fundi }: { fundi: { id: string; name: string } }) {
+  const t = await getT();
   const user = await getCurrentUser();
   const name = firstName(fundi.name);
 
   if (!user) {
     return (
       <Invite
-        title={`Has ${name} worked for you?`}
-        text="Log in to write your review."
-        action={<ButtonLink href={`/login?next=/fundis/${fundi.id}`}>Log in to review</ButtonLink>}
+        title={t("Has {} worked for you?", name)}
+        text={t("Log in to write your review.")}
+        action={<ButtonLink href={`/login?next=/fundis/${fundi.id}`}>{t("Log in to review")}</ButtonLink>}
       />
     );
   }
@@ -28,19 +30,19 @@ export async function WriteReview({ fundi }: { fundi: { id: string; name: string
   if (isSelf) return null;
   if (jobId) return <RateJob key={jobId} jobId={jobId} fundiName={name} />;
   return reviewed ? (
-    <Invite title="Thank you for your review" text={`Book ${name}'s skills again any time.`} action={<ButtonLink href="/services" variant="outline">Book a repair</ButtonLink>} />
+    <Invite title={t("Thank you for your review")} text={t("Book {}'s skills again any time.", name)} action={<ButtonLink href="/services" variant="outline">{t("Book a repair")}</ButtonLink>} />
   ) : (
     <Invite
-      title="Want to write a review?"
-      text={`You can review ${name} as soon as they finish a job for you.`}
-      action={<ButtonLink href="/services">Book a repair</ButtonLink>}
+      title={t("Want to write a review?")}
+      text={t("You can review {} as soon as they finish a job for you.", name)}
+      action={<ButtonLink href="/services">{t("Book a repair")}</ButtonLink>}
     />
   );
 }
 
 function Invite({ title, text, action }: { title: string; text: string; action: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-fg/15 bg-faint p-6 sm:p-8">
+    <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-fg/10 bg-surface p-6 shadow-card sm:p-8">
       <div className="flex items-center gap-4">
         <IconTile icon={PenLine} />
         <div>

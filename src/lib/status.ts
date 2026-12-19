@@ -4,6 +4,7 @@ import type {
   OrderStatus,
   PaymentStatus,
   PayMethod,
+  Role,
   TimeSlot,
 } from "@/generated/prisma/enums";
 
@@ -72,4 +73,11 @@ export const PAYMENT_TONE: Record<PaymentStatus, Tone> = {
   HELD: "soft",
   RELEASED: "solid",
   REFUNDED: "muted",
+};
+
+export const ROLE_LABEL: Record<Role, string> = {
+  CUSTOMER: "Customer",
+  FUNDI: "Fundi",
+  SHOP: "Shop",
+  ADMIN: "KoFi staff",
 };

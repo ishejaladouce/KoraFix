@@ -1,7 +1,8 @@
 import { Page, PageHeader } from "@/components/ui/layout";
+import { getT } from "@/i18n/server";
 
 /** Long text in short sections: privacy and terms */
-export function TextPage({
+export async function TextPage({
   eyebrow,
   title,
   intro,
@@ -12,6 +13,7 @@ export function TextPage({
   intro: string;
   sections: { title: string; body: React.ReactNode[] }[];
 }) {
+  const t = await getT();
   return (
     <Page>
       <PageHeader eyebrow={eyebrow} title={title}>
@@ -37,7 +39,7 @@ export function TextPage({
             </ul>
           </section>
         ))}
-        <p className="border-t border-fg/15 pt-6 text-sm text-fg/65">Last updated: December 2026</p>
+        <p className="border-t border-fg/15 pt-6 text-sm text-fg/65">{t("Last updated: December 2026")}</p>
       </div>
     </Page>
   );

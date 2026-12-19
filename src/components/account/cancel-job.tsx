@@ -5,17 +5,19 @@ import { ConfirmButton } from "@/components/ui/confirm";
 import { FormError } from "@/components/ui/form";
 import { useAction } from "@/components/use-action";
 import { cancelJob } from "@/lib/actions/jobs";
+import { useT } from "@/i18n/client";
 
 export function CancelJob({ jobId }: { jobId: string }) {
+  const t = useT();
   const { pending, error, run } = useAction();
   return (
     <div className="grid justify-items-start gap-3">
       <ConfirmButton
-        label="Cancel request"
-        question="Cancel this request?"
-        confirmLabel="Yes, cancel"
+        label={t("Cancel request")}
+        question={t("Cancel this request?")}
+        confirmLabel={t("Yes, cancel")}
         pending={pending}
-        onConfirm={() => run(() => cancelJob(jobId), () => toast("Your request is cancelled"))}
+        onConfirm={() => run(() => cancelJob(jobId), () => toast(t("Your request is cancelled")))}
       />
       <FormError>{error}</FormError>
     </div>

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, HardHat, Store } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, HardHat, Info, Store } from "lucide-react";
 import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, inputClass } from "@/components/ui/form";
@@ -12,25 +12,23 @@ import { authClient } from "@/lib/auth-client";
 import { getSignUpCode } from "@/lib/actions/accounts";
 import { updateName } from "@/lib/actions/jobs";
 import { formatPhone, hasRealName } from "@/lib/format";
+import { safePath } from "@/lib/safe-path";
 import { toRwandaPhone } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 const workLink =
   "flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-fg/15 px-3 text-sm font-medium transition hover:border-fg";
 
 const OFFLINE = "We could not reach KoFi. Check your internet and try again.";
-
-/** Only follow links that stay on this website */
-function safePath(next: string | null) {
-  if (!next?.startsWith("/")) return null;
-  const url = new URL(next, window.location.origin);
-  return url.origin === window.location.origin ? url.pathname + url.search : null;
-}
+const SUSPENDED = "Your account is suspended. Please contact KoFi, and we will help you.";
 
 /** One form for both pages. Creating an account also asks for a name. */
 export function LoginForm({ signUp = false }: { signUp?: boolean }) {
-  const router = useRouter();
+  const t = useT();
   const { refetch } = authClient.useSession();
-  const next = useSearchParams().get("next");
+  const params = useSearchParams();
+  const next = safePath(params.get("next"));
+  const suspended = params.get("suspended") === "1";
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -85,7 +83,11 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
       setLoading(false);
       setCode("");
       return setError(
-        result.error.status === 0 ? OFFLINE : "That code is wrong or has expired. Try again.",
+        result.error.status === 0
+          ? OFFLINE
+          : "code" in result.error && result.error.code === "ACCOUNT_SUSPENDED"
+            ? SUSPENDED
+            : "That code is wrong or has expired. Try again.",
       );
     }
     // Someone who already had an account keeps the name they chose before
@@ -95,10 +97,10 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
       refetch(); // so the menu shows the name at once
     }
     // "/dashboard" sends everyone to their own page (see src/proxy.ts)
-    const path = safePath(next);
-    if (!path) return window.location.replace("/dashboard");
-    router.replace(path);
-    router.refresh();
+    const path = next ?? "/dashboard";
+    const named = (oldName && hasRealName(oldName)) || signUp;
+    // A full load, so every part of the page knows who is here
+    window.location.replace(named ? path : `/welcome?next=${encodeURIComponent(path)}`);
   }
 
   if (step === "phone") {
@@ -111,15 +113,30 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
         noValidate
         className={panelClass}
       >
-        <h1 className="text-3xl">{signUp ? "Create your account" : "Log in"}</h1>
+        <h1 className="text-3xl">{signUp ? t("Create your account") : t("Log in")}</h1>
         <p className="mt-3 leading-relaxed text-fg/70">
           {signUp
-            ? "Book repairs, compare prices and follow every job. It is free, and there is no password."
-            : "Enter your phone number and we will send you a 6-digit code. No password needed."}
+            ? t("Book repairs, compare prices and follow every job. It is free, and there is no password.")
+            : t("Enter your phone number and we will send you a 6-digit code. No password needed.")}
         </p>
+        {(suspended || next) && (
+          <p role="status" className="mt-6 flex gap-3 rounded-2xl border border-fg/20 bg-faint px-4 py-3 text-sm leading-relaxed">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              {suspended
+                ? t("Your account is suspended. Please contact KoFi, and we will help you.")
+                : t("Please log in first. Then we bring you back to where you were.")}{" "}
+              {suspended && (
+                <Link href="/contact" className="font-medium underline underline-offset-4">
+                  {t("Contact us")}
+                </Link>
+              )}
+            </span>
+          </p>
+        )}
         <div className="mt-7 grid gap-5">
           {signUp && (
-            <Field id="name" label="Full name">
+            <Field id="name" label={t("Full name")}>
               <input
                 id="name"
                 value={name}
@@ -130,48 +147,47 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
               />
             </Field>
           )}
-          <Field id="phone" label="Phone number">
+          <Field id="phone" label={t("Phone number")}>
             <PhoneInput id="phone" value={phone} onChange={setPhone} describedBy={error ? "login-error" : undefined} />
           </Field>
         </div>
         <div className="mt-5 grid gap-4">
           <FormError id="login-error">{error}</FormError>
           <Button type="submit" pending={loading}>
-            {signUp ? "Create account" : "Send code"}
+            {signUp ? t("Create account") : t("Send code")}
           </Button>
         </div>
         <p className="mt-5 text-center">
-          <span className="text-fg/70">{signUp ? "Already have an account?" : "New to KoFi?"}</span>{" "}
+          <span className="text-fg/70">{signUp ? t("Already have an account?") : t("New to KoFi?")}</span>{" "}
           <Link
             href={`${signUp ? "/login" : "/signup"}${keepNext}`}
             className="font-medium underline underline-offset-4"
           >
-            {signUp ? "Log in" : "Create an account"}
+            {signUp ? t("Log in") : t("Create an account")}
           </Link>
         </p>
         {signUp && (
           <div className="mt-6 border-t border-fg/10 pt-6">
-            <p className="text-sm text-fg/70">Want to earn with KoFi? Apply first, then log in with the same number.</p>
+            <p className="text-sm text-fg/70">{t("Want to earn with KoFi? Apply first, then log in with the same number.")}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Link href="/join" className={workLink}>
                 <HardHat className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                I am a fundi
+                {t("I am a fundi")}
               </Link>
               <Link href="/partners" className={workLink}>
                 <Store className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                I have a shop
+                {t("I have a shop")}
               </Link>
             </div>
           </div>
         )}
         <p className="mt-5 text-center text-sm leading-relaxed text-fg/65">
-          By continuing you agree to our{" "}
+          {t("By continuing you agree to our")}{" "}
           <Link href="/terms" className="underline underline-offset-4 hover:text-fg">
-            terms
-          </Link>{" "}
-          and{" "}
+            {t("terms")}
+          </Link>{" "}{t("and")}{" "}
           <Link href="/privacy" className="underline underline-offset-4 hover:text-fg">
-            privacy policy
+            {t("privacy policy")}
           </Link>
           .
         </p>
@@ -197,15 +213,15 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
         className="-mt-2 inline-flex min-h-10 items-center gap-1.5 text-sm text-fg/70 hover:text-fg"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Change number
+        {t("Change number")}
       </button>
-      <h1 className="mt-3 text-3xl">Enter your code</h1>
+      <h1 className="mt-3 text-3xl">{t("Enter your code")}</h1>
       <p className="mt-3 leading-relaxed text-fg/70">
-        We sent 6 digits to{" "}
+        {t("We sent 6 digits to")}{" "}
         <strong className="font-medium text-fg">{formatPhone(fullPhone ?? phone)}</strong>.
       </p>
       <label htmlFor="code" className="mt-7 mb-2 block text-sm font-medium">
-        6-digit code
+        {t("6-digit code")}
       </label>
       <input
         id="code"
@@ -227,23 +243,23 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
       <div className="mt-5 grid gap-3">
         <FormError id="login-error">{error}</FormError>
         <Button type="submit" pending={loading}>
-          {signUp ? "Create account" : "Log in"}
+          {signUp ? t("Create account") : t("Log in")}
         </Button>
         <Button variant="ghost" onClick={() => sendCode(true)} disabled={loading}>
-          Send a new code
+          {t("Send a new code")}
         </Button>
       </div>
       <p role="status" className="text-center text-sm text-fg/70">
-        {resent && "A new code is on its way."}
+        {resent && t("A new code is on its way.")}
       </p>
       {shownCode && (
         <p className="mt-4 rounded-2xl border border-fg/20 bg-faint px-4 py-3 text-center text-sm text-fg/75">
-          Test mode: your code is <strong className="font-medium text-fg tabular-nums">{shownCode}</strong>
+          {t("Test mode: your code is")}{" "}<strong className="font-medium text-fg tabular-nums">{shownCode}</strong>
         </p>
       )}
       {!shownCode && process.env.NODE_ENV !== "production" && (
         <p className="mt-4 rounded-2xl bg-faint px-4 py-3 text-center text-sm text-fg/70">
-          Testing: the code appears in the VS Code terminal.
+          {t("Testing: the code appears in the VS Code terminal.")}
         </p>
       )}
     </form>

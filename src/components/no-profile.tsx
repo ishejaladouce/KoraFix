@@ -1,30 +1,25 @@
 import { HardHat, Store } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
+import { getT } from "@/i18n/server";
 
-/** When an account has no fundi or shop linked to it (for example, staff) */
-export function NoProfile({ portal, isAdmin }: { portal: "fundi" | "shop"; isAdmin: boolean }) {
+/** When an account has the right role, but no fundi or shop is linked to it */
+export async function NoProfile({ portal }: { portal: "fundi" | "shop" }) {
+  const t = await getT();
   const fundi = portal === "fundi";
   return (
     <>
-      <PageHeader eyebrow={fundi ? "Fundi portal" : "Shop portal"} title={fundi ? "For our fundis" : "For our partner shops"} />
+      <PageHeader
+        eyebrow={fundi ? t("Fundi portal") : t("Shop portal")}
+        title={fundi ? t("For our fundis") : t("For our partner shops")}
+      />
       <div className="mt-10">
         <EmptyState
           icon={fundi ? HardHat : Store}
-          title={isAdmin ? "You are logged in as KoFi staff" : `No ${portal} is linked to your account`}
-          action={
-            isAdmin ? (
-              <ButtonLink href={fundi ? "/admin/fundis" : "/admin/shops"}>
-                {fundi ? "See all fundis" : "See all shops"}
-              </ButtonLink>
-            ) : (
-              <ButtonLink href="/contact">Contact KoFi</ButtonLink>
-            )
-          }
+          title={fundi ? t("No fundi is linked to your account") : t("No shop is linked to your account")}
+          action={<ButtonLink href="/contact">{t("Contact us")}</ButtonLink>}
         >
-          {isAdmin
-            ? `Each ${portal} sees their own page here. You manage them in the admin area.`
-            : "Contact us and we will connect it for you."}
+          {t("Contact us and we will connect it for you.")}
         </EmptyState>
       </div>
     </>

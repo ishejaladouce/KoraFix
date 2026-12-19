@@ -9,6 +9,7 @@ import { useAction } from "@/components/use-action";
 import { type PayTarget, payNow } from "@/lib/actions/payments";
 import { formatRwf } from "@/lib/format";
 import { checkPayPhone } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 /** The customer picks the number that will pay */
 export function PayNow({
@@ -24,6 +25,7 @@ export function PayNow({
   quiet?: boolean; // a small link instead of a big button
   asksPhone: boolean; // true when a request goes to the phone, false when staff collect the money
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState("MOMO");
   const [phone, setPhone] = useState("");
@@ -56,15 +58,15 @@ export function PayNow({
             setOpen(false);
             toast(
               asksPhone
-                ? "Now approve the payment on your phone."
-                : "Number saved. We will contact you to collect the payment.",
+                ? t("Now approve the payment on your phone.")
+                : t("Number saved. We will contact you to collect the payment."),
             );
           },
         );
       }}
       className="grid w-full max-w-md basis-full animate-pop gap-4"
     >
-      <p className="font-medium">Which number will pay {formatRwf(amount)}?</p>
+      <p className="font-medium">{t("Which number will pay {}?", formatRwf(amount))}</p>
       <PayFields
         idPrefix={`pay-${"jobId" in target ? target.jobId : target.orderId}`}
         method={method}
@@ -75,10 +77,10 @@ export function PayNow({
       <FormError>{error}</FormError>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={pending}>
-          {asksPhone ? "Send request" : "Confirm number"}
+          {asksPhone ? t("Send request") : t("Confirm number")}
         </Button>
         <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
-          Not now
+          {t("Not now")}
         </Button>
       </div>
     </form>

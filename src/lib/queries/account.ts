@@ -3,7 +3,7 @@ import type { CurrentUser } from "@/lib/session";
 
 /** Everything a customer sees in their account */
 export async function getAccount(user: CurrentUser) {
-  const [jobs, orders, fundiApplication, shopApplication] = await Promise.all([
+  const [jobs, orders] = await Promise.all([
     prisma.job.findMany({
       where: { customerId: user.id },
       include: {
@@ -32,15 +32,9 @@ export async function getAccount(user: CurrentUser) {
       },
       orderBy: { createdAt: "desc" },
     }),
-    user.phone
-      ? prisma.fundiProfile.findUnique({ where: { phone: user.phone }, select: { status: true } })
-      : null,
-    user.phone
-      ? prisma.shop.findUnique({ where: { phone: user.phone }, select: { status: true } })
-      : null,
   ]);
 
-  return { jobs, orders, fundiApplication, shopApplication };
+  return { jobs, orders };
 }
 
 export type AccountJob = Awaited<ReturnType<typeof getAccount>>["jobs"][number];

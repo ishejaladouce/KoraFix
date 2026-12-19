@@ -1,8 +1,10 @@
+import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
 import { shortRef } from "@/lib/format";
+import { toRwandaPhone } from "@/lib/validation";
 import type { Prisma } from "@/generated/prisma/client";
-import { ApplicationStatus, JobStatus, OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
+import { ApplicationStatus, JobStatus, OrderStatus, PaymentStatus, Role } from "@/generated/prisma/enums";
 
 /* Every query here checks for the ADMIN role itself, so no page can forget it. */
 
@@ -25,14 +27,13 @@ const phoneSearch = (q: string) => {
 const refSearch = (q: string) => ({ id: { endsWith: q.toLowerCase() } });
 
 /** Weeks that start on Monday, as { label, from, to } */
-function weeks(before: number, after: number) {
+function weeks(before: number, after: number, label: (date: Date) => string) {
   const today = new Date(Date.now() + 2 * 60 * 60 * 1000); // Kigali
   today.setUTCHours(0, 0, 0, 0);
   const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY;
-  const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   return Array.from({ length: before + after + 1 }, (_, index) => {
     const from = new Date(monday + (index - before) * 7 * DAY);
-    return { label: format.format(from), from, to: new Date(from.getTime() + 7 * DAY) };
+    return { label: label(from), from, to: new Date(from.getTime() + 7 * DAY) };
   });
 }
 
@@ -45,7 +46,8 @@ function perWeek(range: ReturnType<typeof weeks>, rows: { at: Date; value: numbe
 
 export async function getOverview() {
   await requireRole("/admin", "ADMIN");
-  const range = weeks(6, 1);
+  const t = await getT();
+  const range = weeks(6, 1, t.date);
   const since = range[0].from;
 
   const [jobs, orders, payments, fundis, shops, recentPayments, recentJobs, latest, unpaid, refunds, services] =
@@ -307,5 +309,34 @@ export async function listServices({ status, q }: ListFilter) {
   };
 }
 export type ServiceRow = Awaited<ReturnType<typeof listServices>>["rows"][number];
+
+export async function listUsers({ status, q }: ListFilter) {
+  const me = await requireRole("/admin/users", "ADMIN");
+  const owner = toRwandaPhone(process.env.ADMIN_PHONE ?? "");
+  const digits = q.replace(/\D/g, "").replace(/^(250|0)/, "");
+  const [rows, counts, suspended] = await Promise.all([
+    prisma.user.findMany({
+      where: {
+        ...(status === "SUSPENDED" ? { suspended: true } : { role: pick(Role, status) }),
+        ...(q && {
+          OR: [{ name: contains(q) }, ...(digits.length >= 3 ? [{ phoneNumber: { contains: digits } }] : [])],
+        }),
+      },
+      select: { id: true, name: true, phoneNumber: true, role: true, suspended: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: LIMIT,
+    }),
+    prisma.user.groupBy({ by: ["role"], _count: true }),
+    prisma.user.count({ where: { suspended: true } }),
+  ]);
+  return {
+    rows: rows.map((user) => ({
+      ...user,
+      // Nobody can lock out themselves or the owner
+      locked: user.id === me.id || (owner !== null && user.phoneNumber === owner),
+    })),
+    counts: { ...toCounts(counts.map((row) => ({ status: row.role, _count: row._count }))), SUSPENDED: suspended },
+  };
+}
 
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();

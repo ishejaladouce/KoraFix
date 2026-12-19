@@ -54,7 +54,7 @@ export async function createOrder(input: OrderInput): Promise<OrderResult> {
   }
 
   const shop = await prisma.shop.findFirst({
-    where: { id: String(input.shopId), status: "APPROVED", verified: true },
+    where: { id: String(input.shopId), status: "APPROVED", verified: true, NOT: { owner: { suspended: true } } },
     include: { products: { where: { id: { in: [...quantities.keys()] }, archived: false } } },
   });
   if (!shop) return { ok: false, error: "This shop is not available right now." };

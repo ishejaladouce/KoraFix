@@ -9,11 +9,13 @@ import { FormError } from "@/components/ui/form";
 import { Avatar, cardClass } from "@/components/ui/layout";
 import { useAction } from "@/components/use-action";
 import { finishJob, startJob } from "@/lib/actions/fundi";
-import { formatDay, formatPhone, formatRwf, initialsOf } from "@/lib/format";
+import { formatPhone, formatRwf, initialsOf } from "@/lib/format";
 import type { FundiJob } from "@/lib/queries/fundi";
 import { SLOT_LABEL } from "@/lib/status";
+import { useT } from "@/i18n/client";
 
 export function ActiveJob({ job }: { job: FundiJob }) {
+  const t = useT();
   const { pending, error, run } = useAction();
   const paid = job.payments.some((payment) => payment.status === "HELD");
   const started = job.status === "IN_PROGRESS";
@@ -24,7 +26,7 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         <div>
           <h3 className="text-xl sm:text-2xl">{job.title}</h3>
           <p className="mt-1 text-fg/65">
-            {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()}
+            {t.day(job.date)}, {t.say(SLOT_LABEL[job.slot]).toLowerCase()}
             {job.price ? ` · ${formatRwf(job.price)}` : ""}
           </p>
         </div>
@@ -56,12 +58,12 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         {paid ? (
           <>
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
-            The customer has paid. KoFi holds the money until you finish.
+            {t("The customer has paid. KoFi holds the money until you finish.")}
           </>
         ) : (
           <>
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
-            The customer has not paid yet. We show you here when the money arrives.
+            {t("The customer has not paid yet. We show you here when the money arrives.")}
           </>
         )}
       </p>
@@ -71,14 +73,14 @@ export function ActiveJob({ job }: { job: FundiJob }) {
           <div className="w-full">
             <CodeForm
               id={`code-${job.id}`}
-              label="Finished? Ask the customer for their 4-digit code."
-              button="Finish job"
+              label={t("Finished? Ask the customer for their 4-digit code.")}
+              button={t("Finish job")}
               pending={pending}
               error={error}
               onSubmit={(code) =>
                 run(
                   () => finishJob(job.id, code),
-                  () => toast("Well done! The job is complete."),
+                  () => toast(t("Well done! The job is complete.")),
                 )
               }
             />
@@ -86,7 +88,7 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         ) : (
           <>
             <Button pending={pending} onClick={() => run(() => startJob(job.id))}>
-              Start job
+              {t("Start job")}
             </Button>
             <FormError>{error}</FormError>
           </>

@@ -11,6 +11,7 @@ import { applyAsPartner } from "@/lib/actions/applications";
 import { firstName } from "@/lib/format";
 import { AREAS } from "@/lib/types";
 import { DELIVERY_TIMES, toRwandaPhone } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 const EMPTY = {
   shopName: "",
@@ -24,6 +25,7 @@ const EMPTY = {
 };
 
 export function PartnerForm() {
+  const t = useT();
   const [form, setForm] = useState(EMPTY);
   const [done, setDone] = useState(false);
   const { pending, error, setError, run } = useAction();
@@ -31,10 +33,9 @@ export function PartnerForm() {
 
   if (done) {
     return (
-      <SuccessPanel title="Application received" actions={<ButtonLink href="/">Back to home</ButtonLink>}>
+      <SuccessPanel title={t("Application received")} actions={<ButtonLink href="/">{t("Back to home")}</ButtonLink>}>
         <p>
-          Thank you, {firstName(form.ownerName)}. We will call you within 3 working days to check{" "}
-          {form.shopName}. After that, log in with this phone number to add your products.
+          {t("Thank you, {}. We will call you within 3 working days to check {}. After that, log in with this phone number to add your products.", firstName(form.ownerName), form.shopName)}
         </p>
       </SuccessPanel>
     );
@@ -59,9 +60,9 @@ export function PartnerForm() {
 
   return (
     <form onSubmit={submit} noValidate className={`${panelClass} grid gap-6`}>
-      <h2 className="text-2xl">Tell us about your shop</h2>
+      <h2 className="text-2xl">{t("Tell us about your shop")}</h2>
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="shopName" label="Shop name">
+        <Field id="shopName" label={t("Shop name")}>
           <input
             id="shopName"
             maxLength={80}
@@ -71,7 +72,7 @@ export function PartnerForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="ownerName" label="Owner's full name">
+        <Field id="ownerName" label={t("Owner's full name")}>
           <input
             id="ownerName"
             maxLength={80}
@@ -81,42 +82,42 @@ export function PartnerForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="phone" label="Phone number">
+        <Field id="phone" label={t("Phone number")}>
           <PhoneInput id="phone" value={form.phone} onChange={(phone) => set({ phone })} />
         </Field>
-        <Field id="location" label="Shop area">
+        <Field id="location" label={t("Shop area")}>
           <select
             id="location"
             value={form.location}
             onChange={(event) => set({ location: event.target.value })}
             className={inputClass}
           >
-            <option value="">Choose the area</option>
+            <option value="">{t("Choose the area")}</option>
             {AREAS.map((area) => (
               <option key={area} value={area}>{area}</option>
             ))}
           </select>
         </Field>
       </div>
-      <Field id="address" label="Street address">
+      <Field id="address" label={t("Street address")}>
         <input
           id="address"
           maxLength={200}
           value={form.address}
           onChange={(event) => set({ address: event.target.value })}
-          placeholder="KG 11 Ave, next to the market"
+          placeholder={t("KG 11 Ave, next to the market")}
           autoComplete="street-address"
           className={inputClass}
         />
       </Field>
       <ChipPicker
-        legend="Where you deliver"
+        legend={t("Where you deliver")}
         options={AREAS}
         value={form.deliversTo}
         onChange={(deliversTo) => set({ deliversTo })}
       />
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="deliveryFee" label="Delivery fee (RWF)">
+        <Field id="deliveryFee" label={t("Delivery fee (RWF)")}>
           <input
             id="deliveryFee"
             inputMode="numeric"
@@ -128,7 +129,7 @@ export function PartnerForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="deliveryTime" label="Delivery time">
+        <Field id="deliveryTime" label={t("Delivery time")}>
           <select
             id="deliveryTime"
             value={form.deliveryTime}
@@ -136,14 +137,14 @@ export function PartnerForm() {
             className={inputClass}
           >
             {DELIVERY_TIMES.map((time) => (
-              <option key={time} value={time}>{time}</option>
+              <option key={time} value={time}>{t.say(time)}</option>
             ))}
           </select>
         </Field>
       </div>
       <FormError>{error}</FormError>
       <Button type="submit" pending={pending}>
-        Send application
+        {t("Send application")}
       </Button>
     </form>
   );

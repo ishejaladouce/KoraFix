@@ -8,7 +8,7 @@ export async function getCatalog() {
   cacheLife("minutes");
 
   return prisma.shop.findMany({
-    where: { status: "APPROVED", verified: true, products: { some: { archived: false } } },
+    where: { status: "APPROVED", verified: true, NOT: { owner: { suspended: true } }, products: { some: { archived: false } } },
     select: {
       id: true, name: true, location: true, deliversTo: true, deliveryFee: true, deliveryTime: true,
       products: {

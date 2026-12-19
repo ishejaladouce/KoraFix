@@ -1,8 +1,11 @@
-import { CircleAlert } from "lucide-react";
-import { SLOT_OPTIONS } from "@/lib/validation";
+"use client";
 
-export const inputClass =
-  "w-full min-h-12 rounded-2xl border border-fg/15 bg-faint px-4 py-3 text-base text-fg transition placeholder:text-fg/45 hover:border-fg/35 focus:border-fg focus:ring-4 focus:ring-fg/10";
+import { CircleAlert } from "lucide-react";
+import { choiceClass } from "@/components/ui/classes";
+import { SLOT_OPTIONS } from "@/lib/validation";
+import { useT } from "@/i18n/client";
+
+export { chipClass, choiceClass, inputClass } from "@/components/ui/classes";
 
 /** A label, its input and an optional hint */
 export function Field({
@@ -18,10 +21,11 @@ export function Field({
   hint?: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-2 block text-sm font-medium">
-        {label} {optional && <span className="font-normal text-fg/60">(optional)</span>}
+        {label} {optional && <span className="font-normal text-fg/60">{t("(optional)")}</span>}
       </label>
       {children}
       {hint && <p className="mt-1.5 text-sm text-fg/60">{hint}</p>}
@@ -30,6 +34,7 @@ export function Field({
 }
 
 export function FormError({ children, id }: { children: React.ReactNode; id?: string }) {
+  const t = useT();
   if (!children) return null;
   return (
     <p
@@ -38,27 +43,14 @@ export function FormError({ children, id }: { children: React.ReactNode; id?: st
       className="flex animate-pop items-start gap-2.5 rounded-2xl border border-fg/25 bg-soft px-4 py-3 text-sm font-medium"
     >
       <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-      <span>{children}</span>
+      <span>{typeof children === "string" ? t.say(children) : children}</span>
     </p>
   );
 }
 
-export const choiceClass = (active: boolean) =>
-  `cursor-pointer rounded-2xl border text-center transition has-focus-visible:ring-4 has-focus-visible:ring-fg/15 ${
-    active ? "border-fg bg-fg text-bg" : "border-fg/15 bg-faint hover:border-fg/40"
-  }`;
-
-/** Filter and multi-select chips */
-export const chipClass = (active: boolean) =>
-  `inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 py-2 text-sm transition ${
-    active
-      ? "border-fg bg-fg text-bg"
-      : "border-fg/15 bg-transparent text-fg/70 hover:border-fg/40 hover:text-fg"
-  }`;
-
 export function SlotPicker({
   name,
-  legend = "Time of day",
+  legend,
   value,
   onChange,
 }: {
@@ -67,9 +59,10 @@ export function SlotPicker({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <legend className="mb-2 text-sm font-medium">{legend ?? t("Time of day")}</legend>
       <div className="grid grid-cols-3 gap-2">
         {SLOT_OPTIONS.map((item) => {
           const active = value === item.value;
@@ -83,7 +76,7 @@ export function SlotPicker({
                 onChange={() => onChange(item.value)}
                 className="sr-only"
               />
-              <span className="block text-sm font-medium">{item.label}</span>
+              <span className="block text-sm font-medium">{t.say(item.label)}</span>
               <span className={`block text-xs ${active ? "text-bg/75" : "text-fg/60"}`}>
                 {item.time}
               </span>

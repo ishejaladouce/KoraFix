@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n/client";
 
 /** Asks "are you sure?" in place, before something that can't be undone */
 export function ConfirmButton({
@@ -21,6 +22,7 @@ export function ConfirmButton({
   size?: "sm" | "md";
   variant?: "ghost" | "outline";
 }) {
+  const t = useT();
   const [asking, setAsking] = useState(false);
 
   if (!asking) {
@@ -37,7 +39,7 @@ export function ConfirmButton({
         {confirmLabel}
       </Button>
       <Button variant="ghost" size={size} disabled={pending} onClick={() => setAsking(false)}>
-        Keep
+        {t("Keep")}
       </Button>
     </span>
   );

@@ -1,3 +1,5 @@
+"use client";
+
 import type { JobStatus, OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
 import {
   JOB_LABEL,
@@ -8,6 +10,7 @@ import {
   PAYMENT_TONE,
   type Tone,
 } from "@/lib/status";
+import { useT } from "@/i18n/client";
 
 const tones: Record<Tone, string> = {
   solid: "bg-fg text-bg",
@@ -26,17 +29,20 @@ export function Badge({ tone = "soft", children }: { tone?: Tone; children: Reac
   );
 }
 
-export const JobBadge = ({ status }: { status: JobStatus }) => (
-  <Badge tone={JOB_TONE[status]}>{JOB_LABEL[status]}</Badge>
-);
+export function JobBadge({ status }: { status: JobStatus }) {
+  const t = useT();
+  return <Badge tone={JOB_TONE[status]}>{t.say(JOB_LABEL[status])}</Badge>;
+}
 
-export const OrderBadge = ({ status }: { status: OrderStatus }) => (
-  <Badge tone={ORDER_TONE[status]}>{ORDER_LABEL[status]}</Badge>
-);
+export function OrderBadge({ status }: { status: OrderStatus }) {
+  const t = useT();
+  return <Badge tone={ORDER_TONE[status]}>{t.say(ORDER_LABEL[status])}</Badge>;
+}
 
 export function PaymentBadge({ status, closed = false }: { status: PaymentStatus; closed?: boolean }) {
+  const t = useT();
   // The job or order was cancelled before any money moved
-  if (closed && status === "PENDING") return <Badge tone="muted">Not charged</Badge>;
-  if (closed && status === "HELD") return <Badge tone="soft">Refund on its way</Badge>;
-  return <Badge tone={PAYMENT_TONE[status]}>{PAYMENT_LABEL[status]}</Badge>;
+  if (closed && status === "PENDING") return <Badge tone="muted">{t("Not charged")}</Badge>;
+  if (closed && status === "HELD") return <Badge tone="soft">{t("Refund on its way")}</Badge>;
+  return <Badge tone={PAYMENT_TONE[status]}>{t.say(PAYMENT_LABEL[status])}</Badge>;
 }

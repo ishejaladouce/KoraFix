@@ -7,8 +7,10 @@ import { useAction } from "@/components/use-action";
 import { updateName } from "@/lib/actions/jobs";
 import { authClient } from "@/lib/auth-client";
 import { hasRealName } from "@/lib/format";
+import { useT } from "@/i18n/client";
 
 export function EditName({ name }: { name: string }) {
+  const t = useT();
   const [value, setValue] = useState(hasRealName(name) ? name : "");
   const [saved, setSaved] = useState(false);
   const { refetch } = authClient.useSession();
@@ -29,7 +31,7 @@ export function EditName({ name }: { name: string }) {
       }}
       className="grid gap-3"
     >
-      <Field id="account-name" label="Your name" hint="Your fundi sees this name.">
+      <Field id="account-name" label={t("Your name")} hint={t("Your fundi sees this name.")}>
         <input
           id="account-name"
           value={value}
@@ -44,10 +46,10 @@ export function EditName({ name }: { name: string }) {
       <FormError>{error}</FormError>
       <div className="flex items-center gap-3">
         <Button type="submit" variant="outline" size="sm" pending={pending} disabled={value.trim() === name}>
-          Save name
+          {t("Save name")}
         </Button>
         <span role="status" className="text-sm text-fg/70">
-          {saved && "Saved"}
+          {saved && t("Saved")}
         </span>
       </div>
     </form>

@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
-export const cardClass = "rounded-3xl border border-fg/10 bg-surface";
+export const cardClass = "rounded-3xl border border-fg/10 bg-surface shadow-card";
 
 /** The KoFi dot pattern. The parent must be "relative isolate". */
 export const Dots = ({ className = "" }: { className?: string }) => (
@@ -105,7 +105,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="relative isolate flex flex-col items-center overflow-hidden rounded-3xl border border-fg/10 bg-surface px-6 py-16 text-center">
+    <div className="relative isolate flex flex-col items-center overflow-hidden rounded-3xl border border-fg/10 bg-surface px-6 py-16 shadow-card text-center">
       <Dots />
       <span className="rounded-full border border-fg/10 p-2.5">
         <IconTile icon={icon} className="h-14 w-14 bg-surface" />
@@ -129,7 +129,7 @@ export function StatGrid({
         <div
           key={label}
           className={`flex flex-col rounded-3xl border p-5 transition duration-300 sm:p-6 ${
-            index === 0 ? "border-fg bg-fg text-bg" : "border-fg/10 bg-surface hover:border-fg/30"
+            index === 0 ? "border-fg bg-fg text-bg" : "border-fg/10 bg-surface shadow-card hover:border-fg/30"
           }`}
         >
           <dt
@@ -170,7 +170,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 /** Shown while a dashboard loads */
 export function DashboardSkeleton() {
   return (
-    <div role="status" aria-label="Loading">
+    <div aria-busy="true">
       <Skeleton className="h-3 w-28 rounded-full" />
       <Skeleton className="mt-6 h-16 w-96 max-w-full" />
       <Skeleton className="mt-5 h-5 w-80 max-w-full rounded-full" />

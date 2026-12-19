@@ -10,11 +10,13 @@ import { FormError } from "@/components/ui/form";
 import { cardClass } from "@/components/ui/layout";
 import { useAction } from "@/components/use-action";
 import { acceptJob } from "@/lib/actions/fundi";
-import { formatDay, formatRwf, plural } from "@/lib/format";
+import { formatRwf } from "@/lib/format";
 import type { FundiOffer } from "@/lib/queries/fundi";
 import { SLOT_LABEL } from "@/lib/status";
+import { useT } from "@/i18n/client";
 
 export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
+  const t = useT();
   const [quoting, setQuoting] = useState(false);
   const { pending, error, run } = useAction();
   const isQuote = job.kind === "QUOTE";
@@ -29,12 +31,12 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
             <div>
               <p className="text-sm text-muted">
-                {isQuote ? "The customer wants a quote" : "Fixed price"}
+                {isQuote ? t("The customer wants a quote") : t("Fixed price")}
               </p>
               <h3 className="mt-0.5 text-xl">{job.title}</h3>
             </div>
             <p className="font-heading text-2xl font-semibold tracking-tight">
-              {job.price ? formatRwf(job.price) : "You set the price"}
+              {job.price ? formatRwf(job.price) : t("You set the price")}
             </p>
           </div>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-fg/70">
@@ -44,8 +46,8 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
             </span>
             <span className="flex items-center gap-1.5">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
-              {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()}
-              {late && " (agree a new day)"}
+              {t.day(job.date)}, {t.say(SLOT_LABEL[job.slot]).toLowerCase()}
+              {late && ` ${t("(agree a new day)")}`}
             </span>
           </div>
           {job.note && <p className="mt-4 leading-relaxed text-fg/80">“{job.note}”</p>}
@@ -61,11 +63,11 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
             <p className="flex max-w-sm items-start gap-2 text-sm text-fg/65">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {isQuote && job._count.quotes > 0
-                ? `${plural(job._count.quotes, "other fundi has", "other fundis have")} sent a quote.`
-                : "You see the address and phone number after you get the job."}
+                ? t.count(job._count.quotes, "{} other fundi has sent a quote.", "{} other fundis have sent a quote.")
+                : t("You see the address and phone number after you get the job.")}
             </p>
             {isQuote ? (
-              <Button onClick={() => setQuoting(true)}>Write a quote</Button>
+              <Button onClick={() => setQuoting(true)}>{t("Write a quote")}</Button>
             ) : (
               <Button
                 pending={pending}
@@ -73,13 +75,13 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
                   run(
                     () => acceptJob(job.id),
                     () => {
-                      toast("The job is yours. Call the customer to say hello.");
+                      toast(t("The job is yours. Call the customer to say hello."));
                       document.getElementById("my-jobs")?.scrollIntoView();
                     },
                   )
                 }
               >
-                Accept job
+                {t("Accept job")}
               </Button>
             )}
           </div>

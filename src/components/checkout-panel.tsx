@@ -14,6 +14,7 @@ import { authClient } from "@/lib/auth-client";
 import { formatRwf, hasRealName, todayInKigali } from "@/lib/format";
 import type { CatalogShop } from "@/lib/queries/catalog";
 import { checkPayPhone } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 type Props = {
   asksPhone: boolean; // a payment request goes to the phone after ordering
@@ -27,6 +28,7 @@ type Props = {
 };
 
 export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, onQuantity, onOrdered }: Props) {
+  const t = useT();
   const router = useRouter();
   const { data: session, isPending, refetch } = authClient.useSession();
   const [name, setName] = useState("");
@@ -73,19 +75,18 @@ export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, 
   }
 
   return (
-    <aside id="checkout" aria-label="Your order" className={`${cardClass} h-fit p-6 sm:p-7 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto`}>
+    <aside id="checkout" aria-label={t("Your order")} className={`${cardClass} h-fit p-6 sm:p-7 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto`}>
       <div className="flex items-center gap-3">
         <IconTile icon={ShoppingBag} />
         <div>
-          <h2 className="text-xl">Your order</h2>
-          <p className="text-sm text-fg/65">From {shop.name}</p>
+          <h2 className="text-xl">{t("Your order")}</h2>
+          <p className="text-sm text-fg/65">{t("From {}", shop.name)}</p>
         </div>
       </div>
 
       {lines.length === 0 ? (
         <p className="mt-6 rounded-2xl bg-faint p-5 text-fg/70">
-          Your order is empty. Press <strong className="font-medium text-fg">Add</strong> on the
-          products you need.
+          {t("Your order is empty. Press")}{" "}<strong className="font-medium text-fg">{t("Add")}</strong>{" "}{t("on the products you need.")}
         </p>
       ) : (
         <>
@@ -106,15 +107,15 @@ export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, 
           </ul>
           <dl className="mt-4 grid gap-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-fg/65">Items</dt>
+              <dt className="text-fg/65">{t("Items")}</dt>
               <dd>{formatRwf(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-fg/65">Delivery</dt>
+              <dt className="text-fg/65">{t("Delivery")}</dt>
               <dd>{formatRwf(shop.deliveryFee)}</dd>
             </div>
             <div className="flex justify-between text-base font-medium">
-              <dt>Total</dt>
+              <dt>{t("Total")}</dt>
               <dd>{formatRwf(total)}</dd>
             </div>
           </dl>
@@ -124,16 +125,16 @@ export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, 
           ) : !session ? (
             <div className="mt-6">
               <ButtonLink href="/login?next=/materials" className="w-full">
-                Log in to order
+                {t("Log in to order")}
               </ButtonLink>
               <p className="mt-3 text-center text-sm text-fg/65">
-                It takes a minute. Your order stays here.
+                {t("It takes a minute. Your order stays here.")}
               </p>
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="mt-7 grid gap-5 border-t border-fg/10 pt-6">
               {needsName && (
-                <Field id="order-name" label="Your name">
+                <Field id="order-name" label={t("Your name")}>
                   <input
                     id="order-name"
                     value={name}
@@ -143,30 +144,30 @@ export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, 
                   />
                 </Field>
               )}
-              <Field id="order-area" label="Delivery area">
+              <Field id="order-area" label={t("Delivery area")}>
                 <select
                   id="order-area"
                   value={area}
                   onChange={(event) => onArea(event.target.value)}
                   className={inputClass}
                 >
-                  <option value="">Choose your area</option>
+                  <option value="">{t("Choose your area")}</option>
                   {shop.deliversTo.map((item) => (
                     <option key={item} value={item}>{item}</option>
                   ))}
                 </select>
               </Field>
-              <Field id="order-address" label="Street or house details">
+              <Field id="order-address" label={t("Street or house details")}>
                 <input
                   id="order-address"
                   value={address}
                   onChange={(event) => setAddress(event.target.value)}
-                  placeholder="KG 11 Ave, blue gate"
+                  placeholder={t("KG 11 Ave, blue gate")}
                   autoComplete="street-address"
                   className={inputClass}
                 />
               </Field>
-              <Field id="order-date" label="Delivery date">
+              <Field id="order-date" label={t("Delivery date")}>
                 <input
                   id="order-date"
                   type="date"
@@ -186,13 +187,13 @@ export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, 
               />
               <FormError>{error}</FormError>
               <Button type="submit" pending={pending} className="w-full">
-                Place order · {formatRwf(total)}
+                {t("Place order · {}", formatRwf(total))}
               </Button>
               <p className="flex items-start gap-2 text-sm text-fg/65">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {asksPhone
-                  ? "Next, you approve the payment on your phone. KoFi holds the money until your delivery arrives."
-                  : "You don't pay now. We contact you on this number to collect the payment, and hold it until your delivery arrives."}
+                  ? t("Next, you approve the payment on your phone. KoFi holds the money until your delivery arrives.")
+                  : t("You don't pay now. We contact you on this number to collect the payment, and hold it until your delivery arrives.")}
               </p>
             </form>
           )}

@@ -20,6 +20,7 @@
     --fg: #ffffff;
     --muted: #a1a1a1;
     --shade: rgb(0 0 0 / 0.5);
+    --card: 0 0 #0000;
     --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     color-scheme: dark;
   }
@@ -34,8 +35,20 @@
     --fg: #0a0a0a;
     --muted: #5f5f5f;
     --shade: rgb(0 0 0 / 0.12);
+    --card: 0 0 #0000;
     --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     color-scheme: light;
+  }
+
+  /* Light mode: white cards on a soft grey page, so they stand out without heavy lines */
+  [data-theme="light"],
+  [data-theme="light"] .theme-dark {
+    --bg: #f4f4f4;
+    --faint: #efefef;
+    --soft: #e4e4e4;
+    --muted: #555555;
+    --shade: rgb(0 0 0 / 0.1);
+    --card: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -12px rgb(0 0 0 / 0.12);
   }
 
   .theme-dark,
@@ -58,6 +71,7 @@
   --font-serif: var(--font-outfit), system-ui, sans-serif;
   --font-heading: var(--font-outfit), system-ui, sans-serif;
 
+  --shadow-card: var(--card);
   --shadow-soft: 0 8px 30px var(--shade);
   --shadow-lift: 0 24px 60px var(--shade);
 
@@ -169,6 +183,15 @@
     mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, #000 10%, transparent 100%);
   }
 
+  /* Light mode is calmer: hardly any grain, and softer dots */
+  [data-theme="light"] .grain {
+    opacity: 0.015;
+  }
+
+  [data-theme="light"] .dots {
+    opacity: 0.4;
+  }
+
   /* Cards that swap black and white when you point at them */
   .flip {
     transition:
@@ -230,21 +253,6 @@
   .group:hover .photo {
     transform: scale(1.04);
     filter: grayscale(1) contrast(1.15) brightness(1.08);
-  }
-}
-
-/*
-  Another language is chosen: the page waits a moment for the translator
-  (src/components/translator.tsx), so nobody sees the English flash by.
-  It always appears after 1.5 seconds, whatever happens.
-*/
-[data-translating] body {
-  animation: appear 1ms linear 1.5s both;
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
   }
 }
 
@@ -313,5 +321,36 @@
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* The demo page: parts of a small screen come in one by one, and a ring shows where to tap */
+.demo-in {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both;
+}
+
+.demo-tap {
+  position: relative;
+}
+
+.demo-tap::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--fg);
+  border-radius: inherit;
+  opacity: 0;
+  animation: tap 2.4s ease-out 2s infinite;
+}
+
+@keyframes tap {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.97);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06, 1.22);
   }
 }

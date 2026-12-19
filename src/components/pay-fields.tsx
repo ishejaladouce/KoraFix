@@ -5,6 +5,7 @@ import { authClient } from "@/lib/auth-client";
 import { formatPhone } from "@/lib/format";
 import { METHOD_LABEL } from "@/lib/status";
 import { PAY_METHODS } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 /** Choose MoMo or Airtel Money and the number that will pay */
 export function PayFields({
@@ -20,13 +21,14 @@ export function PayFields({
   onMethod: (value: string) => void;
   onPhone: (value: string) => void;
 }) {
+  const t = useT();
   const { data: session } = authClient.useSession();
   const myPhone = (session?.user as { phoneNumber?: string | null } | undefined)?.phoneNumber;
 
   return (
     <div className="grid gap-4">
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Pay with</legend>
+        <legend className="mb-2 text-sm font-medium">{t("Pay with")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {PAY_METHODS.map((item) => (
             <label key={item} className={`${choiceClass(method === item)} px-3 py-3 text-sm font-medium`}>
@@ -43,7 +45,7 @@ export function PayFields({
           ))}
         </div>
       </fieldset>
-      <Field id={`${idPrefix}-phone`} label={`${METHOD_LABEL[method as "MOMO"]} number`}>
+      <Field id={`${idPrefix}-phone`} label={t("{} number", METHOD_LABEL[method as "MOMO"])}>
         <input
           id={`${idPrefix}-phone`}
           type="tel"
@@ -64,7 +66,7 @@ export function PayFields({
           }}
           className="-mt-2 min-h-10 justify-self-start text-sm font-medium underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
         >
-          Use my number, {formatPhone(myPhone)}
+          {t("Use my number, {}", formatPhone(myPhone))}
         </button>
       )}
     </div>

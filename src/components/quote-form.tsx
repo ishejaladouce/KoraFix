@@ -11,10 +11,12 @@ import { authClient } from "@/lib/auth-client";
 import { hasRealName, todayInKigali } from "@/lib/format";
 import { AREAS } from "@/lib/types";
 import { QUOTE_CATEGORIES } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 const EMPTY = { category: "", title: "", description: "", area: "", address: "", date: "", slot: "MORNING" };
 
 export function QuoteForm() {
+  const t = useT();
   const { data: session, isPending, refetch } = authClient.useSession();
   const [form, setForm] = useState(EMPTY);
   const [name, setName] = useState("");
@@ -27,12 +29,12 @@ export function QuoteForm() {
   if (!session) {
     return (
       <div className={panelClass}>
-        <h2 className="text-2xl">Log in to ask for a quote</h2>
+        <h2 className="text-2xl">{t("Log in to ask for a quote")}</h2>
         <p className="mt-3 leading-relaxed text-fg/75">
-          Prices from fundis arrive in your KoFi account. You only need your phone number.
+          {t("Prices from fundis arrive in your KoFi account. You only need your phone number.")}
         </p>
         <ButtonLink href="/login?next=/quote" className="mt-6 w-full">
-          Log in to continue
+          {t("Log in to continue")}
         </ButtonLink>
       </div>
     );
@@ -41,10 +43,10 @@ export function QuoteForm() {
   if (done) {
     return (
       <SuccessPanel
-        title="Request sent"
+        title={t("Request sent")}
         actions={
           <>
-            <ButtonLink href="/account">See my requests</ButtonLink>
+            <ButtonLink href="/account">{t("See my requests")}</ButtonLink>
             <Button
               variant="ghost"
               onClick={() => {
@@ -52,12 +54,12 @@ export function QuoteForm() {
                 setDone(false);
               }}
             >
-              Ask for another quote
+              {t("Ask for another quote")}
             </Button>
           </>
         }
       >
-        <p>Verified fundis in {form.area} can now send you their price. You choose the one you like.</p>
+        <p>{t("Verified fundis in {} can now send you their price. You choose the one you like.", form.area)}</p>
       </SuccessPanel>
     );
   }
@@ -86,7 +88,7 @@ export function QuoteForm() {
   return (
     <form onSubmit={submit} noValidate className={`${panelClass} grid gap-6`}>
       {needsName && (
-        <Field id="name" label="Your name">
+        <Field id="name" label={t("Your name")}>
           <input
             id="name"
             value={name}
@@ -97,7 +99,7 @@ export function QuoteForm() {
         </Field>
       )}
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Type of work</legend>
+        <legend className="mb-2 text-sm font-medium">{t("Type of work")}</legend>
         <div className="flex flex-wrap gap-2">
           {QUOTE_CATEGORIES.map((item) => (
             <button
@@ -107,47 +109,47 @@ export function QuoteForm() {
               onClick={() => set({ category: item })}
               className={chipClass(form.category === item)}
             >
-              {item}
+              {t.say(item)}
             </button>
           ))}
         </div>
       </fieldset>
-      <Field id="title" label="What do you need?">
+      <Field id="title" label={t("What do you need?")}>
         <input
           id="title"
           value={form.title}
           onChange={(event) => set({ title: event.target.value })}
-          placeholder="Repaint the living room"
+          placeholder={t("Repaint the living room")}
           maxLength={80}
           className={inputClass}
         />
       </Field>
-      <Field id="description" label="Tell the fundis more">
+      <Field id="description" label={t("Tell the fundis more")}>
         <textarea
           id="description"
           rows={4}
           value={form.description}
           onChange={(event) => set({ description: event.target.value })}
-          placeholder="How big is the room? What is broken, and since when?"
+          placeholder={t("How big is the room? What is broken, and since when?")}
           maxLength={1000}
           className={inputClass}
         />
       </Field>
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="area" label="Area">
+        <Field id="area" label={t("Area")}>
           <select
             id="area"
             value={form.area}
             onChange={(event) => set({ area: event.target.value })}
             className={inputClass}
           >
-            <option value="">Choose your area</option>
+            <option value="">{t("Choose your area")}</option>
             {AREAS.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
         </Field>
-        <Field id="date" label="Best day for the work">
+        <Field id="date" label={t("Best day for the work")}>
           <input
             id="date"
             type="date"
@@ -158,12 +160,12 @@ export function QuoteForm() {
           />
         </Field>
       </div>
-      <Field id="address" label="Street or house details" hint="Only the fundi you choose sees this.">
+      <Field id="address" label={t("Street or house details")} hint={t("Only the fundi you choose sees this.")}>
         <input
           id="address"
           value={form.address}
           onChange={(event) => set({ address: event.target.value })}
-          placeholder="KG 11 Ave, blue gate"
+          placeholder={t("KG 11 Ave, blue gate")}
           autoComplete="street-address"
           className={inputClass}
         />
@@ -171,9 +173,9 @@ export function QuoteForm() {
       <SlotPicker name="slot" value={form.slot} onChange={(slot) => set({ slot })} />
       <FormError>{error}</FormError>
       <Button type="submit" pending={pending}>
-        Send to fundis
+        {t("Send to fundis")}
       </Button>
-      <p className="-mt-2 text-center text-sm text-fg/65">Free. You only pay if you accept a quote.</p>
+      <p className="-mt-2 text-center text-sm text-fg/65">{t("Free. You only pay if you accept a quote.")}</p>
     </form>
   );
 }

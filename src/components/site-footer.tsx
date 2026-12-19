@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { container } from "@/components/ui/layout";
 import { CITY, EMAIL, HOURS, PHONE, PHONE_LINK, SOCIALS } from "@/lib/contact";
+import { LanguageSwitch } from "@/components/preferences-menu";
+import { usePath, useT } from "@/i18n/client";
+import type { Key } from "@/i18n/en";
 
-const columns = [
+const columns: { title: Key; links: { href: string; label: Key }[] }[] = [
   {
     title: "Book",
     links: [
@@ -27,7 +29,7 @@ const columns = [
   {
     title: "Help",
     links: [
-      { href: "/signup", label: "Create an account" },
+      { href: "/demo", label: "See how KoFi works" },
       { href: "/help", label: "FAQ" },
       { href: "/contact", label: "Contact us" },
     ],
@@ -59,7 +61,8 @@ const linkClass =
 const label = "text-xs font-medium tracking-[0.22em] text-muted uppercase";
 
 export function SiteFooter() {
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = usePath();
 
   // The admin area has its own layout
   if (pathname.startsWith("/admin")) return null;
@@ -68,13 +71,13 @@ export function SiteFooter() {
     <footer className="theme-dark border-t border-fg/10">
       <div className={`${container} grid grid-cols-2 gap-x-6 gap-y-12 pt-20 pb-16 lg:grid-cols-[1.7fr_1fr_1fr_1fr_1.4fr]`}>
         <div className="col-span-2 lg:col-span-1">
-          <Link href="/" aria-label="KoFi home" className="inline-flex rounded-lg">
+          <Link href="/" aria-label={t("KoFi home")} className="inline-flex rounded-lg">
             <Logo />
           </Link>
           <p className="mt-5 max-w-64 leading-relaxed text-fg/70">
-            Verified fundis, fair prices and safe payments for homes in Kigali.
+            {t("Verified fundis, fair prices and safe payments for homes in Kigali.")}
           </p>
-          <ul className="mt-7 flex gap-2.5" aria-label="Social media">
+          <ul className="mt-7 flex gap-2.5" aria-label={t("Social media")}>
             {SOCIALS.map(({ name, href }) => {
               const icon = (
                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
@@ -88,18 +91,18 @@ export function SiteFooter() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`KoFi on ${name}`}
+                      aria-label={t("KoFi on {}", name)}
                       className="flex h-11 w-11 items-center justify-center rounded-full border border-fg/20 transition hover:bg-fg hover:text-bg"
                     >
                       {icon}
                     </a>
                   ) : (
                     <span
-                      title={`${name}: coming soon`}
+                      title={t("{}: coming soon", name)}
                       className="flex h-11 w-11 items-center justify-center rounded-full border border-fg/12 text-fg/45"
                     >
                       {icon}
-                      <span className="sr-only">{`${name}, coming soon`}</span>
+                      <span className="sr-only">{t("{}, coming soon", name)}</span>
                     </span>
                   )}
                 </li>
@@ -109,13 +112,13 @@ export function SiteFooter() {
         </div>
 
         {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <p className={label}>{column.title}</p>
+          <nav key={column.title} aria-label={t(column.title)}>
+            <p className={label}>{t(column.title)}</p>
             <ul className="mt-4">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={linkClass}>
-                    {link.label}
+                    {t(link.label)}
                   </Link>
                 </li>
               ))}
@@ -124,7 +127,7 @@ export function SiteFooter() {
         ))}
 
         <div className="col-span-2 sm:col-span-1">
-          <p className={label}>Contact</p>
+          <p className={label}>{t("Contact")}</p>
           <ul className="mt-4">
             {PHONE_LINK && (
               <li>
@@ -139,8 +142,8 @@ export function SiteFooter() {
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </li>
-            <li className="flex min-h-10 items-center text-fg/75">{CITY}</li>
-            <li className="flex min-h-10 items-center text-fg/75">{HOURS}</li>
+            <li className="flex min-h-10 items-center text-fg/75">{t(CITY)}</li>
+            <li className="flex min-h-10 items-center text-fg/75">{t(HOURS)}</li>
           </ul>
         </div>
       </div>
@@ -154,13 +157,14 @@ export function SiteFooter() {
 
       <div className="border-t border-fg/10">
         <div className={`${container} flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-5 text-sm text-fg/70`}>
-          <p>© 2026 KoFi. Made in Kigali.</p>
-          <div className="flex gap-6">
+          <p>{t("© 2026 KoFi. Made in Kigali.")}</p>
+          <div className="flex flex-wrap items-center gap-x-6">
+            <LanguageSwitch className="-ml-2" />
             <Link href="/privacy" className={linkClass}>
-              Privacy
+              {t("Privacy")}
             </Link>
             <Link href="/terms" className={linkClass}>
-              Terms
+              {t("Terms")}
             </Link>
           </div>
         </div>

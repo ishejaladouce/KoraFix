@@ -1,7 +1,9 @@
 import { Check } from "lucide-react";
+import { getT } from "@/i18n/server";
 
 /** Horizontal steps, like "Requested — Confirmed — In progress — Done" */
-export function Progress({ steps, current }: { steps: string[]; current: number }) {
+export async function Progress({ steps, current }: { steps: string[]; current: number }) {
+  const t = await getT();
   return (
     <ol className="grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
       {steps.map((step, index) => {
@@ -29,7 +31,7 @@ export function Progress({ steps, current }: { steps: string[]; current: number 
               }`}
             >
               {step}
-              <span className="sr-only">{done ? " (done)" : " (not yet)"}</span>
+              <span className="sr-only"> ({done ? t("done") : t("not yet")})</span>
             </span>
           </li>
         );

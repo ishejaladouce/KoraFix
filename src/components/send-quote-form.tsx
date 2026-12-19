@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Field, FormError, inputClass } from "@/components/ui/form";
 import { useAction } from "@/components/use-action";
 import { sendQuote } from "@/lib/actions/fundi";
+import { useT } from "@/i18n/client";
 
 export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: () => void }) {
+  const t = useT();
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState("");
   const [message, setMessage] = useState("");
@@ -27,14 +29,14 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
 
     run(
       () => sendQuote({ jobId, amount: price, days: Number(days), message, materials: rows }),
-      () => toast("Quote sent. We show you here if you are chosen."),
+      () => toast(t("Quote sent. We show you here if you are chosen.")),
     );
   }
 
   return (
     <form onSubmit={submit} noValidate className="mt-6 grid animate-pop gap-5 border-t border-fg/10 pt-6">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`amount-${jobId}`} label="Your price for the work (RWF)">
+        <Field id={`amount-${jobId}`} label={t("Your price for the work (RWF)")}>
           <input
             id={`amount-${jobId}`}
             inputMode="numeric"
@@ -47,7 +49,7 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
             className={inputClass}
           />
         </Field>
-        <Field id={`days-${jobId}`} label="Days needed">
+        <Field id={`days-${jobId}`} label={t("Days needed")}>
           <input
             id={`days-${jobId}`}
             inputMode="numeric"
@@ -58,12 +60,12 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
           />
         </Field>
       </div>
-      <Field id={`message-${jobId}`} label="Message to the customer">
+      <Field id={`message-${jobId}`} label={t("Message to the customer")}>
         <textarea
           id={`message-${jobId}`}
           rows={3}
           maxLength={500}
-          placeholder="I will replace all the pipes and test for leaks."
+          placeholder={t("I will replace all the pipes and test for leaks.")}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           className={inputClass}
@@ -71,21 +73,21 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
       </Field>
       <fieldset>
         <legend className="text-sm font-medium">
-          Materials the customer must buy <span className="font-normal text-fg/65">(optional)</span>
+          {t("Materials the customer must buy")}{" "}<span className="font-normal text-fg/65">{t("(optional)")}</span>
         </legend>
         <div className="mt-2 grid gap-2">
           {rows.map((row, index) => (
             <div key={index} className="flex gap-2">
               <input
-                aria-label={`Material ${index + 1}`}
-                placeholder="PVC water pipe"
+                aria-label={t("Material {}", index + 1)}
+                placeholder={t("PVC water pipe")}
                 value={row.name}
                 onChange={(event) => updateRow(index, { name: event.target.value })}
                 className={`${inputClass} min-w-0 flex-1`}
               />
               <input
-                aria-label={`How many of material ${index + 1}`}
-                placeholder="4 lengths"
+                aria-label={t("How many of material {}", index + 1)}
+                placeholder={t("4 lengths")}
                 value={row.quantity}
                 onChange={(event) => updateRow(index, { quantity: event.target.value })}
                 className={`${inputClass} max-w-28 sm:max-w-40`}
@@ -93,7 +95,7 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
               {rows.length > 1 && (
                 <button
                   type="button"
-                  aria-label={`Remove material ${index + 1}`}
+                  aria-label={t("Remove material {}", index + 1)}
                   onClick={() => setRows(rows.filter((_, i) => i !== index))}
                   className="flex h-12 w-8 shrink-0 items-center justify-center text-fg/60 hover:text-fg"
                 >
@@ -110,17 +112,17 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
             className="mt-2 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Add another material
+            {t("Add another material")}
           </button>
         )}
       </fieldset>
       <FormError>{error}</FormError>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={pending}>
-          Send quote
+          {t("Send quote")}
         </Button>
         <Button variant="ghost" disabled={pending} onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </Button>
       </div>
     </form>

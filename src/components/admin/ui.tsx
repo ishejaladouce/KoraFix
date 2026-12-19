@@ -1,8 +1,9 @@
 import Form from "next/form";
 import Link from "next/link";
 import { ArrowUpRight, type LucideIcon, Search } from "lucide-react";
-import { chipClass } from "@/components/ui/form";
+import { chipClass } from "@/components/ui/classes";
 import { EmptyState, Skeleton, cardClass } from "@/components/ui/layout";
+import { getT } from "@/i18n/server";
 
 export function AdminPageHeader({ title, description }: { title: string; description: React.ReactNode }) {
   return (
@@ -13,7 +14,7 @@ export function AdminPageHeader({ title, description }: { title: string; descrip
   );
 }
 
-export function Card({
+export async function Card({
   title,
   note,
   className = "",
@@ -26,6 +27,7 @@ export function Card({
   href?: string;
   children: React.ReactNode;
 }) {
+  const t = await getT();
   return (
     <section className={`${cardClass} min-w-0 p-5 sm:p-7 ${className}`}>
       <div className="flex items-start justify-between gap-4">
@@ -38,7 +40,7 @@ export function Card({
             href={href}
             className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-fg/70 transition hover:text-fg"
           >
-            See all
+            {t("See all")}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
@@ -61,7 +63,7 @@ export async function readFilter(searchParams: AdminSearchParams) {
 }
 
 /** Status chips with counts, and a search box */
-export function ListToolbar({
+export async function ListToolbar({
   path,
   filters,
   counts,
@@ -76,6 +78,7 @@ export function ListToolbar({
   q: string;
   placeholder: string;
 }) {
+  const t = await getT();
   const all = Object.values(counts).reduce((sum, count) => sum + count, 0);
   const link = (value: string) => {
     const params = new URLSearchParams();
@@ -87,10 +90,10 @@ export function ListToolbar({
   return (
     <div className="mt-8 flex flex-col-reverse gap-4 xl:flex-row xl:items-center xl:justify-between">
       <nav
-        aria-label="Filter by status"
+        aria-label={t("Filter by status")}
         className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
       >
-        {[{ value: "", label: "All" }, ...filters].map((item) => {
+        {[{ value: "", label: t("All") }, ...filters].map((item) => {
           const active = status === item.value;
           return (
             <Link
@@ -100,7 +103,7 @@ export function ListToolbar({
               aria-current={active ? "true" : undefined}
               className={chipClass(active)}
             >
-              {item.label}
+              {t.say(item.label)}
               <span className={`ml-2 tabular-nums ${active ? "text-bg/75" : "text-fg/60"}`}>
                 {item.value ? (counts[item.value] ?? 0) : all}
               </span>
@@ -130,7 +133,7 @@ export function ListToolbar({
 }
 
 /** A table on laptops, a list of cards on phones */
-export function DataTable({
+export async function DataTable({
   head,
   empty,
   filtered,
@@ -147,11 +150,12 @@ export function DataTable({
   icon: LucideIcon;
   children: React.ReactNode;
 }) {
+  const t = await getT();
   if (empty) {
     return (
       <div className="mt-5">
-        <EmptyState icon={icon} title={filtered ? "Nothing matches" : emptyTitle}>
-          {filtered ? "Try another filter or search." : emptyText}
+        <EmptyState icon={icon} title={filtered ? t("Nothing matches") : emptyTitle}>
+          {filtered ? t("Try another filter or search.") : emptyText}
         </EmptyState>
       </div>
     );
@@ -199,9 +203,10 @@ export function Cell({ label, children, main }: { label: string; children: React
   );
 }
 
-export function AdminSkeleton() {
+export async function AdminSkeleton() {
+  const t = await getT();
   return (
-    <div role="status" aria-label="Loading">
+    <div role="status" aria-label={t("Loading")}>
       <Skeleton className="h-10 w-52" />
       <Skeleton className="mt-3 h-5 w-80 max-w-full rounded-full" />
       <Skeleton className="mt-8 h-11 w-full max-w-xl rounded-full" />

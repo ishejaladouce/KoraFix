@@ -9,11 +9,13 @@ import { buttonClass } from "@/components/ui/button";
 import { chipClass, inputClass } from "@/components/ui/form";
 import { EmptyState } from "@/components/ui/layout";
 import { updateCart, useCart } from "@/lib/cart";
-import { formatRwf, plural } from "@/lib/format";
+import { formatRwf } from "@/lib/format";
 import type { CatalogShop } from "@/lib/queries/catalog";
 import { AREAS } from "@/lib/types";
+import { useT } from "@/i18n/client";
 
 export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asksPhone: boolean }) {
+  const t = useT();
   const cart = useCart();
   const [category, setCategory] = useState("All");
 
@@ -53,7 +55,7 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
           <div className="flex flex-col gap-4 rounded-3xl bg-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <label htmlFor="delivery-area" className="flex items-center gap-3 font-medium">
               <Truck className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              Where should we deliver?
+              {t("Where should we deliver?")}
             </label>
             <select
               id="delivery-area"
@@ -61,7 +63,7 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
               onChange={(event) => setArea(event.target.value)}
               className={`${inputClass} sm:max-w-56`}
             >
-              <option value="">All areas</option>
+              <option value="">{t("All areas")}</option>
               {AREAS.map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
@@ -73,23 +75,23 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
           <div className="mt-6">
             <EmptyState
               icon={Store}
-              title={area ? `No shop delivers to ${area} yet` : "Partner shops coming soon"}
+              title={area ? t("No shop delivers to {} yet", area) : t("Partner shops coming soon")}
               action={
                 area && (
                   <button type="button" onClick={() => setArea("")} className={buttonClass({ variant: "outline" })}>
-                    See all shops
+                    {t("See all shops")}
                   </button>
                 )
               }
             >
               {area
-                ? "We are adding more partner shops. Try another area for now."
-                : "Our first partner shops are joining soon. Please come back in a few days."}
+                ? t("We are adding more partner shops. Try another area for now.")
+                : t("Our first partner shops are joining soon. Please come back in a few days.")}
             </EmptyState>
           </div>
         ) : (
           <>
-            <h2 className="mt-10 text-2xl">Choose a shop</h2>
+            <h2 className="mt-10 text-2xl">{t("Choose a shop")}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {available.map((item) => {
                 const active = item.id === shop.id;
@@ -116,10 +118,10 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
                     <span className="min-w-0">
                       <span className="block font-medium">{item.name}</span>
                       <span className={`mt-0.5 block text-sm ${active ? "text-bg/75" : "text-fg/65"}`}>
-                        {item.location} · {item.deliveryTime}
+                        {item.location} · {t.say(item.deliveryTime)}
                       </span>
                       <span className={`block text-sm ${active ? "text-bg/75" : "text-fg/65"}`}>
-                        {formatRwf(item.deliveryFee)} delivery
+                        {t("{} delivery", formatRwf(item.deliveryFee))}
                       </span>
                     </span>
                   </button>
@@ -130,7 +132,7 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
             <div
               className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
               role="group"
-              aria-label="Filter by category"
+              aria-label={t("Filter by category")}
             >
               {categories.map((item) => (
                 <button
@@ -140,7 +142,7 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
                   onClick={() => setCategory(item)}
                   className={chipClass(activeCategory === item)}
                 >
-                  {item}
+                  {t.say(item)}
                 </button>
               ))}
             </div>
@@ -169,7 +171,7 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
                       <div className="mt-auto pt-4">
                         {!product.inStock ? (
                           <p className="flex min-h-10 items-center justify-center rounded-full bg-fg/5 text-sm text-fg/65">
-                            Out of stock
+                            {t("Out of stock")}
                           </p>
                         ) : quantity > 0 ? (
                           <Quantity
@@ -181,12 +183,12 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
                         ) : (
                           <button
                             type="button"
-                            aria-label={`Add ${product.name}`}
+                            aria-label={t("Add {}", product.name)}
                             onClick={() => setQuantity(product.id, 1)}
                             className={buttonClass({ size: "sm", variant: "outline" }, "w-full")}
                           >
                             <Plus className="h-4 w-4" aria-hidden="true" />
-                            Add
+                            {t("Add")}
                           </button>
                         )}
                       </div>
@@ -196,8 +198,8 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
               </ul>
             ) : (
               <div className="mt-5">
-                <EmptyState icon={PackageOpen} title="Nothing here yet">
-                  This shop is still adding its products. Please come back soon.
+                <EmptyState icon={PackageOpen} title={t("Nothing here yet")}>
+                  {t("This shop is still adding its products. Please come back soon.")}
                 </EmptyState>
               </div>
             )}
@@ -225,7 +227,7 @@ export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asks
       {shop && count > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 animate-rise border-t border-fg/10 bg-surface/95 p-3 backdrop-blur lg:hidden">
           <a href="#checkout" className={buttonClass({}, "w-full justify-between whitespace-nowrap")}>
-            <span>Review order · {plural(count, "item")}</span>
+            <span>{t("Review order · {}", t.count(count, "{} item", "{} items"))}</span>
             <span>{formatRwf(subtotal + shop.deliveryFee)}</span>
           </a>
         </div>

@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Point } from "@/lib/queries/admin";
+import { useT } from "@/i18n/client";
 
 // The same colour names as the rest of the site, so charts follow dark and light mode
 const FG = "var(--fg)";
@@ -44,6 +45,7 @@ function HiddenTable({ data, name, money }: { data: Point[]; name: string; money
 
 /** One value per week */
 export function WeekChart({ data, name, money }: { data: Point[]; name: string; money?: boolean }) {
+  const t = useT();
   return (
     <>
       <div aria-hidden="true">
@@ -61,7 +63,7 @@ export function WeekChart({ data, name, money }: { data: Point[]; name: string; 
             />
             <Tooltip
               {...tooltipStyle}
-              labelFormatter={(label) => `Week of ${label}`}
+              labelFormatter={(label) => t("Week of {}", String(label))}
               formatter={(value) => [money ? rwf(Number(value)) : String(value), name]}
             />
             <Bar dataKey="value" name={name} fill={FG} radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
@@ -75,8 +77,9 @@ export function WeekChart({ data, name, money }: { data: Point[]; name: string; 
 
 /** A ranking, biggest first. Plain HTML, so long names always fit. */
 export function RankedBars({ data, money }: { data: Point[]; money?: boolean }) {
+  const t = useT();
   if (data.length === 0) {
-    return <p className="rounded-2xl bg-faint p-5 text-fg/70">Nothing to show yet.</p>;
+    return <p className="rounded-2xl bg-faint p-5 text-fg/70">{t("Nothing to show yet.")}</p>;
   }
   const most = Math.max(...data.map((point) => point.value), 1);
   return (

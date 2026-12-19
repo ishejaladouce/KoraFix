@@ -12,14 +12,16 @@ import { PriceInput, digitsOf } from "@/components/ui/price-input";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/components/use-action";
 import { saveService, setServiceActive } from "@/lib/actions/services";
-import { formatRwf, plural } from "@/lib/format";
+import { formatRwf } from "@/lib/format";
 import type { ServiceRow } from "@/lib/queries/admin";
 import { QUOTE_CATEGORIES } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 const DURATIONS = ["About 1 hour", "1–2 hours", "2–3 hours", "Half a day", "1 day", "2 days"];
 
 /** Create, edit, price and hide the fixed-price services */
 export function ServicesManager({ services, filtered }: { services: ServiceRow[]; filtered: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState<string | null>(null); // "new" or a service id
 
   const addButton = (label: string) => (
@@ -34,7 +36,7 @@ export function ServicesManager({ services, filtered }: { services: ServiceRow[]
       {open === "new" ? (
         <ServiceForm onClose={() => setOpen(null)} />
       ) : (
-        (services.length > 0 || filtered) && <div>{addButton("Add a service")}</div>
+        (services.length > 0 || filtered) && <div>{addButton(t("Add a service"))}</div>
       )}
 
       {services.length > 0 ? (
@@ -50,13 +52,13 @@ export function ServicesManager({ services, filtered }: { services: ServiceRow[]
           )}
         </ul>
       ) : filtered ? (
-        <EmptyState icon={Hammer} title="No service matches">
-          Try another word or filter.
+        <EmptyState icon={Hammer} title={t("No service matches")}>
+          {t("Try another word or filter.")}
         </EmptyState>
       ) : (
         open !== "new" && (
-          <EmptyState icon={Hammer} title="Add your first service" action={addButton("Add a service")}>
-            What you add here appears on the home page and on the Services page straight away.
+          <EmptyState icon={Hammer} title={t("Add your first service")} action={addButton(t("Add a service"))}>
+            {t("What you add here appears on the home page and on the Services page straight away.")}
           </EmptyState>
         )
       )}
@@ -65,6 +67,7 @@ export function ServicesManager({ services, filtered }: { services: ServiceRow[]
 }
 
 function ServiceItem({ service, onEdit }: { service: ServiceRow; onEdit: () => void }) {
+  const t = useT();
   const { pending, error, run } = useAction();
   return (
     <li className="grid gap-3 p-5 sm:px-7">
@@ -89,7 +92,7 @@ function ServiceItem({ service, onEdit }: { service: ServiceRow; onEdit: () => v
             </p>
             <p className="mt-0.5 text-sm text-fg/70">{service.description}</p>
             <p className="mt-1 text-sm text-fg/65">
-              {service.category} · {service.duration} · {plural(service._count.jobs, "booking")}
+              {t.say(service.category)} · {t.say(service.duration)} · {t.count(service._count.jobs, "{} booking", "{} bookings")}
             </p>
           </div>
         </div>
@@ -97,19 +100,19 @@ function ServiceItem({ service, onEdit }: { service: ServiceRow; onEdit: () => v
         <div className="flex flex-wrap items-center gap-3">
           <Switch
             on={service.active}
-            label={`${service.title} is visible on the website`}
-            text={service.active ? "Visible" : "Hidden"}
+            label={t("{} is visible on the website", service.title)}
+            text={service.active ? t("Visible") : t("Hidden")}
             disabled={pending}
             onToggle={() =>
               run(
                 () => setServiceActive(service.id, !service.active),
-                () => toast(service.active ? `${service.title} is hidden` : `${service.title} is on the website`),
+                () => toast(service.active ? t("{} is hidden", service.title) : t("{} is on the website", service.title)),
               )
             }
           />
-          <Button variant="outline" size="sm" aria-label={`Edit ${service.title}`} onClick={onEdit}>
+          <Button variant="outline" size="sm" aria-label={t("Edit {}", service.title)} onClick={onEdit}>
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            Edit
+            {t("Edit")}
           </Button>
         </div>
       </div>
@@ -119,6 +122,7 @@ function ServiceItem({ service, onEdit }: { service: ServiceRow; onEdit: () => v
 }
 
 function ServiceForm({ service, onClose }: { service?: ServiceRow; onClose: () => void }) {
+  const t = useT();
   const [form, setForm] = useState({
     title: service?.title ?? "",
     category: service?.category ?? "",
@@ -137,45 +141,45 @@ function ServiceForm({ service, onClose }: { service?: ServiceRow; onClose: () =
         run(
           () => saveService({ ...form, id: service?.id, price: digitsOf(form.price) }),
           () => {
-            toast(service ? `${form.title.trim()} is saved` : `${form.title.trim()} is on the website`);
+            toast(service ? t("{} is saved", form.title.trim()) : t("{} is on the website", form.title.trim()));
             onClose();
           },
         );
       }}
       className="grid animate-pop gap-5 rounded-3xl border border-fg/25 bg-surface p-5 sm:grid-cols-2 sm:p-7"
     >
-      <h2 className="text-2xl sm:col-span-2">{service ? "Edit service" : "New service"}</h2>
-      <Field id="service-title" label="Title">
+      <h2 className="text-2xl sm:col-span-2">{service ? t("Edit service") : t("New service")}</h2>
+      <Field id="service-title" label={t("Title")}>
         <input
           id="service-title"
           maxLength={60}
-          placeholder="Fix a leaking tap"
+          placeholder={t("Fix a leaking tap")}
           autoFocus
           value={form.title}
           onChange={(event) => set({ title: event.target.value })}
           className={inputClass}
         />
       </Field>
-      <Field id="service-category" label="Category" hint="Fundis with this skill see the job.">
+      <Field id="service-category" label={t("Category")} hint={t("Fundis with this skill see the job.")}>
         <select
           id="service-category"
           value={form.category}
           onChange={(event) => set({ category: event.target.value })}
           className={inputClass}
         >
-          <option value="">Choose one</option>
+          <option value="">{t("Choose one")}</option>
           {QUOTE_CATEGORIES.map((item) => (
-            <option key={item} value={item}>{item}</option>
+            <option key={item} value={item}>{t.say(item)}</option>
           ))}
         </select>
       </Field>
       <div className="sm:col-span-2">
-        <Field id="service-description" label="Description" hint="One clear sentence about what is included.">
+        <Field id="service-description" label={t("Description")} hint={t("One clear sentence about what is included.")}>
           <textarea
             id="service-description"
             rows={2}
             maxLength={200}
-            placeholder="Repair or replace a dripping tap."
+            placeholder={t("Repair or replace a dripping tap.")}
             value={form.description}
             onChange={(event) => set({ description: event.target.value })}
             className={inputClass}
@@ -184,24 +188,24 @@ function ServiceForm({ service, onClose }: { service?: ServiceRow; onClose: () =
       </div>
       <Field
         id="service-price"
-        label="Price (RWF)"
-        hint={service ? "Jobs that are already booked keep their old price." : undefined}
+        label={t("Price (RWF)")}
+        hint={service ? t("Jobs that are already booked keep their old price.") : undefined}
       >
         <PriceInput id="service-price" placeholder="8,000" value={form.price} onChange={(price) => set({ price })} />
       </Field>
-      <Field id="service-duration" label="How long does it take?">
+      <Field id="service-duration" label={t("How long does it take?")}>
         <input
           id="service-duration"
           list="service-durations"
           maxLength={40}
-          placeholder="About 1 hour"
+          placeholder={t("About 1 hour")}
           value={form.duration}
           onChange={(event) => set({ duration: event.target.value })}
           className={inputClass}
         />
         <datalist id="service-durations">
           {DURATIONS.map((item) => (
-            <option key={item} value={item} />
+            <option key={item} value={t.say(item)} />
           ))}
         </datalist>
       </Field>
@@ -209,10 +213,10 @@ function ServiceForm({ service, onClose }: { service?: ServiceRow; onClose: () =
         <FormError>{error}</FormError>
         <div className="flex gap-2">
           <Button type="submit" pending={pending}>
-            Save service
+            {t("Save service")}
           </Button>
           <Button variant="ghost" disabled={pending} onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
         </div>
       </div>

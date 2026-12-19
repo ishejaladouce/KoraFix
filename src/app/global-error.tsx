@@ -1,9 +1,26 @@
 "use client";
 
-// Last safety net: replaces the whole page, so it can't use our normal styles
+import { useSyncExternalStore } from "react";
+
+// Last safety net: replaces the whole page, so it can't use our normal styles or dictionary
+const TEXTS = {
+  en: ["Something went wrong", "Sorry, KoFi had a problem. Please try again.", "Try again"],
+  rw: ["Habaye ikibazo", "Mutwihanganire, KoFi yagize ikibazo. Ongera ugerageze.", "Ongera ugerageze"],
+  fr: ["Un problème est survenu", "Désolé, KoFi a eu un problème. Veuillez réessayer.", "Réessayer"],
+};
+
+const languageOf = () =>
+  (document.cookie.match(/(?:^|; )kofi-language=(en|rw|fr)/)?.[1] ?? "en") as keyof typeof TEXTS;
+
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+  const language = useSyncExternalStore(
+    () => () => {},
+    languageOf,
+    () => "en" as const,
+  );
+  const [title, text, button] = TEXTS[language];
   return (
-    <html lang="en">
+    <html lang={language}>
       <body
         style={{
           margin: 0,
@@ -16,10 +33,10 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           textAlign: "center",
         }}
       >
-        <title>Something went wrong — KoFi</title>
+        <title>{`${title} — KoFi`}</title>
         <main style={{ padding: 24, maxWidth: 420 }}>
-          <h1 style={{ fontSize: 34, lineHeight: 1.15, margin: 0 }}>Something went wrong</h1>
-          <p style={{ fontSize: 18, lineHeight: 1.6 }}>Sorry, KoFi had a problem. Please try again.</p>
+          <h1 style={{ fontSize: 34, lineHeight: 1.15, margin: 0 }}>{title}</h1>
+          <p style={{ fontSize: 18, lineHeight: 1.6 }}>{text}</p>
           <button
             type="button"
             onClick={() => retry()}
@@ -35,7 +52,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
               cursor: "pointer",
             }}
           >
-            Try again
+            {button}
           </button>
         </main>
       </body>

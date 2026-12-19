@@ -1,6 +1,7 @@
 import { BadgeCheck, MessageSquareQuote, ShieldCheck, Tag } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { NumberedLabel } from "@/components/ui/layout";
+import { getT } from "@/i18n/server";
 
 const steps = [
   { title: "Choose", text: "Find your repair and see the fixed price. For bigger work, ask for a free quote." },
@@ -12,15 +13,16 @@ const steps = [
 ];
 
 /** 01 Choose, 02 Book, 03 Pay when done. The line draws as you scroll. */
-export function HowItWorks() {
+export async function HowItWorks() {
+  const t = await getT();
   return (
     <div className="grid gap-14 lg:grid-cols-[1fr_1.25fr] lg:gap-24">
       <Reveal className="lg:sticky lg:top-32 lg:self-start">
-        <NumberedLabel number="02">How it works</NumberedLabel>
+        <NumberedLabel number="02">{t("How it works")}</NumberedLabel>
         <h2 className="mt-6 text-4xl leading-[1.05] sm:text-6xl">
-          Three steps.
+          {t("Three steps.")}
           <br />
-          <span className="text-fg/50">That&apos;s all.</span>
+          <span className="text-fg/50">{t("That's all.")}</span>
         </h2>
       </Reveal>
       <ol>
@@ -35,8 +37,8 @@ export function HowItWorks() {
               0{index + 1}
             </span>
             <div className={`draw-in pt-2 sm:pt-5 ${index < steps.length - 1 ? "pb-16 sm:pb-24" : ""}`}>
-              <h3 className="text-3xl sm:text-5xl">{step.title}</h3>
-              <p className="mt-4 max-w-md text-lg leading-relaxed text-fg/70">{step.text}</p>
+              <h3 className="text-3xl sm:text-5xl">{t.say(step.title)}</h3>
+              <p className="mt-4 max-w-md text-lg leading-relaxed text-fg/70">{t.say(step.text)}</p>
             </div>
           </Reveal>
         ))}
@@ -69,14 +71,15 @@ const reasons = [
 ];
 
 /** Icon circles on one thin line. On laptops the points sit left and right of it. */
-export function WhyKofi() {
+export async function WhyKofi() {
+  const t = await getT();
   return (
     <>
       <Reveal className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <NumberedLabel number="03">Why KoFi</NumberedLabel>
-        <h2 className="mt-6 text-4xl leading-[1.05] sm:text-6xl">Why Kigali homes choose KoFi</h2>
+        <NumberedLabel number="03">{t("Why KoFi")}</NumberedLabel>
+        <h2 className="mt-6 text-4xl leading-[1.05] sm:text-6xl">{t("Why Kigali homes choose KoFi")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-fg/70">
-          Letting someone into your home takes trust. Here is how we earn it.
+          {t("Letting someone into your home takes trust. Here is how we earn it.")}
         </p>
       </Reveal>
       <ol className="mx-auto mt-16 max-w-4xl md:mt-24">
@@ -102,8 +105,8 @@ export function WhyKofi() {
                   left ? "md:col-start-1 md:text-right" : "md:col-start-3"
                 }`}
               >
-                <h3 className="text-2xl sm:text-3xl">{title}</h3>
-                <p className={`mt-2.5 max-w-sm leading-relaxed text-fg/70 ${left ? "md:ml-auto" : ""}`}>{text}</p>
+                <h3 className="text-2xl sm:text-3xl">{t.say(title)}</h3>
+                <p className={`mt-2.5 max-w-sm leading-relaxed text-fg/70 ${left ? "md:ml-auto" : ""}`}>{t.say(text)}</p>
               </div>
             </Reveal>
           );

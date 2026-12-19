@@ -1,9 +1,8 @@
 "use server";
 
 import { randomInt } from "node:crypto";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 import { AREAS } from "@/lib/types";
 
 const SLOTS = ["MORNING", "AFTERNOON", "EVENING"] as const;
@@ -22,8 +21,8 @@ export type BookingInput = {
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 export async function createBooking(input: BookingInput): Promise<ActionResult> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) {
+  const user = await getCurrentUser();
+  if (!user) {
     return { ok: false, error: "Please log in to book." };
   }
 
@@ -54,14 +53,14 @@ export async function createBooking(input: BookingInput): Promise<ActionResult> 
   const note = input.note?.trim().slice(0, 500) || undefined;
 
   // New accounts only have their phone number as a name
-  let name = session.user.name;
+  let name = user.name;
   if (name.startsWith("+")) {
     const newName = input.name?.trim() ?? "";
     if (newName.length < 2) {
       return { ok: false, error: "Tell us your name." };
     }
     await prisma.user.update({
-      where: { id: session.user.id },
+      where: { id: user.id },
       data: { name: newName },
     });
     name = newName;
@@ -74,18 +73,15 @@ export async function createBooking(input: BookingInput): Promise<ActionResult> 
     return { ok: false, error: "This service is not available right now." };
   }
 
-  const phone =
-    (session.user as { phoneNumber?: string | null }).phoneNumber ?? "";
-
   await prisma.job.create({
     data: {
       kind: "QUICK_FIX",
       status: "REQUESTED",
       title: service.title,
       category: service.category,
-      customerId: session.user.id,
+      customerId: user.id,
       customerName: name,
-      customerPhone: phone,
+      customerPhone: user.phone,
       serviceId: service.id,
       area: input.area,
       address,

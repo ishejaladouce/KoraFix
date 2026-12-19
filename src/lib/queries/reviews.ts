@@ -61,7 +61,7 @@ export async function getFundiPublic(id: string) {
   cacheLife("minutes");
 
   const fundi = await prisma.fundiProfile.findFirst({
-    where: { id, status: "APPROVED", verified: true },
+    where: { id, status: "APPROVED", verified: true, NOT: { user: { suspended: true } } },
     select: {
       id: true, name: true, skills: true, areas: true, experience: true, badges: true,
       workType: true, teamSize: true, cooperative: true, jobsDone: true,
@@ -79,14 +79,20 @@ export async function getFundis() {
 
   const [fundis, counts] = await Promise.all([
     prisma.fundiProfile.findMany({
-      where: { status: "APPROVED", verified: true },
-      select: { id: true, name: true, skills: true, areas: true, jobsDone: true, rating: true },
-      orderBy: [{ rating: "desc" }, { jobsDone: "desc" }, { name: "asc" }],
+      where: { status: "APPROVED", verified: true, NOT: { user: { suspended: true } } },
+      select: { id: true, name: true, skills: true, areas: true, jobsDone: true },
+      orderBy: [{ jobsDone: "desc" }, { name: "asc" }],
     }),
-    prisma.job.groupBy({ by: ["fundiId"], where: isReview, _count: true }),
+    prisma.job.groupBy({ by: ["fundiId"], where: isReview, _count: true, _avg: { rating: true } }),
   ]);
-  const reviews = new Map(counts.map((row) => [row.fundiId, row._count]));
-  return fundis.map((fundi) => ({ ...fundi, rating: Number(fundi.rating), reviews: reviews.get(fundi.id) ?? 0 }));
+  // The stars come from the same reviews that people can read on the fundi's page
+  const reviews = new Map(counts.map((row) => [row.fundiId, row]));
+  return fundis
+    .map((fundi) => {
+      const own = reviews.get(fundi.id);
+      return { ...fundi, rating: own?._avg.rating ?? 0, reviews: own?._count ?? 0 };
+    })
+    .sort((a, b) => b.rating - a.rating);
 }
 
 export type FundiCard = Awaited<ReturnType<typeof getFundis>>[number];

@@ -45,5 +45,16 @@ const info: Record<(typeof QUOTE_CATEGORIES)[number], CategoryInfo> = {
   },
 };
 
+/**
+ * The photo on a fundi's page and card. It shows hands, tools or materials, never a face,
+ * so nobody thinks it is a portrait of that fundi.
+ */
+const work: Record<string, { image: string; alt: string }> = {
+  Electrical: { image: "/images/work-electrical.jpg", alt: "Drill bits in a tool case" },
+  Painting: { image: "/images/work-painting.jpg", alt: "A hand holding a paint roller" },
+};
+
+export const workPhoto = (skill: string | undefined) => work[skill ?? ""] ?? categoryInfo(skill ?? null);
+
 export const categoryInfo = (category: string | null): CategoryInfo =>
   info[(category ?? "Other") as keyof typeof info] ?? info.Other;

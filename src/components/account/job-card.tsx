@@ -11,9 +11,10 @@ import { Stars } from "@/components/stars";
 import { JobBadge } from "@/components/status-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Avatar, cardClass } from "@/components/ui/layout";
-import { firstName, formatDay, formatPhone, formatRwf, initialsOf, plural } from "@/lib/format";
+import { firstName, formatPhone, formatRwf, initialsOf } from "@/lib/format";
 import { type AccountJob, readMaterials } from "@/lib/queries/account";
 import { SLOT_LABEL } from "@/lib/status";
+import { getT } from "@/i18n/server";
 
 const QUICK = { steps: ["Requested", "Fundi confirmed", "In progress", "Done"], order: ["REQUESTED", "ASSIGNED", "IN_PROGRESS", "COMPLETED"] };
 const QUOTED = { steps: ["Sent", "Quotes", "Fundi chosen", "Working", "Done"], order: ["REQUESTED", "QUOTED", "ASSIGNED", "IN_PROGRESS", "COMPLETED"] };
@@ -52,7 +53,8 @@ function offersOf(job: AccountJob): Offer[] {
   }));
 }
 
-export function JobCard({ job }: { job: AccountJob }) {
+export async function JobCard({ job }: { job: AccountJob }) {
+  const t = await getT();
   const flow = job.kind === "QUOTE" ? QUOTED : QUICK;
   const offers = offersOf(job);
   const payment = job.payments[0];
@@ -73,29 +75,29 @@ export function JobCard({ job }: { job: AccountJob }) {
             <JobBadge status={job.status} />
           </div>
           <p className="mt-1.5 text-fg/65">
-            {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()} · {job.area}
+            {t.day(job.date)}, {t.say(SLOT_LABEL[job.slot]).toLowerCase()} · {job.area}
             {job.price ? ` · ${formatRwf(job.price)}` : ""}
           </p>
         </div>
       </div>
 
       <div className="mt-7">
-        <Progress steps={flow.steps} current={flow.order.indexOf(job.status)} />
+        <Progress steps={flow.steps.map(t.say)} current={flow.order.indexOf(job.status)} />
       </div>
 
       <div className="mt-7 grid gap-4">
         {job.status === "REQUESTED" && (
           <p className="rounded-2xl bg-faint p-5 text-fg/75">
             {job.kind === "QUOTE"
-              ? `Verified fundis in ${job.area} can see your request. Their prices will appear here.`
-              : `Verified fundis in ${job.area} can see your job. The first one to accept will appear here.`}
+              ? t("Verified fundis in {} can see your request. Their prices will appear here.", job.area)
+              : t("Verified fundis in {} can see your job. The first one to accept will appear here.", job.area)}
           </p>
         )}
 
         {offers.length > 0 && (
           <div>
             <p className="mb-3 font-medium">
-              {plural(offers.length, "fundi has", "fundis have")} sent a price
+              {t.count(offers.length, "{} fundi has sent a price", "{} fundis have sent a price")}
             </p>
             <QuoteCompare offers={offers} />
           </div>
@@ -106,7 +108,7 @@ export function JobCard({ job }: { job: AccountJob }) {
             <div className="flex items-center gap-3">
               <Avatar initials={initialsOf(job.fundi.name)} dark />
               <div>
-                <p className="text-sm text-fg/65">Your fundi</p>
+                <p className="text-sm text-fg/65">{t("Your fundi")}</p>
                 <p className="font-medium">
                   <Link
                     href={`/fundis/${job.fundiId}`}
@@ -118,7 +120,7 @@ export function JobCard({ job }: { job: AccountJob }) {
                 {job.fundi.rating > 0 && (
                   <p className="flex items-center gap-1 text-sm text-fg/65">
                     <Star className="h-3.5 w-3.5 fill-fg text-fg" aria-hidden="true" />
-                    {job.fundi.rating.toFixed(1)} · {plural(job.fundi.jobsDone, "job")}
+                    {job.fundi.rating.toFixed(1)} · {t.count(job.fundi.jobsDone, "{} job", "{} jobs")}
                   </p>
                 )}
               </div>
@@ -136,7 +138,7 @@ export function JobCard({ job }: { job: AccountJob }) {
         {confirmed && materials.length > 0 && (
           <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-faint p-5">
             <div className="text-sm">
-              <p className="text-base font-medium">Materials to buy before the job</p>
+              <p className="text-base font-medium">{t("Materials to buy before the job")}</p>
               <ul className="mt-1.5 grid gap-0.5 text-fg/75">
                 {materials.map((row) => (
                   <li key={row.name}>
@@ -147,7 +149,7 @@ export function JobCard({ job }: { job: AccountJob }) {
               </ul>
             </div>
             <ButtonLink href="/materials" variant="outline" size="sm">
-              Buy materials
+              {t("Buy materials")}
             </ButtonLink>
           </div>
         )}
@@ -157,14 +159,13 @@ export function JobCard({ job }: { job: AccountJob }) {
             target={{ jobId: job.id }}
             amount={job.price}
             payment={payment}
-            heldText="Your money is safe with KoFi until the job is done."
+            heldText={t("Your money is safe with KoFi until the job is done.")}
           />
         )}
 
         {confirmed && (
-          <SecretCode label="Your completion code" code={job.completionCode}>
-            Happy with the work? Give this code to {firstName(job.fundi?.name ?? "your fundi")}. It
-            confirms the job is done and releases the payment. Never share it before that.
+          <SecretCode label={t("Your completion code")} code={job.completionCode}>
+            {t("Happy with the work? Give this code to {}. It confirms the job is done and releases the payment. Never share it before that.", firstName(job.fundi?.name ?? t("your fundi")))}
           </SecretCode>
         )}
 
@@ -175,7 +176,8 @@ export function JobCard({ job }: { job: AccountJob }) {
 }
 
 /** Finished and cancelled jobs: one quiet row each */
-export function PastJob({ job }: { job: AccountJob }) {
+export async function PastJob({ job }: { job: AccountJob }) {
+  const t = await getT();
   const payment = job.payments[0];
   return (
     <li className="p-5 sm:px-8 sm:py-6">
@@ -183,15 +185,15 @@ export function PastJob({ job }: { job: AccountJob }) {
         <div>
           <h3 className="text-lg">{job.title}</h3>
           <p className="mt-0.5 text-sm text-fg/65">
-            {formatDay(job.date)} · {job.area}
+            {t.day(job.date)} · {job.area}
             {job.fundi && job.status === "COMPLETED" ? ` · ${job.fundi.name}` : ""}
             {job.price && job.status === "COMPLETED" ? ` · ${formatRwf(job.price)}` : ""}
           </p>
           {job.rating && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg/70">
               <Stars rating={job.rating} />
-              {job.review ? `“${job.review}”` : "Thank you for your review"}
-              {job.reviewPrivate && <span className="text-fg/65">(your name is private)</span>}
+              {job.review ? `“${job.review}”` : t("Thank you for your review")}
+              {job.reviewPrivate && <span className="text-fg/65">{t("(your name is private)")}</span>}
             </div>
           )}
         </div>
@@ -207,13 +209,14 @@ export function PastJob({ job }: { job: AccountJob }) {
 }
 
 /** A finished job without a review yet, shown near the top of the account */
-export function ReviewInvite({ job }: { job: AccountJob }) {
+export async function ReviewInvite({ job }: { job: AccountJob }) {
+  const t = await getT();
   return (
     <li className={`${cardClass} p-5 sm:p-7`}>
       <p className="mb-4 text-sm text-fg/65">
-        {job.title} · {formatDay(job.date)} · {job.area}
+        {job.title} · {t.day(job.date)} · {job.area}
       </p>
-      <RateJob jobId={job.id} fundiName={firstName(job.fundi?.name ?? "your fundi")} />
+      <RateJob jobId={job.id} fundiName={firstName(job.fundi?.name ?? t("your fundi"))} />
     </li>
   );
 }

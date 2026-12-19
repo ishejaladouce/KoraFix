@@ -10,11 +10,13 @@ import { FormError } from "@/components/ui/form";
 import { cardClass } from "@/components/ui/layout";
 import { useAction } from "@/components/use-action";
 import { deliverOrder, moveOrder } from "@/lib/actions/shop";
-import { formatDay, formatPhone, formatRwf, shortRef } from "@/lib/format";
+import { formatPhone, formatRwf, shortRef } from "@/lib/format";
 import type { ShopOrder } from "@/lib/queries/shop";
 import { SLOT_LABEL } from "@/lib/status";
+import { useT } from "@/i18n/client";
 
 export function ShopOrderCard({ order }: { order: ShopOrder }) {
+  const t = useT();
   const { pending, error, run } = useAction();
   const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const paid = order.payments.some((payment) => payment.status === "HELD");
@@ -25,7 +27,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
       <div>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div>
-            <p className="text-sm text-muted">Order {shortRef(order.id)}</p>
+            <p className="text-sm text-muted">{t("Order {}", shortRef(order.id))}</p>
             <h3 className="mt-0.5 text-xl">{order.customerName}</h3>
           </div>
           <OrderBadge status={order.status} />
@@ -43,11 +45,11 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
           ))}
         </ul>
         <p className="mt-3 flex justify-between gap-4 text-sm text-fg/70">
-          <span>Delivery</span>
+          <span>{t("Delivery")}</span>
           <span>{formatRwf(order.deliveryFee)}</span>
         </p>
         <p className="mt-1 flex justify-between gap-4 font-medium">
-          <span>You receive</span>
+          <span>{t("You receive")}</span>
           <span>{formatRwf(subtotal + order.deliveryFee)}</span>
         </p>
       </div>
@@ -56,7 +58,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
         <div className="grid gap-2 text-fg/75">
           <p className="flex items-start gap-2">
             <CalendarDays className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-            {formatDay(order.deliveryDate)}, {SLOT_LABEL[order.deliverySlot].toLowerCase()}
+            {t.day(order.deliveryDate)}, {t.say(SLOT_LABEL[order.deliverySlot]).toLowerCase()}
           </p>
           <p className="flex items-start gap-2">
             <MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -74,7 +76,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
             ) : (
               <TriangleAlert className="mt-1 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
             )}
-            {paid ? "Paid. KoFi holds the money for you." : "The customer has not paid yet."}
+            {paid ? t("Paid. KoFi holds the money for you.") : t("The customer has not paid yet.")}
           </p>
         </div>
 
@@ -85,11 +87,11 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
               onClick={() =>
                 run(
                   () => moveOrder(order.id, "confirm"),
-                  () => toast("Order confirmed. The customer can see it."),
+                  () => toast(t("Order confirmed. The customer can see it.")),
                 )
               }
             >
-              Confirm order
+              {t("Confirm order")}
             </Button>
           )}
           {order.status === "CONFIRMED" && (
@@ -98,19 +100,19 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
               onClick={() =>
                 run(
                   () => moveOrder(order.id, "send"),
-                  () => toast("The customer knows it is on the way."),
+                  () => toast(t("The customer knows it is on the way.")),
                 )
               }
             >
-              Driver has left
+              {t("Driver has left")}
             </Button>
           )}
           {(order.status === "PLACED" || order.status === "CONFIRMED") && (
             <div className="flex justify-center">
               <ConfirmButton
-                label="Can't deliver this order"
-                question="Reject this order?"
-                confirmLabel="Yes, reject"
+                label={t("Can't deliver this order")}
+                question={t("Reject this order?")}
+                confirmLabel={t("Yes, reject")}
                 pending={pending}
                 onConfirm={() => run(() => moveOrder(order.id, "reject"))}
               />
@@ -119,14 +121,14 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
           {order.status === "OUT_FOR_DELIVERY" ? (
             <CodeForm
               id={`delivery-${order.id}`}
-              label="Type the customer's 4-digit code"
-              button="Delivered"
+              label={t("Type the customer's 4-digit code")}
+              button={t("Delivered")}
               pending={pending}
               error={error}
               onSubmit={(code) =>
                 run(
                   () => deliverOrder(order.id, code),
-                  () => toast("Delivered! The order is complete."),
+                  () => toast(t("Delivered! The order is complete.")),
                 )
               }
             />

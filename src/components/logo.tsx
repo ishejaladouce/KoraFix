@@ -16,7 +16,7 @@ export function Logo({ note }: { note?: string }) {
     <span className="inline-flex items-center gap-2.5">
       <LogoMark />
       <span className="font-heading text-xl font-semibold tracking-tight">KoFi</span>
-      {note && <span className="text-xs tracking-[0.18em] text-fg/65 uppercase">{note}</span>}
+      {note && <span className="text-xs tracking-[0.18em] text-fg/65 uppercase max-sm:hidden">{note}</span>}
     </span>
   );
 }

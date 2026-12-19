@@ -1,9 +1,8 @@
 "use server";
 
 import { randomInt } from "node:crypto";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 import {
   type ActionResult,
   QUOTE_CATEGORIES,
@@ -27,8 +26,8 @@ export type QuoteRequestInput = {
 export async function createQuoteRequest(
   input: QuoteRequestInput,
 ): Promise<ActionResult> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { ok: false, error: "Please log in to ask for a quote." };
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please log in to ask for a quote." };
 
   if (!isOneOf(QUOTE_CATEGORIES, input.category)) {
     return { ok: false, error: "Choose the type of work." };
@@ -57,19 +56,16 @@ export async function createQuoteRequest(
   if (!isSlot(input.slot)) return { ok: false, error: "Choose a time of day." };
 
   // New accounts only have their phone number as a name
-  let name = session.user.name;
+  let name = user.name;
   if (name.startsWith("+")) {
     const newName = input.name?.trim() ?? "";
     if (newName.length < 2) return { ok: false, error: "Tell us your name." };
     await prisma.user.update({
-      where: { id: session.user.id },
+      where: { id: user.id },
       data: { name: newName },
     });
     name = newName;
   }
-
-  const phone =
-    (session.user as { phoneNumber?: string | null }).phoneNumber ?? "";
 
   await prisma.job.create({
     data: {
@@ -78,9 +74,9 @@ export async function createQuoteRequest(
       title,
       category: input.category,
       note: description.slice(0, 1000),
-      customerId: session.user.id,
+      customerId: user.id,
       customerName: name,
-      customerPhone: phone,
+      customerPhone: user.phone,
       area: input.area,
       address,
       date,

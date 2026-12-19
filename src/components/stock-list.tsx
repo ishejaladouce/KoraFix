@@ -15,9 +15,11 @@ import { deleteProduct, saveProduct, setStock } from "@/lib/actions/shop";
 import { formatRwf } from "@/lib/format";
 import type { ShopProduct } from "@/lib/queries/shop";
 import { PRODUCT_CATEGORIES } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 /** The shop's own products: add, edit, delete, in stock or not */
 export function ProductManager({ products }: { products: ShopProduct[] }) {
+  const t = useT();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -29,13 +31,13 @@ export function ProductManager({ products }: { products: ShopProduct[] }) {
   return (
     <>
       <SectionTitle
-        title="My products"
-        note="Customers can only order what is in stock."
+        title={t("My products")}
+        note={t("Customers can only order what is in stock.")}
         action={
           !adding && products.length > 0 ? (
             <Button onClick={add}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Add a product
+              {t("Add a product")}
             </Button>
           ) : null
         }
@@ -65,15 +67,15 @@ export function ProductManager({ products }: { products: ShopProduct[] }) {
           !adding && (
             <EmptyState
               icon={PackageOpen}
-              title="Your shelves are ready"
+              title={t("Your shelves are ready")}
               action={
                 <Button onClick={add}>
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  Add my first product
+                  {t("Add my first product")}
                 </Button>
               }
             >
-              Add what you sell, and homes across Kigali can order it right away.
+              {t("Add what you sell, and homes across Kigali can order it right away.")}
             </EmptyState>
           )
         )}
@@ -83,6 +85,7 @@ export function ProductManager({ products }: { products: ShopProduct[] }) {
 }
 
 function ProductRow({ product, onEdit }: { product: ShopProduct; onEdit: () => void }) {
+  const t = useT();
   const { pending, error, run } = useAction();
 
   return (
@@ -99,31 +102,31 @@ function ProductRow({ product, onEdit }: { product: ShopProduct; onEdit: () => v
           <div className="min-w-0">
             <p className="font-medium wrap-break-word">{product.name}</p>
             <p className="text-sm text-fg/65">
-              {product.category} · {product.unit} · {formatRwf(product.price)}
+              {t.say(product.category)} · {product.unit} · {formatRwf(product.price)}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <Switch
             on={product.inStock}
-            label={`${product.name} in stock`}
-            text={product.inStock ? "In stock" : "Out of stock"}
+            label={t("{} in stock", product.name)}
+            text={product.inStock ? t("In stock") : t("Out of stock")}
             disabled={pending}
             onToggle={() => run(() => setStock(product.id, !product.inStock))}
           />
-          <Button variant="outline" size="sm" aria-label={`Edit ${product.name}`} onClick={onEdit}>
+          <Button variant="outline" size="sm" aria-label={t("Edit {}", product.name)} onClick={onEdit}>
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            Edit
+            {t("Edit")}
           </Button>
           <ConfirmButton
-            label="Delete"
-            question="Delete this product?"
-            confirmLabel="Yes, delete"
+            label={t("Delete")}
+            question={t("Delete this product?")}
+            confirmLabel={t("Yes, delete")}
             pending={pending}
             onConfirm={() =>
               run(
                 () => deleteProduct(product.id),
-                () => toast(`${product.name} is deleted`),
+                () => toast(t("{} is deleted", product.name)),
               )
             }
           />
@@ -136,6 +139,7 @@ function ProductRow({ product, onEdit }: { product: ShopProduct; onEdit: () => v
 
 /** One form for both: a new product, or changing one */
 function ProductForm({ product, onClose }: { product?: ShopProduct; onClose: () => void }) {
+  const t = useT();
   const [form, setForm] = useState({
     name: product?.name ?? "",
     category: product?.category ?? "",
@@ -154,56 +158,56 @@ function ProductForm({ product, onClose }: { product?: ShopProduct; onClose: () 
         run(
           () => saveProduct({ ...form, id: product?.id, price: digitsOf(form.price) }),
           () => {
-            toast(product ? `${form.name.trim()} is saved` : `${form.name.trim()} is now in your shop`);
+            toast(product ? t("{} is saved", form.name.trim()) : t("{} is now in your shop", form.name.trim()));
             onClose();
           },
         );
       }}
       className="grid w-full animate-pop gap-5 rounded-3xl border border-fg/25 bg-surface p-5 sm:grid-cols-2 sm:p-7"
     >
-      <h3 className="text-2xl sm:col-span-2">{product ? "Edit product" : "Add a product"}</h3>
-      <Field id="product-name" label="Product name">
+      <h3 className="text-2xl sm:col-span-2">{product ? t("Edit product") : t("Add a product")}</h3>
+      <Field id="product-name" label={t("Product name")}>
         <input
           id="product-name"
           maxLength={80}
-          placeholder="Cement"
+          placeholder={t("Cement")}
           autoFocus
           value={form.name}
           onChange={(event) => set({ name: event.target.value })}
           className={inputClass}
         />
       </Field>
-      <Field id="product-category" label="Category">
+      <Field id="product-category" label={t("Category")}>
         <select
           id="product-category"
           value={form.category}
           onChange={(event) => set({ category: event.target.value })}
           className={inputClass}
         >
-          <option value="">Choose one</option>
+          <option value="">{t("Choose one")}</option>
           {PRODUCT_CATEGORIES.map((item) => (
-            <option key={item} value={item}>{item}</option>
+            <option key={item} value={item}>{t.say(item)}</option>
           ))}
         </select>
       </Field>
-      <Field id="product-unit" label="Size or unit">
+      <Field id="product-unit" label={t("Size or unit")}>
         <input
           id="product-unit"
           maxLength={40}
-          placeholder="50 kg bag"
+          placeholder={t("50 kg bag")}
           value={form.unit}
           onChange={(event) => set({ unit: event.target.value })}
           className={inputClass}
         />
       </Field>
-      <Field id="product-price" label="Price (RWF)">
+      <Field id="product-price" label={t("Price (RWF)")}>
         <PriceInput id="product-price" placeholder="13,000" value={form.price} onChange={(price) => set({ price })} />
       </Field>
       <div className="sm:col-span-2">
         <Switch
           on={form.inStock}
-          label="In stock"
-          text={form.inStock ? "In stock" : "Out of stock"}
+          label={t("In stock")}
+          text={form.inStock ? t("In stock") : t("Out of stock")}
           onToggle={() => set({ inStock: !form.inStock })}
         />
       </div>
@@ -211,10 +215,10 @@ function ProductForm({ product, onClose }: { product?: ShopProduct; onClose: () 
         <FormError>{error}</FormError>
         <div className="flex gap-2">
           <Button type="submit" pending={pending}>
-            Save product
+            {t("Save product")}
           </Button>
           <Button variant="ghost" disabled={pending} onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
         </div>
       </div>

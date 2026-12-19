@@ -10,6 +10,7 @@ import { applyAsFundi } from "@/lib/actions/applications";
 import { firstName } from "@/lib/format";
 import { AREAS } from "@/lib/types";
 import { EXPERIENCE, SKILLS, toRwandaPhone } from "@/lib/validation";
+import { useT } from "@/i18n/client";
 
 /** Choose several from a list */
 export function ChipPicker({
@@ -23,10 +24,11 @@ export function ChipPicker({
   value: string[];
   onChange: (value: string[]) => void;
 }) {
+  const t = useT();
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-medium">
-        {legend} <span className="font-normal text-fg/65">(choose one or more)</span>
+        {legend} <span className="font-normal text-fg/65">{t("(choose one or more)")}</span>
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((item) => {
@@ -39,7 +41,7 @@ export function ChipPicker({
               onClick={() => onChange(active ? value.filter((other) => other !== item) : [...value, item])}
               className={chipClass(active)}
             >
-              {item}
+              {t.say(item)}
             </button>
           );
         })}
@@ -49,6 +51,7 @@ export function ChipPicker({
 }
 
 export function JoinForm() {
+  const t = useT();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
@@ -62,10 +65,9 @@ export function JoinForm() {
 
   if (done) {
     return (
-      <SuccessPanel title="Application received" actions={<ButtonLink href="/">Back to home</ButtonLink>}>
+      <SuccessPanel title={t("Application received")} actions={<ButtonLink href="/">{t("Back to home")}</ButtonLink>}>
         <p>
-          Thank you, {firstName(name)}. We will call you within 3 working days to check your ID and
-          skills. After that, log in with this phone number to see job offers.
+          {t("Thank you, {}. We will call you within 3 working days to check your ID and skills. After that, log in with this phone number to see job offers.", firstName(name))}
         </p>
       </SuccessPanel>
     );
@@ -99,9 +101,9 @@ export function JoinForm() {
 
   return (
     <form onSubmit={submit} noValidate className={`${panelClass} grid gap-6`}>
-      <h2 className="text-2xl">Apply in 2 minutes</h2>
+      <h2 className="text-2xl">{t("Apply in 2 minutes")}</h2>
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field id="name" label="Full name">
+        <Field id="name" label={t("Full name")}>
           <input
             id="name"
             value={name}
@@ -110,27 +112,27 @@ export function JoinForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="phone" label="Phone number">
+        <Field id="phone" label={t("Phone number")}>
           <PhoneInput id="phone" value={phone} onChange={setPhone} />
         </Field>
       </div>
-      <ChipPicker legend="Your skills" options={SKILLS} value={skills} onChange={setSkills} />
-      <ChipPicker legend="Where you work" options={AREAS} value={areas} onChange={setAreas} />
-      <Field id="experience" label="Experience">
+      <ChipPicker legend={t("Your skills")} options={SKILLS} value={skills} onChange={setSkills} />
+      <ChipPicker legend={t("Where you work")} options={AREAS} value={areas} onChange={setAreas} />
+      <Field id="experience" label={t("Experience")}>
         <select
           id="experience"
           value={experience}
           onChange={(event) => setExperience(event.target.value)}
           className={inputClass}
         >
-          <option value="">Choose one</option>
+          <option value="">{t("Choose one")}</option>
           {EXPERIENCE.map((item) => (
-            <option key={item} value={item}>{item}</option>
+            <option key={item} value={item}>{t.say(item)}</option>
           ))}
         </select>
       </Field>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">How do you work?</legend>
+        <legend className="mb-2 text-sm font-medium">{t("How do you work?")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {(["SOLO", "TEAM"] as const).map((item) => (
             <label key={item} className={`${choiceClass(workType === item)} px-4 py-3 text-sm font-medium`}>
@@ -142,14 +144,14 @@ export function JoinForm() {
                 onChange={() => setWorkType(item)}
                 className="sr-only"
               />
-              {item === "SOLO" ? "Alone" : "With a team"}
+              {item === "SOLO" ? t("Alone") : t("With a team")}
             </label>
           ))}
         </div>
       </fieldset>
       {workType === "TEAM" && (
         <div className="grid animate-pop gap-6 sm:grid-cols-2">
-          <Field id="teamSize" label="People in your team">
+          <Field id="teamSize" label={t("People in your team")}>
             <input
               id="teamSize"
               inputMode="numeric"
@@ -158,7 +160,7 @@ export function JoinForm() {
               className={inputClass}
             />
           </Field>
-          <Field id="cooperative" label="Cooperative" optional>
+          <Field id="cooperative" label={t("Cooperative")} optional>
             <input
               id="cooperative"
               maxLength={80}
@@ -171,7 +173,7 @@ export function JoinForm() {
       )}
       <FormError>{error}</FormError>
       <Button type="submit" pending={pending}>
-        Send application
+        {t("Send application")}
       </Button>
     </form>
   );

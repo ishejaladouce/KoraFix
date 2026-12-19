@@ -11,10 +11,12 @@ import { createBooking } from "@/lib/actions/bookings";
 import { authClient } from "@/lib/auth-client";
 import { formatRwf, hasRealName, todayInKigali } from "@/lib/format";
 import { AREAS } from "@/lib/types";
+import { useT } from "@/i18n/client";
 
 type Props = { slug: string; title: string; price: number };
 
 export function BookingForm({ slug, title, price }: Props) {
+  const t = useT();
   const { data: session, isPending, refetch } = authClient.useSession();
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
@@ -31,13 +33,13 @@ export function BookingForm({ slug, title, price }: Props) {
   if (!session) {
     return (
       <aside className={panelClass}>
-        <p className="text-sm text-fg/65">Fixed price</p>
+        <p className="text-sm text-fg/65">{t("Fixed price")}</p>
         <p className="mt-1 font-heading text-4xl font-semibold tracking-tight">{formatRwf(price)}</p>
         <ButtonLink href={`/login?next=/services/${slug}`} className="mt-6 w-full">
-          Log in to book
+          {t("Log in to book")}
         </ButtonLink>
         <p className="mt-4 text-center text-sm text-fg/65">
-          You only need your phone number. No payment now.
+          {t("You only need your phone number. No payment now.")}
         </p>
       </aside>
     );
@@ -46,22 +48,21 @@ export function BookingForm({ slug, title, price }: Props) {
   if (done) {
     return (
       <SuccessPanel
-        title="Booking sent"
+        title={t("Booking sent")}
         actions={
           <>
-            <ButtonLink href="/account">Follow my booking</ButtonLink>
+            <ButtonLink href="/account">{t("Follow my booking")}</ButtonLink>
             <ButtonLink href="/materials" variant="outline">
-              Buy materials
+              {t("Buy materials")}
             </ButtonLink>
             <Button variant="ghost" onClick={() => setDone(false)}>
-              Book it again
+              {t("Book it again")}
             </Button>
           </>
         }
       >
         <p>
-          Verified fundis in {area} can now see “{title}”. When one accepts, their name and number
-          appear in your account.
+          {t("Verified fundis in {} can now see “{}”. When one accepts, their name and number appear in your account.", area, title)}
         </p>
       </SuccessPanel>
     );
@@ -90,13 +91,13 @@ export function BookingForm({ slug, title, price }: Props) {
   return (
     <aside className={panelClass}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl">Book this fix</h2>
+        <h2 className="text-2xl">{t("Book this fix")}</h2>
         <p className="text-lg font-medium">{formatRwf(price)}</p>
       </div>
 
       <form onSubmit={submit} noValidate className="mt-6 grid gap-5">
         {needsName && (
-          <Field id="name" label="Your name">
+          <Field id="name" label={t("Your name")}>
             <input
               id="name"
               value={name}
@@ -106,7 +107,7 @@ export function BookingForm({ slug, title, price }: Props) {
             />
           </Field>
         )}
-        <Field id="date" label="Which day?">
+        <Field id="date" label={t("Which day?")}>
           <input
             id="date"
             type="date"
@@ -117,42 +118,42 @@ export function BookingForm({ slug, title, price }: Props) {
           />
         </Field>
         <SlotPicker name="slot" value={slot} onChange={setSlot} />
-        <Field id="area" label="Area">
+        <Field id="area" label={t("Area")}>
           <select id="area" value={area} onChange={(event) => setArea(event.target.value)} className={inputClass}>
-            <option value="">Choose your area</option>
+            <option value="">{t("Choose your area")}</option>
             {AREAS.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
         </Field>
-        <Field id="address" label="Street or house details">
+        <Field id="address" label={t("Street or house details")}>
           <input
             id="address"
             value={address}
             onChange={(event) => setAddress(event.target.value)}
-            placeholder="KG 11 Ave, blue gate"
+            placeholder={t("KG 11 Ave, blue gate")}
             autoComplete="street-address"
             className={inputClass}
           />
         </Field>
-        <Field id="note" label="Note for the fundi" optional>
+        <Field id="note" label={t("Note for the fundi")} optional>
           <textarea
             id="note"
             rows={2}
             maxLength={500}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="What is happening?"
+            placeholder={t("What is happening?")}
             className={inputClass}
           />
         </Field>
         <FormError>{error}</FormError>
         <Button type="submit" pending={pending}>
-          Book for {formatRwf(price)}
+          {t("Book for {}", formatRwf(price))}
         </Button>
         <p className="flex items-start justify-center gap-2 text-sm text-fg/65">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          No payment now. You can cancel for free until a fundi accepts.
+          {t("No payment now. You can cancel for free until a fundi accepts.")}
         </p>
       </form>
     </aside>

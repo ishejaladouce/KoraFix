@@ -1,8 +1,10 @@
 import { FlaskConical } from "lucide-react";
 import { paymentMode } from "@/lib/payments";
+import { getT } from "@/i18n/server";
 
 /** Says clearly that payments are only practice. Shows nothing in the other modes. */
-export function TestModeNote({ className = "" }: { className?: string }) {
+export async function TestModeNote({ className = "" }: { className?: string }) {
+  const t = await getT();
   if (paymentMode() !== "test") return null;
   return (
     <p
@@ -10,7 +12,7 @@ export function TestModeNote({ className = "" }: { className?: string }) {
     >
       <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>
-        <strong className="font-medium text-fg">Payment test mode.</strong> No real money moves.
+        <strong className="font-medium text-fg">{t("Payment test mode.")}</strong>{" "}{t("No real money moves.")}
       </span>
     </p>
   );

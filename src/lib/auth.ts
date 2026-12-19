@@ -1,8 +1,10 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { phoneNumber } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
+import { toRwandaPhone } from "@/lib/validation";
 
 // Phone-only accounts get a placeholder email (same format as the seed)
 const phoneEmail = (phone: string) =>
@@ -17,6 +19,38 @@ export const auth = betterAuth({
         type: "string",
         defaultValue: "CUSTOMER",
         input: false, // users can never choose their own role
+      },
+      suspended: {
+        type: "boolean",
+        defaultValue: false,
+        input: false, // only an admin changes this (src/lib/actions/users.ts)
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        // Everyone starts as a customer, except the owner's own number
+        before: async (user) => {
+          const { phoneNumber: phone } = user as { phoneNumber?: string | null };
+          const owner = toRwandaPhone(process.env.ADMIN_PHONE ?? "");
+          return { data: { ...user, role: owner && phone === owner ? "ADMIN" : "CUSTOMER", suspended: false } };
+        },
+      },
+    },
+    session: {
+      create: {
+        // The right code is not enough when an admin has suspended the account
+        before: async (session) => {
+          const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { suspended: true },
+          });
+          if (user?.suspended) {
+            throw new APIError("FORBIDDEN", { code: "ACCOUNT_SUSPENDED", message: "This account is suspended." });
+          }
+        },
       },
     },
   },

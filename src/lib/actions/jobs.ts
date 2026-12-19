@@ -22,7 +22,7 @@ export async function acceptQuote(quoteId: string): Promise<ActionResult> {
         id: String(quoteId),
         status: "SENT",
         job: { customerId: user.id },
-        fundi: { status: "APPROVED" },
+        fundi: { status: "APPROVED", NOT: { user: { suspended: true } } },
       },
     });
     if (!quote) return false;

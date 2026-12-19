@@ -7,9 +7,10 @@ import { formatPhone, formatRwf } from "@/lib/format";
 import { chargeState, paymentMode } from "@/lib/payments";
 import { METHOD_LABEL } from "@/lib/status";
 import type { Payment, Transfer } from "@/generated/prisma/client";
+import { getT } from "@/i18n/server";
 
 /** Everything the customer needs to pay one job or order, and to see where the money is */
-export function PaymentPanel({
+export async function PaymentPanel({
   target,
   amount,
   payment,
@@ -20,6 +21,7 @@ export function PaymentPanel({
   payment?: Payment & { transfers: Transfer[] };
   heldText: string;
 }) {
+  const t = await getT();
   const asksPhone = paymentMode() === "test";
   const charge = payment?.status === "PENDING" ? chargeState(payment.transfers) : null;
   const box = "rounded-2xl border border-fg/15 p-5";
@@ -54,10 +56,10 @@ export function PaymentPanel({
           <p className="font-medium">
             {formatRwf(payment.amount)} · {METHOD_LABEL[payment.method]} · {formatPhone(payment.phone)}
           </p>
-          <p className="mt-0.5 text-sm text-fg/70">We will contact you on this number to collect the payment.</p>
+          <p className="mt-0.5 text-sm text-fg/70">{t("We will contact you on this number to collect the payment.")}</p>
         </div>
         <PaymentBadge status={payment.status} />
-        <PayNow target={target} amount={amount} label="Change number" quiet asksPhone={false} />
+        <PayNow target={target} amount={amount} label={t("Change number")} quiet asksPhone={false} />
       </div>
     );
   }
@@ -70,15 +72,15 @@ export function PaymentPanel({
         <Icon className="mt-0.5 h-5 w-5 shrink-0 text-fg" strokeWidth={1.75} aria-hidden="true" />
         <span>
           <strong className="block text-base font-medium text-fg">
-            {failed ? "The payment did not go through" : "Pay safely with KoFi"}
+            {failed ? t("The payment did not go through") : t("Pay safely with KoFi")}
           </strong>
-          {failed ? `${charge.reason} Nothing was paid.` : "We hold your money and only release it when you share your code."}
+          {failed ? t("{} Nothing was paid.", t.say(charge.reason)) : t("We hold your money and only release it when you share your code.")}
         </span>
       </p>
       <PayNow
         target={target}
         amount={amount}
-        label={failed ? "Try again" : `Pay ${formatRwf(amount)}`}
+        label={failed ? t("Try again") : t("Pay {}", formatRwf(amount))}
         asksPhone={asksPhone}
       />
     </div>

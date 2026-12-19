@@ -1,36 +1,47 @@
-# KoFi: what changed, how to test it, and how to present it
-
-The new design is finished, and everything on the site is now typed in by real people:
-the admin adds services, shops add products, customers write reviews.
+# KoFi: how to update, test and present it
 
 **Do things in this order:**
 
-1. Update the database (section 1, already done)
-2. Test with the sample data (section 4)
+1. Update the database (section 1). **This comes first: without it, log-in does not work.**
+2. Test on your laptop (sections 3 to 6)
 3. Put it online (section 2)
-4. Run the clean-up script (section 5)
-5. Enter the real data (section 6)
-6. Practise the demo (section 7)
+4. Run the clean-up script (section 8)
+5. Enter the real data (section 9)
+6. Record the video (section 7) and practise the live demo (section 10)
 
 ---
 
-## 1. The database is up to date ✅
+## 1. Update the database (one time)
 
-You already ran both updates, and Prisma said "Database schema is up to date!".
-The newest features (languages, light mode, sign up, all fundis) need **no** database change.
+To be able to suspend someone, KoFi needs one new column: `suspended` on the users, which starts as "no" for
+everyone. The update only **adds** this column. It deletes and changes nothing.
 
-If the home page ever says "Something went wrong" after an update: stop the site (Ctrl + C), run
-`npx prisma generate`, then `npm run dev`.
+Stop the site (Ctrl + C), then run:
+
+```
+npx prisma migrate deploy
+npx prisma generate
+npm run dev
+```
+
+It should say that `20261219200000_user_suspended` was applied. The laptop and the live site share one database,
+so you do this only once. The live site you have now keeps working after it.
 
 ---
 
 ## 2. Put it online
 
-Run `npm run build` once. If it passes:
+Only after section 1:
+
+```
+npm run build
+```
+
+If it passes:
 
 ```
 git add .
-git commit -m "Redesign KoFi, add languages, light mode, sign up, reviews and test payments"
+git commit -m "Add roles and user management, demo page, Kinyarwanda and French"
 git push
 ```
 
@@ -57,116 +68,126 @@ On your laptop both are already on. On the live site they are **off** until you 
 
 ---
 
-## 3. What changed and why
+## 3. The 5 types of users
 
-### The data
-| New | Why |
-|---|---|
-| **Admin → Services**: add, edit, price and hide services | Home and Services only show what the admin added |
-| **Shop portal → My products**: add, edit, delete, in stock | Each shop looks after its own shelf |
-| **Reviews**: stars, a comment, "Keep my name private" | Only a customer with a finished job can write one, so every review is real |
-| **A public page for each fundi** with skills, average and reviews | Customers see who is coming. It never shows a phone number |
-| **MoMo and Airtel payment flow, in test mode** | The whole flow works with practice money, ready for the real account |
-| **Friendly empty pages**: "Services coming soon", "Be the first to review" | The site looks finished even before there is data |
-| **Clean-up script** | Removes all sample data in one go |
+| Who | How they get access | Where they land | What they can open |
+|---|---|---|---|
+| **Visitor** | No account | Home | Home, services, materials, fundis and reviews, demo, FAQ, contact, join, partners, privacy, terms |
+| **Customer** | Signs up with a phone number and a 6-digit code, then gives a name | `/account` | All of that, plus quotes, bookings and their own orders |
+| **Fundi** | Applies on `/join`. **An admin approves.** Logs in with the same number | `/fundi` | Their own job offers, jobs and quotes |
+| **Shop** | Applies on `/partners`. **An admin approves.** Logs in with the same number | `/shop` | Their own products and orders |
+| **Admin** | The ADMIN_PHONE number, or a customer that an admin makes staff | `/admin` | Everything in the admin area |
 
-A product that was already ordered disappears from the shop when you delete it, but old orders still
-show it. A hidden service keeps its old bookings.
-
-### Languages, light mode and accounts
-| New | Where |
-|---|---|
-| **English, French, Kiswahili and Norwegian** for the whole site | The small language button in the top menu (phone and laptop), and at the bottom of the admin menu |
-| **Dark and light** | The same menu. Light swaps black and white everywhere |
-| **Create an account** | "Sign up" in the top menu. Name, phone, code, done |
-| **Our fundis**: a page with every verified fundi | Top menu. Filter by skill |
-| **Write a review on a fundi's page** | Open a fundi. Customers with a finished job write it there. Others see how they can |
-
-The choice of language and look is remembered on each person's own phone or laptop.
-
-**Good to know about the languages:**
-- All words of the website are translated. Words that people type (names, reviews, quotes) stay as they wrote them.
-- The sample services and products are translated too. A **new** service or product shows exactly as the
-  admin or shop typed it, in every language.
-- I wrote the translations. Ask someone who speaks French, Kiswahili and Norwegian well to read the main
-  pages before the presentation. To change a sentence, open `src/i18n/words`: each line has the English,
-  then French, Kiswahili and Norwegian.
-
-### The design
-- Black and white only (dark first, light if you choose it), with greys, thin lines, a light film grain and soft dots. No beige.
-- Big headings, numbered sections, black-and-white photos, small calm movements.
-- People who turn off animations on their phone see no movement.
-- Home page picture: the photo is seen through five windows that form a house, with the KoFi roof above.
-- Home page: search, what we fix, how it works, why KoFi, reviews, join us, footer.
-- Every other page and all dashboards have the same style, on phone, tablet and laptop.
-- New KoFi icon and new picture when you share the link.
-
-### Small fixes
-- The +47 number is gone. The site shows only the email until you add a Rwandan number.
-- Privacy and FAQ now explain the reviews.
+- Every new account is a customer. Only an admin can change that.
+- A fundi or shop that is **waiting** or **not approved** sees a page that explains it, with your contact details.
+  They can still book as a customer.
+- Fundis, shops and staff can also book for their own home. That is why `/account` works for everyone who is logged in.
+- **Admin → Users** is new: suspend someone, let them back in, make a customer staff, or take that away.
+  Nobody can change their own account there, or the owner's (ADMIN_PHONE).
+- A suspended person is logged out at once and can't log in. Their fundi page or shop disappears from the website.
 
 ---
 
-## 4. Test checklist (with the sample data)
+## 4. Security checklist
 
-Run `npm run dev` and open http://localhost:3000. The log-in code appears in the terminal.
+Use a private window for each person. Open the address yourself, at the top of the browser.
 
-| Who | Phone number | Opens |
-|---|---|---|
-| Customer: Isheja Ladouce | **789 001 122** | `/account` |
-| Fundi: Jean Bosco Habimana | 781 112 233 | `/fundi` |
-| Shop: Amahoro Hardware | 785 550 101 | `/shop` |
-| Admin | your number (ADMIN_PHONE) | `/admin` |
+| Open | Visitor | Customer | Fundi | Shop | Admin |
+|---|---|---|---|---|---|
+| `/admin` | log in | no access | no access | no access | ✅ |
+| `/fundi` | log in | no access | ✅ | no access | no access |
+| `/shop` | log in | no access | no access | ✅ | no access |
+| `/account` | log in | ✅ | ✅ | ✅ | ✅ |
 
-### Everyone
-- [ ] Open the language menu, choose Français, and walk through a few pages. Try Kiswahili and Norsk too
-- [ ] Choose **Light**, then **Dark**. Close the browser and open it again: your choice is still there
-- [ ] **Sign up** with a number that is not in KoFi yet. The code is shown on the page
-- [ ] **Our fundis** → filter by skill → open a fundi
+- [ ] As a visitor, press **Get a quote**. You log in first, and then you are back on the quote page
+- [ ] Sign in with a new number on **Log in**. "Complete your profile" comes first. Try to open `/account` without a name: it sends you back
+- [ ] Apply on `/join` with a new number, then log in with it. You see "Your application is being reviewed"
+- [ ] With that same person, open `/fundi`. You can't reach it
+- [ ] Admin → Fundis → **Approve** them. They refresh, and `/fundi` opens
+- [ ] Reject someone else. They see "Your application was not approved" and how to contact you
+- [ ] Admin → Users → **Suspend** a customer. They are logged out, and log-in says the account is suspended
+- [ ] **Let back in**. They can log in again
+- [ ] The top menu is different for a customer, a fundi, a shop and an admin
 
-### Admin
-- [ ] Services → **Add a service**, for example "Hang a door", Carpentry, 18,000
-- [ ] It is on the home page and on Services
-- [ ] **Edit** the price. The website shows the new price
-- [ ] Turn it to **Hidden**. It is gone from the website
-- [ ] Fundis and Shops: approve or reject an application
-- [ ] Payments: practice payments have a "Test" label
-- [ ] After a shop rejects a paid order, press **Refund customer**
+---
 
-### Shop
-- [ ] My products → **Add a product**. It is on `/materials`
-- [ ] **Edit** the price, and turn "In stock" off and on
-- [ ] **Delete** a product
-- [ ] Confirm an order, press "Driver has left", and type the customer's delivery code
+## 5. Test the demo page and the languages
 
-### Customer
-- [ ] Book a service, then cancel it
-- [ ] Ask for a quote, compare quotes, accept one or decline one
-- [ ] Press **Pay**, choose a number, **Send request**. A pretend phone appears: press **Approve**
-- [ ] Try **Decline** too. It says nothing was paid, and you can try again
-- [ ] Account → **How did it go?** Give stars, write a comment, press **Send review**
-- [ ] Or open your fundi under **Our fundis** and write the review there
-- [ ] The review is on the home page and on the fundi's page
-- [ ] Do another one with **Keep my name private**. It is signed "A KoFi customer"
-- [ ] Order materials and follow the order
+### The demo page
+- [ ] Home → **Watch the 3-minute demo**. It is also at the bottom of every page: "See how KoFi works"
+- [ ] It plays by itself, about 3 minutes in all. Try **Pause**, the two arrows and the thin bars
+- [ ] Press Customer, Fundi, Shop and Admin
+- [ ] Open it on your phone
+- [ ] If a phone or laptop is set to "reduce motion", it waits until you press **Play**
 
-### Fundi
-- [ ] Accept a job, or send a quote
-- [ ] Start a job and type the customer's code to finish it. A paid job is paid out by itself
-- [ ] Press **See my public profile** and read the reviews
+### The languages
+Press **EN · RW · FR** at the top. They are also in the phone menu, at the bottom of the page and in the admin area.
+
+- [ ] For each language, open: home, one service, demo, FAQ, log in, account, and one dashboard
+- [ ] Refresh the page, then log out and in. The language stays
+- [ ] Leave a form empty and send it. The error is in your language too
+- [ ] Names, reviews, services and products stay exactly as people typed them
+- [ ] Prices look like "RWF 8,000" in every language
+
+---
+
+## 6. Test the rest
+
+The log-in code appears in the terminal.
+
+| Who | Phone number |
+|---|---|
+| Customer: Isheja Ladouce | 789 001 122 |
+| Fundi: Jean Bosco Habimana | 781 112 233 |
+| Shop: Amahoro Hardware | 785 550 101 |
+| Admin | your number (ADMIN_PHONE) |
+
+- [ ] **Admin:** add a service, edit its price, hide it. Look at the website each time
+- [ ] **Shop:** add, edit and delete a product. Confirm an order, then type the customer's delivery code
+- [ ] **Customer:** book a service and cancel it. Ask for a quote, compare, accept one
+- [ ] **Customer:** Pay → **Send request** → **Approve** on the pretend phone. Try **Decline** too
+- [ ] **Fundi:** accept a job, start it, type the customer's code to finish it
+- [ ] **Customer:** give stars and a comment. The review is on the home page and on the fundi's page
+- [ ] Press the sun or moon at the top: light and dark
 
 ### What I tested, and what I did not
-I tested these flows in the final production version, with a **separate test database** on your laptop.
-I also opened the pages at phone, tablet and laptop size, in all four languages, and checked the main pages in light mode.
-Nothing in your real database was changed.
+I tested with the final version of the site and a **separate test database** on your laptop: every page rule as every
+type of user, sending the private actions as the wrong user, the new steps at log-in, one full payment, and the pages of every role in
+Kinyarwanda and French at phone, tablet and laptop size.
 
-**Not tested:** logging in on your real database, your own admin number, the live site,
-and the clean-up script itself. I did not run the script, as you asked. I tried the same delete steps
-on the test database: only the admin stayed.
+**Not tested:** your real database, your own admin number, the live site and the clean-up script.
 
 ---
 
-## 5. The clean-up script
+## 7. Record the demo video (3 minutes)
+
+**Before:** log in as customer, fundi, shop and admin in four browser windows. Prepare a quote request with 2 quotes,
+and a new order at the shop. Close other tabs and turn off notifications.
+
+**Win + Alt + R** starts and stops the recording. Windows saves it in Videos → Captures. It records one window, so
+record each person separately and put the parts together in Clipchamp (it comes with Windows 11).
+
+| Time | Who | Do | Say |
+|---|---|---|---|
+| 0:00 | Visitor | Home page, scroll slowly | "Something broken at home? KoFi sends a verified fundi." |
+| 0:15 | Customer | Sign up with a phone number and the code | "You only need your phone." |
+| 0:30 | Customer | Open a fixed-price service, then the quote page | "Book a fixed price, or ask for quotes." |
+| 0:45 | Customer | Accept a quote, pay, approve | "KoFi holds the money until the job is done." |
+| 1:05 | Fundi | Show a job offer, send a quote | "Fundis see jobs near them and send their price." |
+| 1:25 | Fundi | Type the customer's code, finish the job | "The right code releases the payment." |
+| 1:40 | Customer | Give 5 stars and a comment | "Every review comes from a real job." |
+| 1:55 | Shop | Add a product, confirm an order | "Local shops sell the materials." |
+| 2:15 | Shop | Type the delivery code | "Delivered, and paid." |
+| 2:25 | Admin | Approve a fundi, add a service | "Our team checks everyone first." |
+| 2:45 | Admin | Overview and payments | "Every job, order and payment in one place." |
+| 2:55 | Visitor | Home page, press RW | "KoFi. Your home, in good hands." |
+
+Save the video as `public/videos/kofi-demo.mp4` (make the `videos` folder first). Keep it under 50 MB. Then run
+`npm run build`, commit and push. It appears above the walkthrough by itself.
+
+---
+
+## 8. The clean-up script
 
 **When:** once, after testing and after the new version is online, but **before** you type real data.
 
@@ -190,7 +211,7 @@ The live site can show old content for about a minute. Refresh the page.
 
 ---
 
-## 6. Real data to enter before the presentation
+## 9. Real data to enter before the presentation
 
 The order matters, because a job only goes to fundis with the right **skill** and **area**.
 
@@ -212,7 +233,7 @@ the terminal, or on the live site in Vercel → Logs (search for `Login code`).
 
 ---
 
-## 7. Demo script (5 minutes)
+## 10. Live demo script (5 minutes)
 
 **Before:** log in as customer, fundi, shop and admin in four different browsers or private windows.
 You stay logged in for 30 days.
@@ -220,7 +241,7 @@ You stay logged in for 30 days.
 | Time | Window | Do | Say |
 |---|---|---|---|
 | 0:00 | Home | Scroll slowly. Move over "What we fix" | "Something broken at home? KoFi sends a verified fundi at a fixed price." |
-| 0:30 | Home | Open the language menu: Français, Kiswahili, then Light and back | "Everyone uses KoFi in their own language." |
+| 0:30 | Home | Press RW, then FR, then EN. Press the sun for light, and back | "KoFi speaks Kinyarwanda, French and English." |
 | 0:50 | Admin | Services → add one live. Refresh the home page | "The team controls every service and price. No programmer needed." |
 | 1:30 | Customer | Open the quote request, compare, accept one | "Price, time and reviews, side by side." |
 | 2:10 | Customer | Pay → Use my number → Send request → Approve on the pretend phone | "The customer approves on their own phone. This is a test: no real money moves." |
@@ -238,7 +259,7 @@ If something goes wrong, refresh the page. If the internet is slow, stay on the 
 
 ---
 
-## 8. Good to know, and questions for the client
+## 11. Good to know, and questions for the client
 
 1. **No real money moves yet.** Payments work in test mode only. For real payments, the client must:
    - choose one company that covers both MTN MoMo and Airtel Money in Rwanda, and open a business account
@@ -257,3 +278,54 @@ If something goes wrong, refresh the page. If the internet is slow, stay on the 
 6. **Privacy and Terms** are simple texts. The client, and ideally a lawyer, should read them.
 7. **Files that no page uses:** `src/data/analytics.ts` and `src/data/materials.ts`. You can delete them.
    Keep `src/data/sample.ts` and `src/data/services.ts`, because the old seed uses them.
+8. **Old translation files.** The site no longer uses the old translator or its four languages (Kiswahili and
+   Norwegian left the menu). I deleted nothing. If you want to tidy up:
+
+   ```
+   git rm src/components/translator.tsx src/i18n/translate.ts src/i18n/use-translate.ts src/i18n/page-translator.ts
+   git rm -r src/i18n/words
+   ```
+
+---
+
+## 12. Texts to double-check
+
+All texts are in three files, with the same English text on the left:
+`src/i18n/en.ts`, `src/i18n/rw.ts` (Kinyarwanda) and `src/i18n/fr.ts` (French).
+To change a sentence, change only the part on the **right**. Keep every `{}`: a name or number goes there.
+
+I wrote the Kinyarwanda and the French myself, and no native speaker has read them yet. Please read all of `rw.ts`. The comments
+in the file show which page each part belongs to. Start with these, because people see them most or because I had to choose a word:
+
+| English | Kinyarwanda | Question |
+|---|---|---|
+| Something broken? Get it fixed today. | Hari icyangiritse? Gikoreshe uyu munsi. | Does it sound natural as a big title? |
+| Get a quote / Quotes | Saba igiciro / Ibiciro | Or do people say "devis"? |
+| Fixed price | Igiciro kizwi | Clear that the price will not change? |
+| Book a fix / My bookings | Saba fundi / Ibyo nasabye | |
+| Order | Komande | |
+| Fundis | Ba fundi | |
+| Verified fundi | Fundi wagenzuwe | |
+| Your completion code | Kode yawe yo kurangiza akazi | |
+| Your delivery code | Kode yo kwakira komande | |
+| KoFi holds the money | KoFi ibika amafaranga | Does it feel safe? |
+| Your application is being reviewed | Ubusabe bwawe buracyasuzumwa | |
+| Your account is suspended | Konti yawe yahagaritswe | Polite enough? |
+| Reviews | Ibitekerezo | |
+| Join as a fundi | Ba fundi wa KoFi | "Ba" here means "become". Clear? |
+| Suspend / Cancel | Hagarika / Hagarika | The same word for both. Is that a problem? |
+| Pause / Play (demo) | Hagarara / Tangira | |
+| Plumbing, Masonry, Carpentry | Amazi n'amatiyo, Ubwubatsi, Ububaji | |
+
+Also: the site says "wowe" (ukeneye, hitamo), not "mwebwe". A few sentences use "murakoze".
+
+| English | French | Question |
+|---|---|---|
+| Fundi | Fundi | We never say "artisan" or "réparateur". Good for Kigali? |
+| Get a quote | Demander un devis | |
+| Your completion code | Votre code de fin | Clear? |
+| Suspend / Let back in | Suspendre / Réactiver | |
+| Make staff | Nommer dans l'équipe | |
+| You are approved! | Vous êtes accepté ! | |
+
+Also read Privacy and Terms in both languages, because they are promises to your users.
