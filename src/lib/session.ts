@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { HOME_FOR_ROLE, type Role } from "@/lib/roles";
@@ -13,6 +14,7 @@ export type CurrentUser = {
 
 /** The logged-in person, or null. Read once per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  await connection(); // wait for a real visitor: the log-in check reads the time
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   const { id, name, role, phoneNumber } = session.user;
