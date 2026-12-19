@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Page, PageHeader } from "@/components/ui/layout";
+import { Dots, Page, PageHeader } from "@/components/ui/layout";
 
 export const metadata: Metadata = {
   title: "Questions and answers",
   description: "How booking, payment, quotes and materials work on KoFi.",
 };
 
-const link = "font-medium text-ink underline underline-offset-4";
+const link = "font-medium text-fg underline underline-offset-4";
 
 const groups: { id: string; title: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
@@ -80,6 +80,10 @@ const groups: { id: string; title: string; items: { q: string; a: React.ReactNod
         a: "We look at every application, check the person's ID and skills, and only then approve them. After each job, the customer rates the work.",
       },
       {
+        q: "Are the reviews real?",
+        a: "Yes. Only a customer whose job is finished can write one. You can keep your name private if you like.",
+      },
+      {
         q: "Something is not right with the work. What now?",
         a: (
           <>
@@ -135,45 +139,40 @@ export default function HelpPage() {
       <PageHeader eyebrow="Help" title="Questions and answers">
         How KoFi works, in simple words.
       </PageHeader>
-      <div className="mt-12 grid gap-10 lg:grid-cols-[14rem_1fr] lg:gap-16">
-        <nav aria-label="Topics" className="hidden lg:block">
-          <ul className="sticky top-24 grid gap-1">
-            {groups.map((group) => (
-              <li key={group.id}>
-                <a
-                  href={`#${group.id}`}
-                  className="flex min-h-10 items-center rounded-full px-4 text-ink/75 transition hover:bg-cream hover:text-ink"
-                >
-                  {group.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="grid max-w-2xl gap-14">
-          {groups.map((group) => (
-            <section key={group.id} id={group.id}>
-              <h2 className="text-2xl">{group.title}</h2>
-              <div className="mt-4 divide-y divide-ink/10 border-y border-ink/10">
-                {group.items.map((item) => (
-                  <details key={item.q} className="group">
-                    <summary className="flex min-h-16 list-none items-center justify-between gap-6 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
-                      {item.q}
-                      <Plus
-                        className="h-5 w-5 shrink-0 text-ink/60 transition duration-300 group-open:rotate-45"
-                        aria-hidden="true"
-                      />
-                    </summary>
-                    <p className="pr-10 pb-6 leading-relaxed text-ink/75">{item.a}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ))}
-          <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-beige p-7">
-            <p className="text-lg font-medium">Still have a question?</p>
-            <ButtonLink href="/contact">Contact us</ButtonLink>
-          </div>
+      <div className="mt-16 md:mt-24">
+        {groups.map((group, index) => (
+          <section
+            key={group.id}
+            id={group.id}
+            className="grid gap-x-16 gap-y-6 border-t border-fg/15 py-12 lg:grid-cols-[1fr_2fr] lg:py-16"
+          >
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <span aria-hidden="true" className="text-sm text-muted tabular-nums">
+                0{index + 1}
+              </span>
+              <h2 className="mt-3 text-3xl md:text-4xl">{group.title}</h2>
+            </div>
+            <div className="divide-y divide-fg/12">
+              {group.items.map((item) => (
+                <details key={item.q} className="group">
+                  <summary className="flex min-h-18 list-none items-center justify-between gap-6 py-5 text-xl font-medium transition group-open:pb-3 hover:text-fg/75 [&::-webkit-details-marker]:hidden">
+                    {item.q}
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-fg/20 transition duration-300 group-open:rotate-45 group-open:bg-fg group-open:text-bg">
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl animate-pop pr-12 pb-7 text-lg leading-relaxed text-fg/75">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+        <div className="theme-light relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-3xl p-8 sm:p-12">
+          <Dots />
+          <p className="font-heading text-3xl font-medium tracking-tight sm:text-5xl">Still have a question?</p>
+          <ButtonLink href="/contact" size="lg">
+            Contact us
+          </ButtonLink>
         </div>
       </div>
     </Page>

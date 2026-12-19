@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Clock, Search } from "lucide-react";
+import { ArrowRight, Clock, Hammer, Search } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { chipClass } from "@/components/ui/form";
-import { EmptyState, cardClass } from "@/components/ui/layout";
-import { categories } from "@/data/services";
+import { Dots, EmptyState, cardClass } from "@/components/ui/layout";
+import { useTranslate } from "@/i18n/use-translate";
 import { formatRwf, plural } from "@/lib/format";
 
 type ServiceItem = {
@@ -26,21 +26,26 @@ type Props = {
 };
 
 export function ServicesList({ services, initialCategory, initialQuery }: Props) {
+  const categories = [...new Set(services.map((service) => service.category))];
   const startCategory =
     categories.find((item) => item.toLowerCase() === initialCategory?.toLowerCase()) ?? "All";
   const [category, setCategory] = useState<string>(startCategory);
   const [query, setQuery] = useState(initialQuery ?? "");
 
+  const translate = useTranslate();
+
   const filtered = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return services.filter((service) => {
-      const text = `${service.title} ${service.description} ${service.category}`.toLowerCase();
+      // People can search in English and in their own language
+      const facts = [service.title, service.description, service.category];
+      const text = [...facts, ...facts.map(translate)].join(" ").toLowerCase();
       return (
         (category === "All" || service.category === category) &&
         words.every((word) => text.includes(word))
       );
     });
-  }, [services, category, query]);
+  }, [services, category, query, translate]);
 
   // Keeps the link shareable, e.g. /services?category=plumbing
   function change(nextCategory: string, nextQuery: string) {
@@ -53,38 +58,55 @@ export function ServicesList({ services, initialCategory, initialQuery }: Props)
     window.history.replaceState(null, "", search ? `/services?${search}` : "/services");
   }
 
+  if (services.length === 0) {
+    return (
+      <div className="mt-14">
+        <EmptyState
+          icon={Hammer}
+          title="Services coming soon"
+          action={<ButtonLink href="/quote">Get a free quote</ButtonLink>}
+        >
+          We are setting our fixed prices. Need something now? Describe it, and fundis send you their
+          price.
+        </EmptyState>
+      </div>
+    );
+  }
+
   return (
-    <div className="mt-10">
-      <div className="flex h-14 max-w-md items-center rounded-full border border-ink/15 bg-white pl-5 transition hover:border-ink/30 focus-within:border-ink focus-within:ring-4 focus-within:ring-beige">
-        <Search className="h-5 w-5 shrink-0 text-ink/60" aria-hidden="true" />
-        <label htmlFor="service-search" className="sr-only">
-          Search services
-        </label>
-        <input
-          id="service-search"
-          type="search"
-          value={query}
-          onChange={(event) => change(category, event.target.value)}
-          placeholder="Search, like leaking tap"
-          className="h-full min-w-0 flex-1 rounded-r-full bg-transparent px-3 text-base placeholder:text-ink/55"
-        />
+    <div className="mt-12">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex h-14 w-full max-w-md items-center rounded-full border border-fg/25 bg-bg pl-5 transition hover:border-fg/50 focus-within:border-fg focus-within:ring-4 focus-within:ring-fg/12">
+          <Search className="h-5 w-5 shrink-0 text-fg/65" aria-hidden="true" />
+          <label htmlFor="service-search" className="sr-only">
+            Search services
+          </label>
+          <input
+            id="service-search"
+            type="search"
+            value={query}
+            onChange={(event) => change(category, event.target.value)}
+            placeholder="What needs fixing?"
+            className="h-full min-w-0 flex-1 rounded-r-full bg-transparent px-3 text-base placeholder:text-fg/60"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          {["All", ...categories].map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => change(item, query)}
+              aria-pressed={category === item}
+              className={chipClass(category === item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-        {["All", ...categories].map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => change(item, query)}
-            aria-pressed={category === item}
-            className={chipClass(category === item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
-      <p className="mt-8 text-sm text-ink/65" aria-live="polite">
+      <p className="mt-10 text-sm text-fg/65" aria-live="polite">
         {plural(filtered.length, "service")}
       </p>
 
@@ -94,26 +116,31 @@ export function ServicesList({ services, initialCategory, initialQuery }: Props)
             <li key={service.slug}>
               <Link
                 href={`/services/${service.slug}`}
-                className={`${cardClass} group flex h-full flex-col p-6 transition duration-300 hover:-translate-y-1 hover:border-ink/30 hover:shadow-lift`}
+                className={`${cardClass} flip group flex h-full min-h-72 flex-col p-6 sm:p-7`}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-beige transition duration-300 group-hover:bg-ink group-hover:text-white">
+                <span className="flex items-center justify-between gap-3 text-sm text-fg/65">
+                  <span className="flex items-center gap-2.5">
                     <CategoryIcon category={service.category} />
+                    {service.category}
                   </span>
-                  <span className="flex items-center gap-1.5 text-sm text-ink/65">
+                  <span className="flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     {service.duration}
                   </span>
-                </div>
-                <h2 className="mt-5 text-xl">{service.title}</h2>
-                <p className="mt-1.5 leading-relaxed text-ink/65">{service.description}</p>
-                <div className="mt-auto flex items-center justify-between pt-6">
-                  <p className="font-heading text-xl font-semibold">{formatRwf(service.price)}</p>
-                  <ArrowRight
-                    className="h-5 w-5 text-ink/50 transition group-hover:translate-x-1 group-hover:text-ink"
-                    aria-hidden="true"
-                  />
-                </div>
+                </span>
+                <h2 className="mt-9 text-3xl leading-tight">{service.title}</h2>
+                <p className="mt-2.5 leading-relaxed text-fg/70">{service.description}</p>
+                <span className="mt-auto flex items-end justify-between pt-9">
+                  <span>
+                    <span className="block text-xs text-fg/65">Fixed price</span>
+                    <span className="mt-0.5 block font-heading text-2xl font-medium tracking-tight">
+                      {formatRwf(service.price)}
+                    </span>
+                  </span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-fg/20 transition duration-300 group-hover:bg-fg group-hover:text-bg">
+                    <ArrowRight className="h-5 w-5 transition duration-300 group-hover:-rotate-45" aria-hidden="true" />
+                  </span>
+                </span>
               </Link>
             </li>
           ))}
@@ -138,14 +165,15 @@ export function ServicesList({ services, initialCategory, initialQuery }: Props)
       )}
 
       {filtered.length > 0 && (
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-beige p-7 sm:p-10">
+        <div className="theme-light relative isolate mt-16 flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl p-8 sm:p-12">
+          <Dots />
           <div>
-            <h2 className="text-2xl">Is your job bigger?</h2>
-            <p className="mt-2 max-w-md text-ink/75">
+            <h2 className="text-4xl sm:text-5xl">Is your job bigger?</h2>
+            <p className="mt-3 max-w-md text-lg text-fg/75">
               Describe it once, and compare prices from several fundis.
             </p>
           </div>
-          <ButtonLink href="/quote" variant="outline">
+          <ButtonLink href="/quote" size="lg">
             Get a free quote
           </ButtonLink>
         </div>

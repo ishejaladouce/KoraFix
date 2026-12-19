@@ -1,61 +1,86 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { Page, PageHeader } from "@/components/ui/layout";
-import { EMAIL, PHONE_DISPLAY, PHONE_LINK, WHATSAPP_LINK } from "@/lib/contact";
+import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Dots, Page, PageHeader, cardClass } from "@/components/ui/layout";
+import { CITY, EMAIL, HOURS, PHONE, PHONE_LINK, WHATSAPP_LINK } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Talk to KoFi by WhatsApp, phone or email.",
+  description: "Talk to the KoFi team in Kigali.",
 };
 
-const others = [
-  { icon: Phone, title: "Call us", value: PHONE_DISPLAY, href: PHONE_LINK },
-  { icon: Mail, title: "Email us", value: EMAIL, href: `mailto:${EMAIL}` },
+// WhatsApp is the main way once there is a number in src/lib/contact.ts. Until then, email.
+const main = WHATSAPP_LINK
+  ? {
+      icon: MessageCircle,
+      href: WHATSAPP_LINK,
+      title: "Chat on WhatsApp",
+      text: "The easiest way. You can also send photos of the problem.",
+      external: true,
+    }
+  : {
+      icon: Mail,
+      href: `mailto:${EMAIL}`,
+      title: "Write to us",
+      text: `Send a message to ${EMAIL}. Photos of the problem help a lot.`,
+      external: false,
+    };
+
+const details = [
+  ...(PHONE_LINK ? [{ icon: Phone, title: "Call us", value: PHONE, href: PHONE_LINK }] : []),
+  ...(WHATSAPP_LINK ? [{ icon: Mail, title: "Email us", value: EMAIL, href: `mailto:${EMAIL}` }] : []),
+  { icon: MapPin, title: "Where we work", value: CITY, href: null },
+  { icon: Clock, title: "Fundi visits", value: HOURS, href: null },
 ];
 
 export default function ContactPage() {
+  const MainIcon = main.icon;
   return (
     <Page>
       <PageHeader eyebrow="Contact" title="Talk to a person">
         Tell us what you need. If it is about a booking or an order, have its reference ready.
       </PageHeader>
-      <div className="mt-12 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-14 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <a
-          href={WHATSAPP_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="on-dark group flex min-h-72 flex-col rounded-3xl bg-ink p-8 text-white transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-10"
+          href={main.href}
+          {...(main.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="theme-light group relative isolate flex min-h-80 flex-col overflow-hidden rounded-3xl p-8 transition duration-500 hover:-translate-y-1 sm:min-h-96 sm:p-12"
         >
+          <Dots />
           <span className="flex items-center justify-between">
-            <MessageCircle className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
-            <ArrowUpRight
-              className="h-6 w-6 text-white/70 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white"
-              aria-hidden="true"
-            />
+            <MainIcon className="h-9 w-9" strokeWidth={1.25} aria-hidden="true" />
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fg text-bg transition duration-300 group-hover:rotate-45">
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </span>
           </span>
-          <span className="mt-auto pt-12 font-heading text-3xl font-semibold tracking-tight">
-            Chat on WhatsApp
-          </span>
-          <span className="mt-2 text-white/75">The easiest way. You can also send photos of the problem.</span>
+          <span className="mt-auto pt-14 font-heading text-4xl font-medium tracking-tight sm:text-6xl">{main.title}</span>
+          <span className="mt-4 max-w-md text-lg text-fg/75">{main.text}</span>
         </a>
         <div className="grid gap-4">
-          {others.map(({ icon: Icon, title, value, href }) => (
-            <a
-              key={title}
-              href={href}
-              className="flex flex-col justify-center rounded-3xl border border-ink/10 p-7 transition hover:border-ink/30 hover:shadow-soft"
-            >
-              <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
-              <span className="mt-5 text-ink/65">{title}</span>
-              <span className="mt-0.5 text-lg font-medium">{value}</span>
-            </a>
-          ))}
+          {details.map(({ icon: Icon, title, value, href }) => {
+            const content = (
+              <>
+                <Icon className="h-6 w-6" strokeWidth={1.25} aria-hidden="true" />
+                <span className="mt-6 text-sm text-fg/65">{title}</span>
+                <span className="mt-1 text-xl">{value}</span>
+              </>
+            );
+            const look = `${cardClass} flex flex-col justify-center p-7`;
+            return href ? (
+              <a key={title} href={href} className={`${look} flip`}>
+                {content}
+              </a>
+            ) : (
+              <div key={title} className={look}>
+                {content}
+              </div>
+            );
+          })}
         </div>
       </div>
-      <p className="mt-10 text-ink/70">
+      <p className="mt-10 text-fg/70">
         Looking for a quick answer? Read the{" "}
-        <Link href="/help" className="font-medium text-ink underline underline-offset-4">
+        <Link href="/help" className="font-medium text-fg underline underline-offset-4">
           questions and answers
         </Link>
         .

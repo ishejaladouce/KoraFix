@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Banknote, Hourglass, Inbox, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { TestModeNote } from "@/components/payments/test-mode-note";
 import { NoProfile } from "@/components/no-profile";
 import { ShopOrderCard } from "@/components/shop-order-card";
 import { OrderBadge, PaymentBadge } from "@/components/status-badge";
-import { AddProduct, StockList } from "@/components/stock-list";
+import { ProductManager } from "@/components/stock-list";
 import { ButtonLink } from "@/components/ui/button";
 import {
   DashboardSkeleton,
@@ -83,6 +84,7 @@ async function ShopPortal() {
           {shop.deliveryTime} delivery for {formatRwf(shop.deliveryFee)} to {shop.deliversTo.join(", ")}
         </p>
       </PageHeader>
+      <TestModeNote className="mt-6" />
 
       <div className="mt-10">
         <StatGrid
@@ -101,30 +103,28 @@ async function ShopPortal() {
           {open.length > 0 ? (
             open.map((order) => <ShopOrderCard key={order.id} order={order} />)
           ) : (
-            <EmptyState icon={PackageCheck} title="All orders are done">
-              Keep this page open. New orders appear by themselves.
+            <EmptyState icon={PackageCheck} title={orders.length > 0 ? "All orders are done" : "No orders yet"}>
+              {shop.products.length > 0
+                ? "Keep this page open. New orders appear by themselves."
+                : "Add your products below, so customers can order them."}
             </EmptyState>
           )}
         </div>
       </section>
 
       <section id="products" className="mt-16">
-        <SectionTitle title="My products" note="Customers can only order what is in stock." />
-        <div className="mt-6 grid justify-items-start gap-5 *:last:w-full">
-          <AddProduct />
-          <StockList products={shop.products} />
-        </div>
+        <ProductManager products={shop.products} />
       </section>
 
       {closed.length > 0 && (
         <section className="mt-16">
           <SectionTitle title="Past orders" />
-          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+          <ul className={`${cardClass} mt-6 divide-y divide-fg/10`}>
             {closed.map((order) => (
               <li key={order.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-5 sm:px-7">
                 <div>
                   <p className="font-medium">{order.customerName}</p>
-                  <p className="text-sm text-ink/65">
+                  <p className="text-sm text-fg/65">
                     Order {shortRef(order.id)} · {formatDay(order.deliveryDate)} ·{" "}
                     {plural(order.items.reduce((sum, item) => sum + item.quantity, 0), "item")} ·{" "}
                     {formatRwf(order.items.reduce((sum, item) => sum + item.price * item.quantity, order.deliveryFee))}

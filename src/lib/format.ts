@@ -1,4 +1,5 @@
-export { formatRwf } from "@/data/services";
+/** 8000 -> "RWF 8,000". \u00a0 keeps "RWF" and the number on one line. */
+export const formatRwf = (amount: number) => `RWF\u00a0${amount.toLocaleString("en-US")}`;
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
@@ -53,6 +54,10 @@ export function publicName(name: string) {
   if (parts.length < 2) return name;
   return `${parts.slice(0, -1).join(" ")} ${parts[parts.length - 1][0]}.`;
 }
+
+/** The name shown with a public review */
+export const reviewerName = (name: string, isPrivate: boolean) =>
+  isPrivate || !hasRealName(name) ? "A KoFi customer" : firstName(name);
 
 export const plural = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;

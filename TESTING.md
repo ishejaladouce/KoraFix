@@ -1,172 +1,259 @@
-# KoFi: what changed and how to test it
+# KoFi: what changed, how to test it, and how to present it
 
-Every page is now finished and reads real data from the database.
-`npm run build` passes with no errors or warnings.
+The new design is finished, and everything on the site is now typed in by real people:
+the admin adds services, shops add products, customers write reviews.
 
----
+**Do things in this order:**
 
-## 1. Before the presentation
-
-1. **Choose how you will get the log-in codes.** There is no SMS yet. On your laptop, the code
-   appears in the VS Code terminal. On the live site, open Vercel → your project → **Logs** in
-   another tab before you start, and search for `Login code`.
-2. **Log in before you present**, each person in a different browser or private window, so you don't
-   type codes on stage. You stay logged in for 30 days.
-3. **Change the contact number** in `src/lib/contact.ts` if you can. It is still the +47 number.
-4. Click through the demo in section 5 once. It changes real data, so use the spare jobs listed there.
+1. Update the database (section 1, already done)
+2. Test with the sample data (section 4)
+3. Put it online (section 2)
+4. Run the clean-up script (section 5)
+5. Enter the real data (section 6)
+6. Practise the demo (section 7)
 
 ---
 
-## 2. Accounts for testing
+## 1. The database is up to date ✅
 
-| Who | Phone number | Opens |
+You already ran both updates, and Prisma said "Database schema is up to date!".
+The newest features (languages, light mode, sign up, all fundis) need **no** database change.
+
+If the home page ever says "Something went wrong" after an update: stop the site (Ctrl + C), run
+`npx prisma generate`, then `npm run dev`.
+
+---
+
+## 2. Put it online
+
+Run `npm run build` once. If it passes:
+
+```
+git add .
+git commit -m "Redesign KoFi, add languages, light mode, sign up, reviews and test payments"
+git push
+```
+
+Wait for Vercel to finish, then open https://kora-fix.vercel.app.
+
+### Settings for the demo on the live site
+
+On your laptop both are already on. On the live site they are **off** until you switch them on.
+
+| Name | Value | What it does |
 |---|---|---|
-| Customer: Isheja Ladouce | **789 001 122** | `/account` |
-| Fundi: Jean Bosco Habimana, plumber | 781 112 233 | `/fundi` |
-| Shop: Amahoro Hardware | 785 550 101 | `/shop` |
-| Admin | your own number (ADMIN_PHONE in `.env`) | `/admin` |
+| `PAYMENTS_MODE` | `test` | Payments work with practice money |
+| `SHOW_SIGNUP_CODE` | `true` | A new person sees their code on the sign-up page, because SMS is not connected yet |
 
-**Please note:** your guide says the demo customer is 785247599, but that number is not in the
-database. If you type it, KoFi creates a new, empty account. Use 789 001 122.
+1. Vercel → your project → Settings → Environment Variables
+2. Add the two names and values above, then Save
+3. Deployments → the newest one → Redeploy
+
+**Remove both before real customers use KoFi.**
+- Without `PAYMENTS_MODE`, staff collect and record the money by hand.
+- While `SHOW_SIGNUP_CODE` is on, anyone can make an account with a phone number that is not theirs, if
+  that number is new to KoFi. The code is never shown for a number that already has an account, for a
+  fundi or shop that applied, or for the admin. So nobody can open someone else's account with it.
 
 ---
 
 ## 3. What changed and why
 
-### Before: what was weak
-- Account, fundi, shop and admin pages showed sample people, and their buttons saved nothing.
-- The text contradicted itself: "pay after the job" in one place, "pay first, KoFi holds it" in another.
-- Some promises were not true yet: jobs by SMS, orders on WhatsApp, certificates.
-- FAQ, Contact, Privacy and Terms were missing, so footer links were broken.
-- Pages mixed two card styles, had very pale grey text, and used red, which is not a KoFi colour.
-- There was no KoFi icon and no picture when the link was shared.
-
-### After
-| Page | Now |
+### The data
+| New | Why |
 |---|---|
-| Home | Your hero stays. Added: quick searches, real prices, how payment stays safe, real fundis |
-| Services | Search and category filter, clearer cards, related fixes, booking form always in view |
-| Quote, Join, Partners | Same form style, clear error messages, friendly "sent" screen |
-| Log in | "Log in or sign up", checks the code as soon as the sixth digit is typed |
-| Materials | Cart that survives log-in, real orders, prices always taken from the database |
-| Order tracking | Progress steps, delivery code, updates by itself |
-| Customer account | Job progress, compare and accept quotes, pay, completion code, rating, orders |
-| Fundi portal | Matching jobs, accept or send a quote, active job, finish with the code, earnings |
-| Shop portal | Confirm, send, deliver with the code, reject, stock on/off, prices, add products |
-| Admin | Real numbers and charts, approve or reject, payments, search, log out |
-| New pages | FAQ, Contact, Privacy, Terms, and friendly 404 and error pages |
-| Finishing touches | KoFi icon, link preview picture, page titles, smooth loading |
+| **Admin → Services**: add, edit, price and hide services | Home and Services only show what the admin added |
+| **Shop portal → My products**: add, edit, delete, in stock | Each shop looks after its own shelf |
+| **Reviews**: stars, a comment, "Keep my name private" | Only a customer with a finished job can write one, so every review is real |
+| **A public page for each fundi** with skills, average and reviews | Customers see who is coming. It never shows a phone number |
+| **MoMo and Airtel payment flow, in test mode** | The whole flow works with practice money, ready for the real account |
+| **Friendly empty pages**: "Services coming soon", "Be the first to review" | The site looks finished even before there is data |
+| **Clean-up script** | Removes all sample data in one go |
 
-### Safety
-- Only the right person sees a code. Fundis and shops must ask the customer for it.
-- After 5 wrong codes, there is a 15-minute wait, so nobody can guess a code.
-- A fundi sees a customer's address and phone number only after getting the job.
-- Log-in limits now allow a whole room on one Wi-Fi. Before, about 10 tries per minute for
-  everyone together would have blocked your audience.
+A product that was already ordered disappears from the shop when you delete it, but old orders still
+show it. A hidden service keeps its old bookings.
 
----
+### Languages, light mode and accounts
+| New | Where |
+|---|---|
+| **English, French, Kiswahili and Norwegian** for the whole site | The small language button in the top menu (phone and laptop), and at the bottom of the admin menu |
+| **Dark and light** | The same menu. Light swaps black and white everywhere |
+| **Create an account** | "Sign up" in the top menu. Name, phone, code, done |
+| **Our fundis**: a page with every verified fundi | Top menu. Filter by skill |
+| **Write a review on a fundi's page** | Open a fundi. Customers with a finished job write it there. Others see how they can |
 
-## 4. Test checklist
+The choice of language and look is remembered on each person's own phone or laptop.
 
-Start with `npm run dev`, then open http://localhost:3000.
+**Good to know about the languages:**
+- All words of the website are translated. Words that people type (names, reviews, quotes) stay as they wrote them.
+- The sample services and products are translated too. A **new** service or product shows exactly as the
+  admin or shop typed it, in every language.
+- I wrote the translations. Ask someone who speaks French, Kiswahili and Norwegian well to read the main
+  pages before the presentation. To change a sentence, open `src/i18n/words`: each line has the English,
+  then French, Kiswahili and Norwegian.
 
-### Without logging in
-- [ ] Home: search "tap", and you see "Fix a leaking tap"
-- [ ] Services: choose Plumbing, then search for something silly, and you see "Get a free quote"
-- [ ] Every link in the header and footer opens a page
-- [ ] Open `/hello`, and you see the friendly "We can't find this page"
-- [ ] Send a fundi application on `/join` and a shop application on `/partners`
-- [ ] Open the site on your phone
+### The design
+- Black and white only (dark first, light if you choose it), with greys, thin lines, a light film grain and soft dots. No beige.
+- Big headings, numbered sections, black-and-white photos, small calm movements.
+- People who turn off animations on their phone see no movement.
+- Home page picture: the photo is seen through five windows that form a house, with the KoFi roof above.
+- Home page: search, what we fix, how it works, why KoFi, reviews, join us, footer.
+- Every other page and all dashboards have the same style, on phone, tablet and laptop.
+- New KoFi icon and new picture when you share the link.
 
-### Customer (789 001 122)
-- [ ] Book "Fix a leaking tap". It appears under My jobs
-- [ ] Cancel that booking
-- [ ] Ask for a quote on `/quote`
-- [ ] Compare the two quotes for "Repaint living room and two bedrooms" and accept one
-- [ ] Press Pay, then "Use my number", then "Confirm number"
-- [ ] Materials: choose a shop, add products, place the order, see the delivery code
-- [ ] Rate a finished job
-
-### Fundi (781 112 233)
-- [ ] See job offers for plumbing in the right areas
-- [ ] Accept "Fix a toilet"
-- [ ] Send a quote for "Replace bathroom pipes"
-- [ ] Start a job and type a wrong code: it is refused
-- [ ] Type the customer's code (from the customer's account): the job is done
-
-### Shop (785 550 101)
-- [ ] Confirm an order, then press "Driver has left"
-- [ ] Type the customer's delivery code: the order is delivered
-- [ ] Turn a product off. On `/materials` it now says "Out of stock"
-- [ ] Change a price and add a product
-
-### Admin (your number)
-- [ ] Overview shows real numbers
-- [ ] Fundis: approve Patrick Mugisha. Patrick can then log in and lands on the fundi portal
-- [ ] Payments: press "Money received". The payment becomes "Held by KoFi"
-- [ ] Jobs and orders: try the filters and the search
-- [ ] Log out at the bottom of the sidebar
-
-### What I tested
-All these flows, on a **separate copy** of the database on your laptop, in the final production
-version. I also opened every link as guest, customer, fundi and shop, and 45 admin pages, at phone,
-tablet and laptop size: no broken links, no page wider than the screen, no errors from KoFi's own code.
-
-On your **real** database I only did one thing: the test order you allowed (order **T784D2**,
-Double wall socket, RWF 5,500). It is waiting at Amahoro Hardware.
-
-**Not tested:** logging in with your real admin number, and the live site, because this version is
-not online yet. Please check both after you push.
+### Small fixes
+- The +47 number is gone. The site shows only the email until you add a Rwandan number.
+- Privacy and FAQ now explain the reviews.
 
 ---
 
-## 5. Demo script (about 5 minutes)
+## 4. Test checklist (with the sample data)
 
-Keep four windows open: customer, fundi, shop, admin.
+Run `npm run dev` and open http://localhost:3000. The log-in code appears in the terminal.
 
-1. **Home page.** "Something broken? Get it fixed today." Show the fixed prices.
-2. **Customer** → `/account`. Open "Repaint living room and two bedrooms", compare the two quotes and
-   accept one. Say: *"The customer sees price, time and rating, side by side."*
-3. Press **Pay**, "Use my number", "Confirm number".
-4. **Admin** → Payments. Press **Money received**. Say: *"KoFi holds the money. Nobody can run away with it."*
-5. **Fundi** → `/fundi`. Accept "Fix a toilet". The customer's address appears only now.
-6. On "Fix a leaking tap", press **Start job** and type the code from the **customer** window.
-   Say: *"No code, no payment. The customer stays in control."*
-7. **Shop** → `/shop`. Confirm order T784D2, press "Driver has left", then type the customer's
-   delivery code.
-8. **Admin** → Overview. Show that the numbers changed, then approve a new fundi.
+| Who | Phone number | Opens |
+|---|---|---|
+| Customer: Isheja Ladouce | **789 001 122** | `/account` |
+| Fundi: Jean Bosco Habimana | 781 112 233 | `/fundi` |
+| Shop: Amahoro Hardware | 785 550 101 | `/shop` |
+| Admin | your number (ADMIN_PHONE) | `/admin` |
 
-Each step can be done once per job. If you practise, book new jobs first so you have fresh ones.
+### Everyone
+- [ ] Open the language menu, choose Français, and walk through a few pages. Try Kiswahili and Norsk too
+- [ ] Choose **Light**, then **Dark**. Close the browser and open it again: your choice is still there
+- [ ] **Sign up** with a number that is not in KoFi yet. The code is shown on the page
+- [ ] **Our fundis** → filter by skill → open a fundi
+
+### Admin
+- [ ] Services → **Add a service**, for example "Hang a door", Carpentry, 18,000
+- [ ] It is on the home page and on Services
+- [ ] **Edit** the price. The website shows the new price
+- [ ] Turn it to **Hidden**. It is gone from the website
+- [ ] Fundis and Shops: approve or reject an application
+- [ ] Payments: practice payments have a "Test" label
+- [ ] After a shop rejects a paid order, press **Refund customer**
+
+### Shop
+- [ ] My products → **Add a product**. It is on `/materials`
+- [ ] **Edit** the price, and turn "In stock" off and on
+- [ ] **Delete** a product
+- [ ] Confirm an order, press "Driver has left", and type the customer's delivery code
+
+### Customer
+- [ ] Book a service, then cancel it
+- [ ] Ask for a quote, compare quotes, accept one or decline one
+- [ ] Press **Pay**, choose a number, **Send request**. A pretend phone appears: press **Approve**
+- [ ] Try **Decline** too. It says nothing was paid, and you can try again
+- [ ] Account → **How did it go?** Give stars, write a comment, press **Send review**
+- [ ] Or open your fundi under **Our fundis** and write the review there
+- [ ] The review is on the home page and on the fundi's page
+- [ ] Do another one with **Keep my name private**. It is signed "A KoFi customer"
+- [ ] Order materials and follow the order
+
+### Fundi
+- [ ] Accept a job, or send a quote
+- [ ] Start a job and type the customer's code to finish it. A paid job is paid out by itself
+- [ ] Press **See my public profile** and read the reviews
+
+### What I tested, and what I did not
+I tested these flows in the final production version, with a **separate test database** on your laptop.
+I also opened the pages at phone, tablet and laptop size, in all four languages, and checked the main pages in light mode.
+Nothing in your real database was changed.
+
+**Not tested:** logging in on your real database, your own admin number, the live site,
+and the clean-up script itself. I did not run the script, as you asked. I tried the same delete steps
+on the test database: only the admin stayed.
 
 ---
 
-## 6. Decisions I need from you
+## 5. The clean-up script
 
-1. **Real payments.** MoMo and Airtel are not connected yet. Today the customer gives a number, KoFi
-   staff collect the money by hand, and the admin marks it as received. Payouts and refunds are also
-   sent by hand. Please tell your client this clearly. When can they open a MoMo business account?
-2. **Can work start before payment?** Now it can, and the fundi and shop see a warning. Should it be blocked?
-3. **The small label on the home photo.** You approved "Pay with MoMo after the job". I changed it to
-   "MoMo, held until it's done", because the customer pays before the work. Is that OK?
-4. **Contact details.** Which Rwandan phone and WhatsApp number? Does `hello@kofi.rw` exist?
-5. **Privacy and Terms.** I wrote simple, honest texts. The client, and ideally a lawyer, should read them.
-6. **"We call you within 3 working days".** This is on both application forms. Can the client keep this promise?
-7. **SMS.** Needed before real customers use KoFi (Africa's Talking, costs money).
-8. **Visitor numbers.** I removed the invented visitor charts from admin. Real ones are in Vercel →
-   Analytics. Turn it on there, or the browser shows one small "script not found" message.
-9. **Files no page uses any more.** Safe to delete if you agree: `src/data/analytics.ts` and
-   `src/data/materials.ts`. Keep `src/data/sample.ts`, because the seed needs it.
-
-No database structure changes, new libraries or paid services were needed.
-
----
-
-## 7. Put it online
+**When:** once, after testing and after the new version is online, but **before** you type real data.
 
 ```
-git add .
-git commit -m "Finish all KoFi pages, dashboards and design"
-git push
+npx tsx scripts/clean-sample-data.ts
 ```
 
-Then wait for Vercel to finish, open https://kora-fix.vercel.app and go through section 4 quickly.
+1. It checks that the account with ADMIN_PHONE exists and is an admin. If not, it stops.
+2. It shows how many services, fundis, shops, jobs and users it will delete.
+3. It waits until you type `DELETE` in capital letters. Anything else stops it.
+
+**Be careful:**
+- It deletes **everything** except your admin account: services, fundis, shops, products, jobs,
+  quotes, orders, payments, reviews and users. Also real data, if you already added some.
+- The laptop and the live site share one database, so both become empty.
+- It can't be undone. If you want a safety copy, first make a branch in Neon
+  (Neon → your project → Branches).
+- Never run the old seed again after this. It would mix sample people with your real data.
+
+The live site can show old content for about a minute. Refresh the page.
+
+---
+
+## 6. Real data to enter before the presentation
+
+The order matters, because a job only goes to fundis with the right **skill** and **area**.
+
+1. **Contact details** in `src/lib/contact.ts`: the Rwandan phone number and the social media links
+   (look for TODO). Check the email and the hours. Then commit and push again.
+2. **Services** (admin): about 8 to 10, in at least 4 categories. The home page
+   shows your categories, with the lowest price of each.
+3. **Fundis**: 3 to 5 people apply on `/join` with their real phone number. Approve them in Admin → Fundis.
+4. **Shops**: 1 or 2 shops apply on `/partners`. Approve them. They log in and add 6 to 10 products each.
+5. **Finished jobs with reviews**: 2 or 3 real ones, so the review section is not empty. Book as a
+   customer, accept as the fundi, finish with the code, then write the review. Please don't invent
+   reviews. "Be the first to review" also looks good.
+6. **For the demo**: one quote request with 2 quotes from different fundis, one job that a fundi has
+   accepted and that is paid, and one new order at a shop.
+
+Every person needs their own Rwandan number. New customers see their code on the sign-up page (section 2).
+For fundis, shops and everyone who logs in again: until SMS is connected, you read the codes for them in
+the terminal, or on the live site in Vercel → Logs (search for `Login code`).
+
+---
+
+## 7. Demo script (5 minutes)
+
+**Before:** log in as customer, fundi, shop and admin in four different browsers or private windows.
+You stay logged in for 30 days.
+
+| Time | Window | Do | Say |
+|---|---|---|---|
+| 0:00 | Home | Scroll slowly. Move over "What we fix" | "Something broken at home? KoFi sends a verified fundi at a fixed price." |
+| 0:30 | Home | Open the language menu: Français, Kiswahili, then Light and back | "Everyone uses KoFi in their own language." |
+| 0:50 | Admin | Services → add one live. Refresh the home page | "The team controls every service and price. No programmer needed." |
+| 1:30 | Customer | Open the quote request, compare, accept one | "Price, time and reviews, side by side." |
+| 2:10 | Customer | Pay → Use my number → Send request → Approve on the pretend phone | "The customer approves on their own phone. This is a test: no real money moves." |
+| 2:40 | Customer | Point at "Held by KoFi" | "KoFi holds the money, so both sides are safe." |
+| 2:50 | Fundi | Start the paid job, type the customer's code | "The right code pays the fundi by itself. No code, no payment." |
+| 3:30 | Customer | How did it go? → 5 stars and a comment | "Only real customers can write a review." |
+| 4:00 | Home | Refresh and show the new review | "And it is public straight away." |
+| 4:15 | Shop | Confirm the order | "Materials come from local partner shops." |
+| 4:40 | Admin | Overview | "One place to see jobs, orders and money." |
+
+Each step works once per job. After practising, prepare a new job for the real presentation.
+**If you want to show sign up live:** use a Rwandan number that is not in KoFi yet, and open a private window.
+
+If something goes wrong, refresh the page. If the internet is slow, stay on the home page and talk.
+
+---
+
+## 8. Good to know, and questions for the client
+
+1. **No real money moves yet.** Payments work in test mode only. For real payments, the client must:
+   - choose one company that covers both MTN MoMo and Airtel Money in Rwanda, and open a business account
+   - ask for both directions: receiving from customers, and sending to fundis and shops
+   - ask about prices, and if holding customers' money needs permission from the National Bank of Rwanda
+   - decide if KoFi keeps a commission. Today the fundi or shop gets the full amount
+
+   Then I connect that company in `src/lib/payments.ts`. The pages stay the same.
+2. **SMS is not connected.** The client needs an account with an SMS company, like Africa's Talking. It is needed before real customers use KoFi.
+3. **Contact details.** Which phone number and social pages? Does `hello@kofi.rw` exist? Are the hours
+   "Every day, 8:00–18:00" right?
+4. **Categories are a fixed list** (Plumbing, Electrical, Painting, Tiling, Masonry, Carpentry, Other),
+   because they must match the fundis' skills. I can add more.
+5. **Photos.** The new ones are free to use (public domain). Real photos of KoFi fundis in Kigali would
+   be even better. The photo at the top of the home page is small, so a larger one would look sharper.
+6. **Privacy and Terms** are simple texts. The client, and ideally a lawyer, should read them.
+7. **Files that no page uses:** `src/data/analytics.ts` and `src/data/materials.ts`. You can delete them.
+   Keep `src/data/sample.ts` and `src/data/services.ts`, because the old seed uses them.

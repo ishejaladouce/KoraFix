@@ -12,20 +12,20 @@ export function Progress({ steps, current }: { steps: string[]; current: number 
               <span
                 aria-hidden="true"
                 className={`absolute top-[0.6875rem] right-0 left-6 h-0.5 ${
-                  index < current ? "bg-ink" : "bg-ink/10"
+                  index < current ? "bg-fg" : "bg-fg/10"
                 }`}
               />
             )}
             <span
               className={`relative flex h-6 w-6 items-center justify-center rounded-full ${
-                done ? "bg-ink text-white" : "border-2 border-ink/15 bg-white"
+                done ? "bg-fg text-bg" : "border-2 border-fg/15 bg-surface"
               }`}
             >
               {done && <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
             </span>
             <span
               className={`mt-2 block text-xs leading-tight sm:text-sm ${
-                index === current ? "font-medium" : done ? "text-ink/70" : "text-ink/60"
+                index === current ? "font-medium" : done ? "text-fg/70" : "text-fg/60"
               }`}
             >
               {step}

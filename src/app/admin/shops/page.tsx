@@ -28,28 +28,28 @@ async function Content({ searchParams }: { searchParams: AdminSearchParams }) {
     <>
       <AdminPageHeader title="Shops" description="Partner hardware shops. Approving opens their shop portal." />
       <ListToolbar path="/admin/shops" filters={filters} counts={counts} {...filter} placeholder="Search shops" />
-      <DataTable icon={Store} empty={rows.length === 0} head={["Shop", "Location", "Delivers to", "Delivery", "Activity", "Status"]}>
+      <DataTable icon={Store} empty={rows.length === 0} filtered={Boolean(filter.q || filter.status)} emptyTitle="No shops yet" emptyText="Share the “Partner shops” page. New applications appear here for you to check." head={["Shop", "Location", "Delivers to", "Delivery", "Activity", "Status"]}>
         {rows.map((shop) => (
           <Row key={shop.id}>
             <Cell label="Shop" main>
               <p className="font-medium">{shop.name}</p>
-              <p className="text-sm text-ink/65">
+              <p className="text-sm text-fg/65">
                 {shop.ownerName && `${shop.ownerName} · `}
                 {formatPhone(shop.phone)}
               </p>
             </Cell>
             <Cell label="Location">
               <p>{shop.location}</p>
-              {shop.address && <p className="text-ink/65">{shop.address}</p>}
+              {shop.address && <p className="text-fg/65">{shop.address}</p>}
             </Cell>
             <Cell label="Delivers to">{shop.deliversTo.join(", ")}</Cell>
             <Cell label="Delivery">
               <p>{formatRwf(shop.deliveryFee)}</p>
-              <p className="text-ink/65">{shop.deliveryTime}</p>
+              <p className="text-fg/65">{shop.deliveryTime}</p>
             </Cell>
             <Cell label="Activity">
               <p>{plural(shop._count.products, "product")}</p>
-              <p className="text-ink/65">{plural(shop._count.orders, "order")}</p>
+              <p className="text-fg/65">{plural(shop._count.orders, "order")}</p>
             </Cell>
             <Cell label="Status">
               {shop.status === "APPROVED" ? (

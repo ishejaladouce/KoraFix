@@ -1,0 +1,20 @@
+import { Star } from "lucide-react";
+
+export function Stars({ rating, className = "h-4 w-4" }: { rating: number; className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={`${Number.isInteger(rating) ? rating : rating.toFixed(1)} out of 5 stars`}
+      className="inline-flex gap-1"
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`${className} ${star <= Math.round(rating) ? "fill-fg text-fg" : "text-fg/35"}`}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+      ))}
+    </span>
+  );
+}

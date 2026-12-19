@@ -16,8 +16,8 @@ export type Service = {
   duration: string;
 };
 
-// SAMPLE DATA: prices are placeholders.
-// Replace them with the client's real prices before launch.
+// SAMPLE DATA, only used by prisma/seed.ts.
+// Real services are added in the app: Admin → Services.
 export const services: Service[] = [
   {
     slug: "fix-leaking-tap",
@@ -101,7 +101,3 @@ export const services: Service[] = [
   },
 ];
 
-export function formatRwf(amount: number) {
-  // \u00a0 keeps "RWF" and the number on one line
-  return `RWF\u00a0${amount.toLocaleString("en-US")}`;
-}

@@ -1,6 +1,7 @@
 "use server";
 
 import { randomInt } from "node:crypto";
+import { startCharge } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { hasRealName } from "@/lib/format";
@@ -54,7 +55,7 @@ export async function createOrder(input: OrderInput): Promise<OrderResult> {
 
   const shop = await prisma.shop.findFirst({
     where: { id: String(input.shopId), status: "APPROVED", verified: true },
-    include: { products: { where: { id: { in: [...quantities.keys()] } } } },
+    include: { products: { where: { id: { in: [...quantities.keys()] }, archived: false } } },
   });
   if (!shop) return { ok: false, error: "This shop is not available right now." };
   if (!shop.deliversTo.includes(input.area)) {
@@ -99,8 +100,12 @@ export async function createOrder(input: OrderInput): Promise<OrderResult> {
         },
       },
     },
-    select: { id: true },
+    select: { id: true, payments: { select: { id: true } } },
   });
+  // The order is safe even if this fails: the customer can press Pay on the order page
+  await startCharge(order.payments[0].id, { method: pay.method, phone: pay.phone }).catch((error) =>
+    console.error("[KoFi] Could not ask for the payment:", order.id, error),
+  );
 
   if (name !== user.name) {
     await prisma.user.update({ where: { id: user.id }, data: { name } });

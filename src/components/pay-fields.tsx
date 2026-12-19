@@ -62,7 +62,7 @@ export function PayFields({
             onMethod(/^\+2507[23]/.test(myPhone) ? "AIRTEL_MONEY" : "MOMO");
             onPhone(myPhone);
           }}
-          className="-mt-2 min-h-10 justify-self-start text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+          className="-mt-2 min-h-10 justify-self-start text-sm font-medium underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
         >
           Use my number, {formatPhone(myPhone)}
         </button>

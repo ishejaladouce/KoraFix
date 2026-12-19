@@ -2,14 +2,12 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full text-center font-medium transition duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+  "group/button inline-flex items-center justify-center gap-2 rounded-full text-center font-medium transition duration-300 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40";
 
 const variants = {
-  primary: "bg-ink text-white hover:bg-ink/85",
-  outline: "border border-ink/20 bg-white text-ink hover:border-ink",
-  beige: "bg-beige text-ink hover:bg-ink hover:text-white",
-  light: "bg-white text-ink hover:bg-beige",
-  ghost: "text-ink/70 hover:bg-ink/5 hover:text-ink",
+  primary: "bg-fg text-bg hover:bg-fg/85 hover:shadow-[0_0_0_5px] hover:shadow-fg/12",
+  outline: "border border-fg/25 bg-transparent text-fg hover:border-fg hover:bg-fg hover:text-bg",
+  ghost: "text-fg/70 hover:bg-fg/8 hover:text-fg",
 } as const;
 
 const sizes = {

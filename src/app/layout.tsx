@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/toast";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { PreferencesScript } from "@/components/preferences-script";
+import { Translator } from "@/components/translator";
 import { SITE_URL } from "@/lib/contact";
 import "./globals.css";
 
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export const viewport: Viewport = { themeColor: "#111111" };
+export const viewport: Viewport = { themeColor: "#0a0a0a" };
 
 export default function RootLayout({
   children,
@@ -44,15 +46,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${outfit.variable}`}>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-ink antialiased">
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${outfit.variable}`}
+      suppressHydrationWarning // the language and look can change before React starts
+    >
+      <head>
+        <PreferencesScript />
+      </head>
+      <body className="flex min-h-screen flex-col theme-dark font-sans antialiased">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-medium"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-fg focus:px-5 focus:text-bg focus:py-3 focus:text-sm focus:font-medium"
         >
           Skip to content
         </a>
-        <Suspense fallback={<div className="h-16 bg-ink" />}>
+        <Suspense fallback={<div className="h-18 border-b border-fg/10" />}>
           <SiteHeader />
         </Suspense>
         <div id="content" className="flex-1">
@@ -63,6 +73,8 @@ export default function RootLayout({
           <WhatsAppButton />
         </Suspense>
         <Toaster />
+        <Translator />
+        <div aria-hidden="true" className="grain" />
         <Analytics />
       </body>
     </html>

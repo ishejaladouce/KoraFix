@@ -26,7 +26,7 @@ export function ChipPicker({
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-medium">
-        {legend} <span className="font-normal text-ink/65">(choose one or more)</span>
+        {legend} <span className="font-normal text-fg/65">(choose one or more)</span>
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((item) => {
@@ -125,7 +125,7 @@ export function JoinForm() {
         >
           <option value="">Choose one</option>
           {EXPERIENCE.map((item) => (
-            <option key={item}>{item}</option>
+            <option key={item} value={item}>{item}</option>
           ))}
         </select>
       </Field>

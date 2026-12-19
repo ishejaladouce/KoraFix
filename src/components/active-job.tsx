@@ -23,7 +23,7 @@ export function ActiveJob({ job }: { job: FundiJob }) {
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div>
           <h3 className="text-xl sm:text-2xl">{job.title}</h3>
-          <p className="mt-1 text-ink/65">
+          <p className="mt-1 text-fg/65">
             {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()}
             {job.price ? ` · ${formatRwf(job.price)}` : ""}
           </p>
@@ -31,12 +31,12 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         <JobBadge status={job.status} />
       </div>
 
-      <div className="mt-5 grid gap-4 rounded-2xl border border-ink/15 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+      <div className="mt-5 grid gap-4 rounded-2xl border border-fg/15 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="flex items-start gap-3">
           <Avatar initials={initialsOf(job.customerName)} />
           <div className="min-w-0">
             <p className="font-medium">{job.customerName}</p>
-            <p className="flex items-start gap-1.5 text-ink/70">
+            <p className="flex items-start gap-1.5 text-fg/70">
               <MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
               {[job.address, job.area].filter(Boolean).join(", ")}
             </p>
@@ -44,23 +44,23 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         </div>
         <a
           href={`tel:${job.customerPhone}`}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/20 px-5 text-sm font-medium transition hover:border-ink"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-fg/20 px-5 text-sm font-medium transition hover:border-fg"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />
           {formatPhone(job.customerPhone)}
         </a>
-        {job.note && <p className="text-ink/80 sm:col-span-2">“{job.note}”</p>}
+        {job.note && <p className="text-fg/80 sm:col-span-2">“{job.note}”</p>}
       </div>
 
-      <p className="mt-4 flex items-start gap-2.5 text-sm text-ink/75">
+      <p className="mt-4 flex items-start gap-2.5 text-sm text-fg/75">
         {paid ? (
           <>
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
             The customer has paid. KoFi holds the money until you finish.
           </>
         ) : (
           <>
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
             The customer has not paid yet. We show you here when the money arrives.
           </>
         )}

@@ -16,6 +16,7 @@ import type { CatalogShop } from "@/lib/queries/catalog";
 import { checkPayPhone } from "@/lib/validation";
 
 type Props = {
+  asksPhone: boolean; // a payment request goes to the phone after ordering
   shop: CatalogShop;
   area: string;
   lines: { product: CatalogShop["products"][number]; quantity: number }[];
@@ -25,7 +26,7 @@ type Props = {
   onOrdered: () => void;
 };
 
-export function CheckoutPanel({ shop, area, lines, subtotal, onArea, onQuantity, onOrdered }: Props) {
+export function CheckoutPanel({ asksPhone, shop, area, lines, subtotal, onArea, onQuantity, onOrdered }: Props) {
   const router = useRouter();
   const { data: session, isPending, refetch } = authClient.useSession();
   const [name, setName] = useState("");
@@ -77,23 +78,23 @@ export function CheckoutPanel({ shop, area, lines, subtotal, onArea, onQuantity,
         <IconTile icon={ShoppingBag} />
         <div>
           <h2 className="text-xl">Your order</h2>
-          <p className="text-sm text-ink/65">From {shop.name}</p>
+          <p className="text-sm text-fg/65">From {shop.name}</p>
         </div>
       </div>
 
       {lines.length === 0 ? (
-        <p className="mt-6 rounded-2xl bg-cream p-5 text-ink/70">
-          Your order is empty. Press <strong className="font-medium text-ink">Add</strong> on the
+        <p className="mt-6 rounded-2xl bg-faint p-5 text-fg/70">
+          Your order is empty. Press <strong className="font-medium text-fg">Add</strong> on the
           products you need.
         </p>
       ) : (
         <>
-          <ul className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+          <ul className="mt-6 divide-y divide-fg/10 border-y border-fg/10">
             {lines.map(({ product, quantity }) => (
               <li key={product.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{product.name}</p>
-                  <p className="text-sm text-ink/65">{formatRwf(product.price * quantity)}</p>
+                  <p className="text-sm text-fg/65">{formatRwf(product.price * quantity)}</p>
                 </div>
                 <Quantity
                   name={product.name}
@@ -105,11 +106,11 @@ export function CheckoutPanel({ shop, area, lines, subtotal, onArea, onQuantity,
           </ul>
           <dl className="mt-4 grid gap-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-ink/65">Items</dt>
+              <dt className="text-fg/65">Items</dt>
               <dd>{formatRwf(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-ink/65">Delivery</dt>
+              <dt className="text-fg/65">Delivery</dt>
               <dd>{formatRwf(shop.deliveryFee)}</dd>
             </div>
             <div className="flex justify-between text-base font-medium">
@@ -119,18 +120,18 @@ export function CheckoutPanel({ shop, area, lines, subtotal, onArea, onQuantity,
           </dl>
 
           {isPending ? (
-            <div className="mt-6 h-12 animate-pulse rounded-full bg-cream" />
+            <div className="mt-6 h-12 animate-pulse rounded-full bg-faint" />
           ) : !session ? (
             <div className="mt-6">
               <ButtonLink href="/login?next=/materials" className="w-full">
                 Log in to order
               </ButtonLink>
-              <p className="mt-3 text-center text-sm text-ink/65">
+              <p className="mt-3 text-center text-sm text-fg/65">
                 It takes a minute. Your order stays here.
               </p>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="mt-7 grid gap-5 border-t border-ink/10 pt-6">
+            <form onSubmit={submit} noValidate className="mt-7 grid gap-5 border-t border-fg/10 pt-6">
               {needsName && (
                 <Field id="order-name" label="Your name">
                   <input
@@ -151,7 +152,7 @@ export function CheckoutPanel({ shop, area, lines, subtotal, onArea, onQuantity,
                 >
                   <option value="">Choose your area</option>
                   {shop.deliversTo.map((item) => (
-                    <option key={item}>{item}</option>
+                    <option key={item} value={item}>{item}</option>
                   ))}
                 </select>
               </Field>
@@ -187,10 +188,11 @@ export function CheckoutPanel({ shop, area, lines, subtotal, onArea, onQuantity,
               <Button type="submit" pending={pending} className="w-full">
                 Place order · {formatRwf(total)}
               </Button>
-              <p className="flex items-start gap-2 text-sm text-ink/65">
+              <p className="flex items-start gap-2 text-sm text-fg/65">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                You don&apos;t pay now. We contact you on this number to collect the payment, and hold
-                it until your delivery arrives.
+                {asksPhone
+                  ? "Next, you approve the payment on your phone. KoFi holds the money until your delivery arrives."
+                  : "You don't pay now. We contact you on this number to collect the payment, and hold it until your delivery arrives."}
               </p>
             </form>
           )}

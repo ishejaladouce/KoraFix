@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Hourglass, MessageSquareQuote, Package, Plus, Wrench } from "lucide-react";
 import { EditName } from "@/components/account/edit-name";
-import { JobCard, PastJob } from "@/components/account/job-card";
+import { JobCard, PastJob, ReviewInvite } from "@/components/account/job-card";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { TestModeNote } from "@/components/payments/test-mode-note";
 import { OrderBadge } from "@/components/status-badge";
 import { ButtonLink } from "@/components/ui/button";
 import {
@@ -42,6 +43,7 @@ async function Account() {
   const quotes = active.flatMap((job) => job.quotes.filter((quote) => quote.status === "SENT"));
   const coming = orders.filter((order) => !["DELIVERED", "REJECTED"].includes(order.status));
   const done = past.filter((job) => job.status === "COMPLETED");
+  const toReview = done.filter((job) => !job.rating && job.fundi);
   const waitingFor =
     fundiApplication?.status === "PENDING"
       ? "fundi"
@@ -70,13 +72,14 @@ async function Account() {
               : "Your jobs, quotes and orders in one place."}
         </p>
       </PageHeader>
+      <TestModeNote className="mt-6" />
 
       {waitingFor && (
-        <div className="mt-8 flex items-start gap-4 rounded-3xl bg-beige p-5">
+        <div className="mt-8 flex items-start gap-4 rounded-3xl bg-soft p-5">
           <Hourglass className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <p>
             <strong className="font-medium">We are checking your {waitingFor} application.</strong>{" "}
-            <span className="text-ink/75">
+            <span className="text-fg/75">
               When it is approved, your {waitingFor === "fundi" ? "fundi" : "shop"} portal opens here.
             </span>
           </p>
@@ -93,6 +96,17 @@ async function Account() {
           ]}
         />
       </div>
+
+      {toReview.length > 0 && (
+        <section id="reviews" className="mt-16">
+          <SectionTitle title="How did it go?" note="Your review helps other homes in Kigali choose." />
+          <ul className="mt-6 grid gap-4 lg:grid-cols-2">
+            {toReview.map((job) => (
+              <ReviewInvite key={job.id} job={job} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-16" aria-labelledby="jobs">
         <SectionTitle id="jobs" title="My jobs" />
@@ -122,7 +136,7 @@ async function Account() {
         <SectionTitle title="My material orders" />
         <div className="mt-6">
           {orders.length > 0 ? (
-            <ul className={`${cardClass} divide-y divide-ink/10 overflow-hidden`}>
+            <ul className={`${cardClass} divide-y divide-fg/10 overflow-hidden`}>
               {orders.map((order) => (
                 <OrderRow key={order.id} order={order} />
               ))}
@@ -146,7 +160,7 @@ async function Account() {
       {past.length > 0 && (
         <section className="mt-16">
           <SectionTitle title="Past jobs" />
-          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+          <ul className={`${cardClass} mt-6 divide-y divide-fg/10`}>
             {past.map((job) => (
               <PastJob key={job.id} job={job} />
             ))}
@@ -161,7 +175,7 @@ async function Account() {
           <div>
             <p className="text-sm font-medium">Phone number</p>
             <p className="mt-2 text-lg">{formatPhone(user.phone)}</p>
-            <p className="mt-1 text-sm text-ink/65">You log in with this number.</p>
+            <p className="mt-1 text-sm text-fg/65">You log in with this number.</p>
           </div>
         </div>
       </section>
@@ -176,20 +190,20 @@ function OrderRow({ order }: { order: AccountOrder }) {
     <li>
       <Link
         href={`/orders/${order.id}`}
-        className="group flex flex-wrap items-center gap-x-4 gap-y-3 p-5 transition hover:bg-cream focus-visible:-outline-offset-2 sm:px-8"
+        className="group flex flex-wrap items-center gap-x-4 gap-y-3 p-5 transition hover:bg-faint focus-visible:-outline-offset-2 sm:px-8"
       >
         <span className="hidden sm:block">
           <IconTile icon={Package} />
         </span>
         <span className="min-w-0 flex-1 basis-48">
           <span className="block font-medium">{order.shop.name}</span>
-          <span className="block text-sm text-ink/65">
+          <span className="block text-sm text-fg/65">
             {plural(items, "item")} · {formatRwf(total)} · {formatDay(order.deliveryDate)}
           </span>
         </span>
         <OrderBadge status={order.status} />
         <ArrowRight
-          className="h-4 w-4 text-ink/50 transition group-hover:translate-x-1 group-hover:text-ink"
+          className="h-4 w-4 text-fg/50 transition group-hover:translate-x-1 group-hover:text-fg"
           aria-hidden="true"
         />
       </Link>

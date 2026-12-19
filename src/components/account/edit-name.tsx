@@ -46,7 +46,7 @@ export function EditName({ name }: { name: string }) {
         <Button type="submit" variant="outline" size="sm" pending={pending} disabled={value.trim() === name}>
           Save name
         </Button>
-        <span role="status" className="text-sm text-ink/70">
+        <span role="status" className="text-sm text-fg/70">
           {saved && "Saved"}
         </span>
       </div>

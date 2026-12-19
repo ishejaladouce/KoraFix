@@ -226,6 +226,7 @@ model Product {
   unit     String
   price    Int
   inStock  Boolean @default(true)
+  archived Boolean @default(false) // deleted by the shop, kept for old orders
   imageUrl String?
 
   orderItems OrderItem[]
@@ -259,6 +260,8 @@ model Job {
   completionCode String
   rating         Int?
   review         String?
+  reviewPrivate  Boolean       @default(false) // hide the customer's name in public
+  reviewedAt     DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -345,5 +348,37 @@ model Payment {
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
+  transfers Transfer[]
+
   @@index([userId])
+}
+
+enum TransferKind {
+  CHARGE // customer -> KoFi
+  PAYOUT // KoFi -> fundi or shop
+  REFUND // KoFi -> customer
+}
+
+enum TransferStatus {
+  SENT
+  SUCCESS
+  FAILED
+}
+
+/// Every time KoFi asks MoMo or Airtel to move money. A payment can have several tries.
+model Transfer {
+  id        String         @id @default(uuid()) // also sent to the payment company, so a retry can't pay twice
+  paymentId String
+  payment   Payment        @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  kind      TransferKind
+  status    TransferStatus @default(SENT)
+  amount    Int
+  method    PayMethod
+  phone     String
+  test      Boolean        @default(false) // practice only, no real money
+  reason    String? // why it failed, in plain words
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([paymentId])
 }

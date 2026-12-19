@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { recordByHand, sendMoney } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import type { ActionResult } from "@/lib/validation";
@@ -110,7 +111,7 @@ export async function rejectShop(id: string): Promise<ActionResult> {
   return count ? { ok: true } : CHANGED;
 }
 
-/** Staff confirm by hand until the MoMo/Airtel API is connected */
+/** Money that staff moved themselves, on a phone or at the bank */
 const PAYMENT_STEPS = {
   received: { from: "PENDING", to: "HELD" },
   release: { from: "HELD", to: "RELEASED" },
@@ -123,11 +124,16 @@ export async function movePayment(id: string, step: PaymentStep): Promise<Action
   if (!(await isAdmin())) return NOT_ALLOWED;
   const move = Object.hasOwn(PAYMENT_STEPS, step) ? PAYMENT_STEPS[step] : null;
   if (!move) return CHANGED;
-
-  const { count } = await prisma.payment.updateMany({
-    where: { id: String(id), status: move.from },
-    data: { status: move.to },
-  });
+  const result = await recordByHand(String(id), move);
   refresh();
-  return count ? { ok: true } : CHANGED;
+  return result;
+}
+
+/** KoFi sends the money: to the fundi or shop after the code, or back to the customer */
+export async function sendPayment(id: string, kind: "PAYOUT" | "REFUND"): Promise<ActionResult> {
+  if (!(await isAdmin())) return NOT_ALLOWED;
+  if (kind !== "PAYOUT" && kind !== "REFUND") return CHANGED;
+  const result = await sendMoney(String(id), kind);
+  refresh();
+  return result;
 }

@@ -28,17 +28,17 @@ async function Content({ searchParams }: { searchParams: AdminSearchParams }) {
     <>
       <AdminPageHeader title="Orders" description="Materials that customers order from partner shops." />
       <ListToolbar path="/admin/orders" filters={filters} counts={counts} {...filter} placeholder="Search orders" />
-      <DataTable icon={Package} empty={rows.length === 0} head={["Order", "Customer", "Shop", "Delivery", "Total", "Status"]}>
+      <DataTable icon={Package} empty={rows.length === 0} filtered={Boolean(filter.q || filter.status)} emptyTitle="No orders yet" emptyText="When a customer orders materials, you can follow it here." head={["Order", "Customer", "Shop", "Delivery", "Total", "Status"]}>
         {rows.map((order) => (
           <Row key={order.id}>
             <Cell label="Order" main>
               <Link
                 href={`/orders/${order.id}`}
-                className="font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+                className="font-medium underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
               >
                 {shortRef(order.id)}
               </Link>
-              <p className="text-sm text-ink/65">
+              <p className="text-sm text-fg/65">
                 {plural(order.items.reduce((sum, item) => sum + item.quantity, 0), "item")}
               </p>
             </Cell>
@@ -48,7 +48,7 @@ async function Content({ searchParams }: { searchParams: AdminSearchParams }) {
               <p>
                 {formatDay(order.deliveryDate)}, {SLOT_LABEL[order.deliverySlot].toLowerCase()}
               </p>
-              <p className="text-ink/65">{order.area}</p>
+              <p className="text-fg/65">{order.area}</p>
             </Cell>
             <Cell label="Total">
               {formatRwf(order.items.reduce((sum, item) => sum + item.price * item.quantity, order.deliveryFee))}

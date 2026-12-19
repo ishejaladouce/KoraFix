@@ -3,21 +3,22 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Point } from "@/lib/queries/admin";
 
-const INK = "#111111";
-const MUTED = "rgba(17, 17, 17, 0.65)";
-const axisTick = { fontSize: 12, fill: MUTED };
+// The same colour names as the rest of the site, so charts follow dark and light mode
+const FG = "var(--fg)";
+const fade = (percent: number) => `color-mix(in oklab, var(--fg) ${percent}%, transparent)`;
+const axisTick = { fontSize: 12, fill: "var(--muted)" };
 
 const tooltipStyle = {
   contentStyle: {
-    background: "#ffffff",
-    border: "1px solid rgba(17, 17, 17, 0.1)",
+    background: "var(--faint)",
+    border: `1px solid ${fade(20)}`,
     borderRadius: 14,
     fontSize: 13,
-    boxShadow: "0 8px 24px rgba(17, 17, 17, 0.08)",
+    boxShadow: "0 8px 24px var(--shade)",
   },
-  labelStyle: { color: INK, fontWeight: 500, marginBottom: 2 },
-  itemStyle: { color: INK },
-  cursor: { fill: "#f4f1ea" },
+  labelStyle: { color: FG, fontWeight: 500, marginBottom: 2 },
+  itemStyle: { color: FG },
+  cursor: { fill: fade(6) },
 };
 
 const rwf = (value: number) => `RWF ${value.toLocaleString("en-US")}`;
@@ -48,7 +49,7 @@ export function WeekChart({ data, name, money }: { data: Point[]; name: string; 
       <div aria-hidden="true">
         <ResponsiveContainer width="100%" height={240} initialDimension={{ width: 600, height: 240 }}>
           <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} accessibilityLayer={false}>
-            <CartesianGrid stroke="rgba(17, 17, 17, 0.08)" vertical={false} />
+            <CartesianGrid style={{ stroke: fade(10) }} vertical={false} />
             <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} minTickGap={8} />
             <YAxis
               tick={axisTick}
@@ -63,7 +64,7 @@ export function WeekChart({ data, name, money }: { data: Point[]; name: string; 
               labelFormatter={(label) => `Week of ${label}`}
               formatter={(value) => [money ? rwf(Number(value)) : String(value), name]}
             />
-            <Bar dataKey="value" name={name} fill={INK} radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+            <Bar dataKey="value" name={name} fill={FG} radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -75,7 +76,7 @@ export function WeekChart({ data, name, money }: { data: Point[]; name: string; 
 /** A ranking, biggest first. Plain HTML, so long names always fit. */
 export function RankedBars({ data, money }: { data: Point[]; money?: boolean }) {
   if (data.length === 0) {
-    return <p className="rounded-2xl bg-cream p-5 text-ink/70">Nothing to show yet.</p>;
+    return <p className="rounded-2xl bg-faint p-5 text-fg/70">Nothing to show yet.</p>;
   }
   const most = Math.max(...data.map((point) => point.value), 1);
   return (
@@ -88,8 +89,8 @@ export function RankedBars({ data, money }: { data: Point[]; money?: boolean }) 
               {money ? rwf(point.value) : point.value}
             </span>
           </p>
-          <div className="mt-1.5 h-2 rounded-full bg-cream" aria-hidden="true">
-            <div className="h-2 rounded-full bg-ink" style={{ width: `${(point.value / most) * 100}%` }} />
+          <div className="mt-1.5 h-2 rounded-full bg-soft" aria-hidden="true">
+            <div className="h-2 rounded-full bg-fg" style={{ width: `${(point.value / most) * 100}%` }} />
           </div>
         </li>
       ))}

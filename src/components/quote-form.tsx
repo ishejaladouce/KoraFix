@@ -28,7 +28,7 @@ export function QuoteForm() {
     return (
       <div className={panelClass}>
         <h2 className="text-2xl">Log in to ask for a quote</h2>
-        <p className="mt-3 leading-relaxed text-ink/75">
+        <p className="mt-3 leading-relaxed text-fg/75">
           Prices from fundis arrive in your KoFi account. You only need your phone number.
         </p>
         <ButtonLink href="/login?next=/quote" className="mt-6 w-full">
@@ -143,7 +143,7 @@ export function QuoteForm() {
           >
             <option value="">Choose your area</option>
             {AREAS.map((item) => (
-              <option key={item}>{item}</option>
+              <option key={item} value={item}>{item}</option>
             ))}
           </select>
         </Field>
@@ -173,7 +173,7 @@ export function QuoteForm() {
       <Button type="submit" pending={pending}>
         Send to fundis
       </Button>
-      <p className="-mt-2 text-center text-sm text-ink/65">Free. You only pay if you accept a quote.</p>
+      <p className="-mt-2 text-center text-sm text-fg/65">Free. You only pay if you accept a quote.</p>
     </form>
   );
 }

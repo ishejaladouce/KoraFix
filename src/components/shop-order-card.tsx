@@ -25,24 +25,24 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
       <div>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div>
-            <p className="text-sm text-taupe">Order {shortRef(order.id)}</p>
+            <p className="text-sm text-muted">Order {shortRef(order.id)}</p>
             <h3 className="mt-0.5 text-xl">{order.customerName}</h3>
           </div>
           <OrderBadge status={order.status} />
         </div>
 
-        <ul className="mt-4 divide-y divide-ink/10 border-y border-ink/10">
+        <ul className="mt-4 divide-y divide-fg/10 border-y border-fg/10">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4 py-2.5">
               <span>
                 <strong className="font-medium">{item.quantity} ×</strong> {item.product.name}{" "}
-                <span className="text-sm text-ink/65">({item.product.unit})</span>
+                <span className="text-sm text-fg/65">({item.product.unit})</span>
               </span>
               <span className="shrink-0">{formatRwf(item.price * item.quantity)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 flex justify-between gap-4 text-sm text-ink/70">
+        <p className="mt-3 flex justify-between gap-4 text-sm text-fg/70">
           <span>Delivery</span>
           <span>{formatRwf(order.deliveryFee)}</span>
         </p>
@@ -53,7 +53,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="grid gap-2 text-ink/75">
+        <div className="grid gap-2 text-fg/75">
           <p className="flex items-start gap-2">
             <CalendarDays className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
             {formatDay(order.deliveryDate)}, {SLOT_LABEL[order.deliverySlot].toLowerCase()}
@@ -63,16 +63,16 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
             {[order.address, order.area].filter(Boolean).join(", ")}
           </p>
           {phone && (
-            <a href={`tel:${phone}`} className="flex items-start gap-2 underline decoration-ink/30 underline-offset-4 hover:text-ink">
+            <a href={`tel:${phone}`} className="flex items-start gap-2 underline decoration-fg/30 underline-offset-4 hover:text-fg">
               <Phone className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
               {formatPhone(phone)}
             </a>
           )}
           <p className="flex items-start gap-2">
             {paid ? (
-              <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+              <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
             ) : (
-              <TriangleAlert className="mt-1 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+              <TriangleAlert className="mt-1 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
             )}
             {paid ? "Paid. KoFi holds the money for you." : "The customer has not paid yet."}
           </p>

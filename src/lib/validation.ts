@@ -61,6 +61,10 @@ export function parseFutureDate(value: string): Date | null {
 export const PAY_METHODS = ["MOMO", "AIRTEL_MONEY"] as const;
 export type PayMethodValue = (typeof PAY_METHODS)[number];
 
+/** Whole francs, from RWF 100 */
+export const validPrice = (value: number) =>
+  Number.isInteger(value) && value >= 100 && value <= 10_000_000;
+
 export const PRODUCT_CATEGORIES = ["Paint", "Plumbing", "Electrical", "Tiles", "Tools"] as const;
 
 /** Checks that a number belongs to the chosen mobile money network */

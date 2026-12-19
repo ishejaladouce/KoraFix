@@ -45,7 +45,7 @@ export default function TermsPage() {
             "Customers pay with MTN MoMo or Airtel Money. KoFi holds the money until the code confirms the job or delivery.",
             <>
               If something goes wrong, do not share your code, and{" "}
-              <Link href="/contact" className="font-medium text-ink underline underline-offset-4">
+              <Link href="/contact" className="font-medium text-fg underline underline-offset-4">
                 contact us
               </Link>
               . We look at both sides before we release or return the money.

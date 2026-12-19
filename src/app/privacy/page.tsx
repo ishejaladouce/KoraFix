@@ -31,6 +31,8 @@ export default function PrivacyPage() {
             "Fundis who are looking for jobs see your area and the work, but not your full address.",
             "Only the fundi who takes your job sees your name, phone number and address.",
             "Only the shop that you order from sees your delivery details.",
+            "Reviews are public. They show your first name, the repair and your area, or “A KoFi customer” if you keep your name private.",
+            "Verified fundis have a public page with their short name, skills, areas and reviews. It never shows their phone number.",
             "KoFi staff can see bookings, orders and payments, to help you and solve problems.",
             "We do not sell your information.",
           ],
@@ -40,6 +42,7 @@ export default function PrivacyPage() {
           body: [
             "One cookie keeps you logged in.",
             "Your cart is saved on your own device until you order.",
+            "Your language and your choice of dark or light are also saved on your own device.",
             "We count page visits with Vercel Analytics, which does not use cookies.",
           ],
         },
@@ -49,11 +52,11 @@ export default function PrivacyPage() {
             "You can change your name in your account.",
             <>
               To see, correct or delete your information, write to{" "}
-              <a href={`mailto:${EMAIL}`} className="font-medium text-ink underline underline-offset-4">
+              <a href={`mailto:${EMAIL}`} className="font-medium text-fg underline underline-offset-4">
                 {EMAIL}
               </a>{" "}
               or use our{" "}
-              <Link href="/contact" className="font-medium text-ink underline underline-offset-4">
+              <Link href="/contact" className="font-medium text-fg underline underline-offset-4">
                 contact page
               </Link>
               . We may need to keep payment records if the law asks for it.

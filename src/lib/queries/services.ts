@@ -1,11 +1,14 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
-// Services rarely change, so we keep them in cache for a few hours
+/*
+  Cached for a minute. Admin changes show at once (updateTag), and changes made
+  from another computer or a script show after a short wait.
+*/
 export async function getServices() {
   "use cache";
   cacheTag("services");
-  cacheLife("hours");
+  cacheLife("minutes");
 
   return prisma.service.findMany({
     where: { active: true },
@@ -16,7 +19,7 @@ export async function getServices() {
 export async function getServiceBySlug(slug: string) {
   "use cache";
   cacheTag("services");
-  cacheLife("hours");
+  cacheLife("minutes");
 
   return prisma.service.findUnique({ where: { slug } });
 }

@@ -1,149 +1,150 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { PackageOpen, Pencil, Plus } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm";
 import { Field, FormError, inputClass } from "@/components/ui/form";
-import { cardClass } from "@/components/ui/layout";
+import { EmptyState, SectionTitle, cardClass } from "@/components/ui/layout";
+import { PriceInput, digitsOf } from "@/components/ui/price-input";
+import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/components/use-action";
-import { addProduct, setPrice, setStock } from "@/lib/actions/shop";
+import { deleteProduct, saveProduct, setStock } from "@/lib/actions/shop";
 import { formatRwf } from "@/lib/format";
 import type { ShopProduct } from "@/lib/queries/shop";
 import { PRODUCT_CATEGORIES } from "@/lib/validation";
 
-const digits = (value: string) => Number(value.replace(/\D/g, ""));
-const withCommas = (value: string) => (digits(value) ? digits(value).toLocaleString("en-US") : "");
+/** The shop's own products: add, edit, delete, in stock or not */
+export function ProductManager({ products }: { products: ShopProduct[] }) {
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
 
-export function StockList({ products }: { products: ShopProduct[] }) {
-  if (products.length === 0) {
-    return (
-      <p className="rounded-3xl bg-cream p-6 text-ink/75">
-        You have no products yet. Add your first one above and customers can order it right away.
-      </p>
-    );
+  function add() {
+    setEditing(null);
+    setAdding(true);
   }
+
   return (
-    <ul className={`${cardClass} divide-y divide-ink/10`}>
-      {products.map((product) => (
-        <ProductRow key={product.id} product={product} />
-      ))}
-    </ul>
+    <>
+      <SectionTitle
+        title="My products"
+        note="Customers can only order what is in stock."
+        action={
+          !adding && products.length > 0 ? (
+            <Button onClick={add}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add a product
+            </Button>
+          ) : null
+        }
+      />
+      <div className="mt-6 grid gap-5">
+        {adding && <ProductForm onClose={() => setAdding(false)} />}
+        {products.length > 0 ? (
+          <ul className={`${cardClass} divide-y divide-fg/10`}>
+            {products.map((product) =>
+              editing === product.id ? (
+                <li key={product.id} className="p-3 sm:p-4">
+                  <ProductForm product={product} onClose={() => setEditing(null)} />
+                </li>
+              ) : (
+                <ProductRow
+                  key={product.id}
+                  product={product}
+                  onEdit={() => {
+                    setAdding(false);
+                    setEditing(product.id);
+                  }}
+                />
+              ),
+            )}
+          </ul>
+        ) : (
+          !adding && (
+            <EmptyState
+              icon={PackageOpen}
+              title="Your shelves are ready"
+              action={
+                <Button onClick={add}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add my first product
+                </Button>
+              }
+            >
+              Add what you sell, and homes across Kigali can order it right away.
+            </EmptyState>
+          )
+        )}
+      </div>
+    </>
   );
 }
 
-function ProductRow({ product }: { product: ShopProduct }) {
-  const [editing, setEditing] = useState(false);
-  const [price, setPriceText] = useState("");
+function ProductRow({ product, onEdit }: { product: ShopProduct; onEdit: () => void }) {
   const { pending, error, run } = useAction();
 
   return (
     <li className="grid gap-3 p-5 sm:px-7">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 items-center gap-4">
-          <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-beige sm:flex">
+          <span
+            className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-fg/20 sm:flex ${
+              product.inStock ? "" : "text-fg/45"
+            }`}
+          >
             <CategoryIcon category={product.category} />
           </span>
-          <div>
-            <p className="font-medium">{product.name}</p>
-            <p className="text-sm text-ink/65">
-              {product.unit} · {formatRwf(product.price)}
+          <div className="min-w-0">
+            <p className="font-medium wrap-break-word">{product.name}</p>
+            <p className="text-sm text-fg/65">
+              {product.category} · {product.unit} · {formatRwf(product.price)}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          {!editing && (
-            <button
-              type="button"
-              aria-label={`Change the price of ${product.name}`}
-              onClick={() => {
-                setPriceText(product.price.toLocaleString("en-US"));
-                setEditing(true);
-              }}
-              className="min-h-10 text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-            >
-              Change price
-            </button>
-          )}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={product.inStock}
-            aria-label={`${product.name} in stock`}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Switch
+            on={product.inStock}
+            label={`${product.name} in stock`}
+            text={product.inStock ? "In stock" : "Out of stock"}
             disabled={pending}
-            onClick={() => run(() => setStock(product.id, !product.inStock))}
-            className="flex min-h-10 items-center gap-3 text-sm disabled:opacity-60"
-          >
-            <span
-              className={`relative h-7 w-12 rounded-full transition-colors ${
-                product.inStock ? "bg-ink" : "bg-ink/20"
-              }`}
-            >
-              <span
-                className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white transition-transform ${
-                  product.inStock ? "translate-x-5" : ""
-                }`}
-              />
-            </span>
-            <span className="w-24 text-left whitespace-nowrap">{product.inStock ? "In stock" : "Out of stock"}</span>
-          </button>
+            onToggle={() => run(() => setStock(product.id, !product.inStock))}
+          />
+          <Button variant="outline" size="sm" aria-label={`Edit ${product.name}`} onClick={onEdit}>
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            Edit
+          </Button>
+          <ConfirmButton
+            label="Delete"
+            question="Delete this product?"
+            confirmLabel="Yes, delete"
+            pending={pending}
+            onConfirm={() =>
+              run(
+                () => deleteProduct(product.id),
+                () => toast(`${product.name} is deleted`),
+              )
+            }
+          />
         </div>
       </div>
-      {editing && (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            run(
-              () => setPrice(product.id, digits(price)),
-              () => {
-                setEditing(false);
-                toast("Price saved");
-              },
-            );
-          }}
-          className="flex animate-pop flex-wrap items-end gap-2"
-        >
-          <Field id={`price-${product.id}`} label="New price (RWF)">
-            <input
-              id={`price-${product.id}`}
-              inputMode="numeric"
-              autoFocus
-              value={price}
-              onChange={(event) => setPriceText(withCommas(event.target.value))}
-              className={inputClass}
-            />
-          </Field>
-          <Button type="submit" pending={pending}>
-            Save
-          </Button>
-          <Button variant="ghost" disabled={pending} onClick={() => setEditing(false)}>
-            Cancel
-          </Button>
-        </form>
-      )}
       <FormError>{error}</FormError>
     </li>
   );
 }
 
-const EMPTY = { name: "", category: "", unit: "", price: "" };
-
-export function AddProduct() {
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(EMPTY);
-  const { pending, error, setError, run } = useAction();
-  const set = (change: Partial<typeof EMPTY>) => setForm({ ...form, ...change });
-
-  if (!open) {
-    return (
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        Add a product
-      </Button>
-    );
-  }
+/** One form for both: a new product, or changing one */
+function ProductForm({ product, onClose }: { product?: ShopProduct; onClose: () => void }) {
+  const [form, setForm] = useState({
+    name: product?.name ?? "",
+    category: product?.category ?? "",
+    unit: product?.unit ?? "",
+    price: product ? product.price.toLocaleString("en-US") : "",
+    inStock: product?.inStock ?? true,
+  });
+  const { pending, error, run } = useAction();
+  const set = (change: Partial<typeof form>) => setForm({ ...form, ...change });
 
   return (
     <form
@@ -151,22 +152,22 @@ export function AddProduct() {
       onSubmit={(event) => {
         event.preventDefault();
         run(
-          () => addProduct({ ...form, price: digits(form.price) }),
+          () => saveProduct({ ...form, id: product?.id, price: digitsOf(form.price) }),
           () => {
-            toast(`${form.name.trim()} is now in your shop`);
-            setForm(EMPTY);
-            setOpen(false);
+            toast(product ? `${form.name.trim()} is saved` : `${form.name.trim()} is now in your shop`);
+            onClose();
           },
         );
       }}
-      className={`${cardClass} grid w-full animate-pop gap-5 p-5 sm:grid-cols-2 sm:p-7`}
+      className="grid w-full animate-pop gap-5 rounded-3xl border border-fg/25 bg-surface p-5 sm:grid-cols-2 sm:p-7"
     >
-      <h3 className="text-xl sm:col-span-2">Add a product</h3>
+      <h3 className="text-2xl sm:col-span-2">{product ? "Edit product" : "Add a product"}</h3>
       <Field id="product-name" label="Product name">
         <input
           id="product-name"
           maxLength={80}
           placeholder="Cement"
+          autoFocus
           value={form.name}
           onChange={(event) => set({ name: event.target.value })}
           className={inputClass}
@@ -181,7 +182,7 @@ export function AddProduct() {
         >
           <option value="">Choose one</option>
           {PRODUCT_CATEGORIES.map((item) => (
-            <option key={item}>{item}</option>
+            <option key={item} value={item}>{item}</option>
           ))}
         </select>
       </Field>
@@ -196,29 +197,23 @@ export function AddProduct() {
         />
       </Field>
       <Field id="product-price" label="Price (RWF)">
-        <input
-          id="product-price"
-          inputMode="numeric"
-          placeholder="13,000"
-          value={form.price}
-          onChange={(event) => set({ price: withCommas(event.target.value) })}
-          className={inputClass}
-        />
+        <PriceInput id="product-price" placeholder="13,000" value={form.price} onChange={(price) => set({ price })} />
       </Field>
+      <div className="sm:col-span-2">
+        <Switch
+          on={form.inStock}
+          label="In stock"
+          text={form.inStock ? "In stock" : "Out of stock"}
+          onToggle={() => set({ inStock: !form.inStock })}
+        />
+      </div>
       <div className="grid gap-4 sm:col-span-2">
         <FormError>{error}</FormError>
         <div className="flex gap-2">
           <Button type="submit" pending={pending}>
             Save product
           </Button>
-          <Button
-            variant="ghost"
-            disabled={pending}
-            onClick={() => {
-              setOpen(false);
-              setError(null);
-            }}
-          >
+          <Button variant="ghost" disabled={pending} onClick={onClose}>
             Cancel
           </Button>
         </div>

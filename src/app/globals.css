@@ -1,25 +1,76 @@
 @import "tailwindcss";
 
+/*
+  KoFi has one set of colour names and two looks: black and white.
+  bg = page, surface = cards, faint/soft = quiet fills, fg = text, muted = labels.
+
+  "theme-dark" is the normal page and "theme-light" the opposite. When a visitor chooses
+  light mode (<html data-theme="light">), the two swap places, so every section flips.
+  "theme-photo" is for words on top of a photo: always white on black, in both modes.
+*/
+@layer base {
+  :root,
+  .theme-dark,
+  .theme-photo.theme-photo,
+  [data-theme="light"] .theme-light {
+    --bg: #0a0a0a;
+    --surface: #101010;
+    --faint: #161616;
+    --soft: #222222;
+    --fg: #ffffff;
+    --muted: #a1a1a1;
+    --shade: rgb(0 0 0 / 0.5);
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+
+  .theme-light,
+  [data-theme="light"],
+  [data-theme="light"] .theme-dark {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --faint: #f6f6f6;
+    --soft: #ebebeb;
+    --fg: #0a0a0a;
+    --muted: #5f5f5f;
+    --shade: rgb(0 0 0 / 0.12);
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    color-scheme: light;
+  }
+
+  .theme-dark,
+  .theme-light,
+  .theme-photo {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+}
+
 @theme inline {
-  --color-cream: #f4f1ea;
-  --color-beige: #ede6da;
-  --color-ink: #111111;
-  --color-taupe: #776b58;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-faint: var(--faint);
+  --color-soft: var(--soft);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-outfit), system-ui, sans-serif;
   --font-heading: var(--font-outfit), system-ui, sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px rgb(17 17 17 / 0.05);
-  --shadow-lift: 0 2px 4px rgb(17 17 17 / 0.04), 0 16px 40px rgb(17 17 17 / 0.1);
+  --shadow-soft: 0 8px 30px var(--shade);
+  --shadow-lift: 0 24px 60px var(--shade);
 
-  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-pop: pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fill: fill linear both;
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(20px);
     }
   }
 
@@ -29,12 +80,18 @@
       transform: translateY(-4px) scale(0.98);
     }
   }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -42,8 +99,8 @@
   h2,
   h3 {
     font-family: var(--font-heading);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
@@ -61,26 +118,20 @@
   select {
     appearance: none;
     padding-right: 2.75rem !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: var(--arrow);
     background-repeat: no-repeat;
     background-position: right 0.95rem center;
     background-size: 1.15rem;
   }
 
   ::selection {
-    background: var(--color-ink);
-    color: white;
+    background: var(--fg);
+    color: var(--bg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--fg);
     outline-offset: 3px;
-  }
-
-  /* On black areas the focus ring must be light */
-  .on-dark :focus-visible,
-  .on-dark:focus-visible {
-    outline-color: var(--color-beige);
   }
 
   /* Inputs show focus with a ring, so no second outline */
@@ -96,6 +147,144 @@
   }
 }
 
+@layer components {
+  /* Film grain over the whole site */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 5 0 0 -2 0 5 0 0 -2 0 5 0 0 -2 4 0 0 0 -2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+  }
+
+  /* Dot pattern that fades out at the edges */
+  .dots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, color-mix(in oklab, var(--fg) 28%, transparent) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, #000 10%, transparent 100%);
+  }
+
+  /* Cards that swap black and white when you point at them */
+  .flip {
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease,
+      transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .flip:hover {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --faint: #f6f6f6;
+      --soft: #ebebeb;
+      --fg: #0a0a0a;
+      --muted: #5f5f5f;
+      background-color: var(--bg);
+      color: var(--fg);
+      transform: translateY(-4px);
+    }
+
+    [data-theme="light"] .flip:hover {
+      --bg: #0a0a0a;
+      --surface: #0a0a0a;
+      --faint: #161616;
+      --soft: #222222;
+      --fg: #ffffff;
+      --muted: #a1a1a1;
+    }
+  }
+
+  /* The house of windows in the hero: they open one by one, and shift when you point at them */
+  .window {
+    clip-path: inset(var(--window) round 3rem 3rem 1.1rem 1.1rem);
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .window {
+      animation: window-open 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait) backwards;
+    }
+    .group:hover > .window {
+      transform: translateY(var(--lift));
+    }
+    .roof-line {
+      stroke-dasharray: 1;
+      animation: roof-draw 1.4s ease-in-out 0.9s backwards;
+    }
+  }
+
+  /* Black-and-white photos that wake up gently on hover */
+  .photo {
+    filter: grayscale(1) contrast(1.08);
+    transition:
+      transform 1.2s var(--ease-out-soft, ease),
+      filter 0.6s ease;
+  }
+
+  .group:hover .photo {
+    transform: scale(1.04);
+    filter: grayscale(1) contrast(1.15) brightness(1.08);
+  }
+}
+
+/*
+  Another language is chosen: the page waits a moment for the translator
+  (src/components/translator.tsx), so nobody sees the English flash by.
+  It always appears after 1.5 seconds, whatever happens.
+*/
+[data-translating] body {
+  animation: appear 1ms linear 1.5s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+  Scroll effects (see src/components/reveal.tsx). Without JavaScript, or with
+  "reduce motion" switched on, everything is simply visible.
+*/
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms);
+  }
+
+  [data-reveal="up"]:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  [data-reveal] .draw-y {
+    transform-origin: top;
+    transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  [data-reveal]:not([data-shown]) .draw-y {
+    transform: scaleY(0);
+  }
+
+  [data-reveal] .draw-in {
+    transition:
+      opacity 0.8s ease,
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-reveal]:not([data-shown]) .draw-in {
+    opacity: 0.15;
+    transform: translateY(14px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -107,5 +296,22 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+@keyframes window-open {
+  from {
+    opacity: 0;
+    transform: translateY(5rem);
+  }
+}
+
+@keyframes roof-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }

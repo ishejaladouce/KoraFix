@@ -17,8 +17,8 @@ export async function proxy(request: NextRequest) {
   const role = (session?.user.role ?? "CUSTOMER") as Role;
   const home = new URL(HOME_FOR_ROLE[role] ?? "/account", request.url);
 
-  // Already logged in? Skip the log-in page.
-  if (pathname === "/login") {
+  // Already logged in? Skip the log-in and sign-up pages.
+  if (pathname === "/login" || pathname === "/signup") {
     return session ? NextResponse.redirect(home) : NextResponse.next();
   }
 
@@ -56,5 +56,6 @@ export const config = {
     "/orders/:path*",
     "/dashboard",
     "/login",
+    "/signup",
   ],
 };

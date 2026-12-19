@@ -44,11 +44,11 @@ function perWeek(range: ReturnType<typeof weeks>, rows: { at: Date; value: numbe
 }
 
 export async function getOverview() {
-  const user = await requireRole("/admin", "ADMIN");
+  await requireRole("/admin", "ADMIN");
   const range = weeks(6, 1);
   const since = range[0].from;
 
-  const [jobs, orders, payments, fundis, shops, recentPayments, recentJobs, latest, unpaid, refunds] =
+  const [jobs, orders, payments, fundis, shops, recentPayments, recentJobs, latest, unpaid, refunds, services] =
     await Promise.all([
       prisma.job.groupBy({ by: ["status"], _count: true }),
       prisma.materialOrder.groupBy({ by: ["status"], _count: true }),
@@ -70,6 +70,7 @@ export async function getOverview() {
       }),
       prisma.payment.count({ where: { status: "PENDING", ...openTarget } }),
       prisma.payment.count({ where: { status: "HELD", ...closedTarget } }),
+      prisma.service.count({ where: { active: true } }),
     ]);
 
   const count = (rows: { status: string; _count: number }[], ...statuses: string[]) =>
@@ -78,7 +79,7 @@ export async function getOverview() {
     payments.find((row) => row.status === status)?._sum.amount ?? 0;
 
   return {
-    name: user.name,
+    hasServices: services > 0,
     openJobs: count(jobs, "REQUESTED", "QUOTED", "ASSIGNED", "IN_PROGRESS"),
     openOrders: count(orders, "PLACED", "CONFIRMED", "OUT_FOR_DELIVERY"),
     held: money("HELD"),
@@ -220,6 +221,7 @@ export async function listPayments({ status, q }: ListFilter) {
         user: { select: { name: true } },
         job: { select: { title: true, status: true } },
         order: { select: { id: true, status: true, shop: { select: { name: true } } } },
+        transfers: { orderBy: { createdAt: "desc" } },
       },
       orderBy: { createdAt: "desc" },
       take: LIMIT,
@@ -242,6 +244,8 @@ export async function listPayments({ status, q }: ListFilter) {
         createdAt: row.createdAt,
         closed: state === "CANCELLED" || state === "REJECTED",
         finished: state === "COMPLETED" || state === "DELIVERED",
+        test: row.transfers.some((transfer) => transfer.test),
+        problem: row.transfers[0]?.status === "FAILED" ? row.transfers[0].reason : null,
       };
     }),
     counts: toCounts(counts),
@@ -274,7 +278,7 @@ export async function listShops({ status, q }: ListFilter) {
         status: pick(ApplicationStatus, status),
         ...(q && { OR: [{ name: contains(q) }, { ownerName: contains(q) }, { location: contains(q) }, ...phoneSearch(q)] }),
       },
-      include: { _count: { select: { products: true, orders: true } } },
+      include: { _count: { select: { products: { where: { archived: false } }, orders: true } } },
       orderBy: [{ status: "asc" }, { createdAt: "desc" }],
       take: LIMIT,
     }),
@@ -282,5 +286,26 @@ export async function listShops({ status, q }: ListFilter) {
   ]);
   return { rows, counts: toCounts(counts) };
 }
+
+export async function listServices({ status, q }: ListFilter) {
+  await requireRole("/admin/services", "ADMIN");
+  const [rows, counts] = await Promise.all([
+    prisma.service.findMany({
+      where: {
+        ...(status === "ACTIVE" || status === "HIDDEN" ? { active: status === "ACTIVE" } : {}),
+        ...(q && { OR: [{ title: contains(q) }, { category: contains(q) }, { description: contains(q) }] }),
+      },
+      include: { _count: { select: { jobs: true } } },
+      orderBy: [{ active: "desc" }, { category: "asc" }, { price: "asc" }],
+      take: LIMIT,
+    }),
+    prisma.service.groupBy({ by: ["active"], _count: true }),
+  ]);
+  return {
+    rows,
+    counts: toCounts(counts.map((row) => ({ status: row.active ? "ACTIVE" : "HIDDEN", _count: row._count }))),
+  };
+}
+export type ServiceRow = Awaited<ReturnType<typeof listServices>>["rows"][number];
 
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();

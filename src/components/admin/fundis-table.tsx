@@ -9,7 +9,7 @@ export function FundisTable({ fundis }: { fundis: FundiProfile[] }) {
     <Row key={fundi.id}>
       <Cell label="Fundi" main>
         <p className="font-medium">{fundi.name}</p>
-        <a href={`tel:${fundi.phone}`} className="text-sm text-ink/65 hover:text-ink">
+        <a href={`tel:${fundi.phone}`} className="text-sm text-fg/65 hover:text-fg">
           {formatPhone(fundi.phone)}
         </a>
       </Cell>
@@ -17,7 +17,7 @@ export function FundisTable({ fundis }: { fundis: FundiProfile[] }) {
       <Cell label="Areas">{fundi.areas.join(", ")}</Cell>
       <Cell label="Experience">
         <p>{fundi.experience}</p>
-        <p className="text-ink/65">
+        <p className="text-fg/65">
           {fundi.workType === "TEAM" ? `Team of ${fundi.teamSize}` : "Works alone"}
           {fundi.cooperative && ` · ${fundi.cooperative}`}
         </p>
@@ -26,10 +26,10 @@ export function FundisTable({ fundis }: { fundis: FundiProfile[] }) {
         {fundi.jobsDone > 0 ? (
           <>
             <p>{fundi.rating > 0 ? `${fundi.rating.toFixed(1)} / 5` : "Not rated"}</p>
-            <p className="text-ink/65">{plural(fundi.jobsDone, "job")}</p>
+            <p className="text-fg/65">{plural(fundi.jobsDone, "job")}</p>
           </>
         ) : (
-          <span className="text-ink/65">New</span>
+          <span className="text-fg/65">New</span>
         )}
       </Cell>
       <Cell label="Status">

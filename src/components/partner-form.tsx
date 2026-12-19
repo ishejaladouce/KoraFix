@@ -93,7 +93,7 @@ export function PartnerForm() {
           >
             <option value="">Choose the area</option>
             {AREAS.map((area) => (
-              <option key={area}>{area}</option>
+              <option key={area} value={area}>{area}</option>
             ))}
           </select>
         </Field>
@@ -136,7 +136,7 @@ export function PartnerForm() {
             className={inputClass}
           >
             {DELIVERY_TIMES.map((time) => (
-              <option key={time}>{time}</option>
+              <option key={time} value={time}>{time}</option>
             ))}
           </select>
         </Field>

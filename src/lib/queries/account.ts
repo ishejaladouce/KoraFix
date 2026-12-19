@@ -19,7 +19,7 @@ export async function getAccount(user: CurrentUser) {
           },
           orderBy: { amount: "asc" },
         },
-        payments: { orderBy: { createdAt: "desc" }, take: 1 },
+        payments: { orderBy: { createdAt: "desc" }, take: 1, include: { transfers: true } },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -28,7 +28,7 @@ export async function getAccount(user: CurrentUser) {
       include: {
         shop: { select: { name: true } },
         items: { select: { quantity: true, price: true } },
-        payments: { orderBy: { createdAt: "desc" }, take: 1 },
+        payments: { orderBy: { createdAt: "desc" }, take: 1, include: { transfers: true } },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -53,7 +53,7 @@ export async function getOrder(id: string, user: CurrentUser) {
     include: {
       shop: { select: { name: true, phone: true, location: true } },
       items: { include: { product: { select: { name: true, unit: true } } } },
-      payments: { orderBy: { createdAt: "desc" }, take: 1 },
+      payments: { orderBy: { createdAt: "desc" }, take: 1, include: { transfers: true } },
     },
   });
 }

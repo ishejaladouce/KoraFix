@@ -22,13 +22,13 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
   return (
     <article className={`${cardClass} p-5 sm:p-7`}>
       <div className="flex items-start gap-4">
-        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-beige sm:flex">
+        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-soft sm:flex">
           <CategoryIcon category={job.category} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
             <div>
-              <p className="text-sm text-taupe">
+              <p className="text-sm text-muted">
                 {isQuote ? "The customer wants a quote" : "Fixed price"}
               </p>
               <h3 className="mt-0.5 text-xl">{job.title}</h3>
@@ -37,7 +37,7 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
               {job.price ? formatRwf(job.price) : "You set the price"}
             </p>
           </div>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-ink/70">
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-fg/70">
             <span className="flex items-center gap-1.5">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               {job.area}
@@ -48,17 +48,17 @@ export function OfferCard({ job, late }: { job: FundiOffer; late: boolean }) {
               {late && " (agree a new day)"}
             </span>
           </div>
-          {job.note && <p className="mt-4 leading-relaxed text-ink/80">“{job.note}”</p>}
+          {job.note && <p className="mt-4 leading-relaxed text-fg/80">“{job.note}”</p>}
         </div>
       </div>
 
       {quoting ? (
         <SendQuoteForm jobId={job.id} onCancel={() => setQuoting(false)} />
       ) : (
-        <div className="mt-5 grid gap-4 border-t border-ink/10 pt-5">
+        <div className="mt-5 grid gap-4 border-t border-fg/10 pt-5">
           <FormError>{error}</FormError>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="flex max-w-sm items-start gap-2 text-sm text-ink/65">
+            <p className="flex max-w-sm items-start gap-2 text-sm text-fg/65">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {isQuote && job._count.quotes > 0
                 ? `${plural(job._count.quotes, "other fundi has", "other fundis have")} sent a quote.`

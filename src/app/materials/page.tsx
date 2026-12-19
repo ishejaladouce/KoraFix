@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { MaterialsShop } from "@/components/materials-shop";
 import { Page, PageHeader } from "@/components/ui/layout";
+import { TestModeNote } from "@/components/payments/test-mode-note";
+import { paymentMode } from "@/lib/payments";
 import { getCatalog } from "@/lib/queries/catalog";
 
 export const metadata: Metadata = {
@@ -15,7 +17,8 @@ export default async function MaterialsPage() {
       <PageHeader eyebrow="Materials" title="Everything for the job, delivered">
         <p>Order from checked hardware shops in Kigali. The price you see is the price you pay.</p>
       </PageHeader>
-      <MaterialsShop shops={shops} />
+      <MaterialsShop shops={shops} asksPhone={paymentMode() === "test"} />
+      <TestModeNote className="mt-10" />
     </Page>
   );
 }

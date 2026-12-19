@@ -12,9 +12,9 @@ export function Quantity({
   wide?: boolean;
 }) {
   const button =
-    "flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-ink hover:text-white disabled:opacity-30";
+    "flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-fg hover:text-bg disabled:opacity-30";
   return (
-    <div className={`${wide ? "flex justify-between" : "inline-flex"} items-center rounded-full bg-beige`}>
+    <div className={`${wide ? "flex justify-between" : "inline-flex"} items-center rounded-full bg-soft`}>
       <button type="button" aria-label={`Remove one ${name}`} onClick={() => onChange(value - 1)} className={button}>
         <Minus className="h-4 w-4" aria-hidden="true" />
       </button>

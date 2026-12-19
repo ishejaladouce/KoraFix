@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
-import { type ActionResult, checkPayPhone } from "@/lib/validation";
+import type { ActionResult } from "@/lib/validation";
 
 const LOG_IN: ActionResult = { ok: false, error: "Please log in again." };
 const CHANGED: ActionResult = {
@@ -92,89 +92,51 @@ export async function cancelJob(jobId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/**
- * The customer tells us which number will pay. The payment stays "waiting" until
- * KoFi staff confirm the money arrived (later: the MoMo/Airtel API does this).
- */
-export async function payForJob(
-  jobId: string,
-  method: string,
-  payPhone: string,
-): Promise<ActionResult> {
-  const user = await getCurrentUser();
-  if (!user) return LOG_IN;
-
-  const pay = checkPayPhone(method, payPhone);
-  if (!pay.ok) return pay;
-
-  const saved = await prisma.$transaction(async (tx) => {
-    // Lock the job, so a double click can't create two payments
-    await tx.$queryRaw`SELECT "id" FROM "Job" WHERE "id" = ${String(jobId)} FOR UPDATE`;
-    const job = await tx.job.findFirst({
-      where: {
-        id: String(jobId),
-        customerId: user.id,
-        status: { in: ["ASSIGNED", "IN_PROGRESS", "COMPLETED"] },
-        price: { not: null },
-      },
-      include: { payments: true },
-    });
-    if (!job?.price) return false;
-    if (job.payments.some((payment) => payment.status !== "PENDING")) return false;
-
-    const details = { amount: job.price, method: pay.method, phone: pay.phone };
-    const waiting = job.payments[0];
-    if (waiting) {
-      await tx.payment.update({ where: { id: waiting.id }, data: details });
-    } else {
-      await tx.payment.create({
-        data: { ...details, kind: "JOB", userId: user.id, jobId: job.id },
-      });
-    }
-    return true;
-  });
-
-  if (!saved) return CHANGED;
-  refresh();
-  return { ok: true };
-}
-
+/** A review is only possible for your own finished job, and only once */
 export async function rateJob(
   jobId: string,
-  rating: number,
-  review: string,
+  input: { rating: number; review: string; isPrivate: boolean },
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) return LOG_IN;
+  const { rating } = input;
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return { ok: false, error: "Choose from 1 to 5 stars." };
   }
 
   const saved = await prisma.$transaction(async (tx) => {
     const { count } = await tx.job.updateMany({
-      where: { id: String(jobId), customerId: user.id, status: "COMPLETED", rating: null },
-      data: { rating, review: review.trim().slice(0, 500) || null },
+      where: {
+        id: String(jobId),
+        customerId: user.id,
+        status: "COMPLETED",
+        rating: null,
+        fundiId: { not: null },
+      },
+      data: {
+        rating,
+        review: String(input.review).trim().slice(0, 500) || null,
+        reviewPrivate: input.isPrivate === true,
+        reviewedAt: new Date(),
+      },
     });
     if (count === 0) return false;
 
-    const job = await tx.job.findUniqueOrThrow({
-      where: { id: String(jobId) },
-      include: { fundi: true },
+    // The fundi's rating is always the average of their real reviews
+    const { fundiId } = await tx.job.findUniqueOrThrow({ where: { id: String(jobId) } });
+    const { _avg } = await tx.job.aggregate({
+      where: { fundiId, status: "COMPLETED", rating: { not: null } },
+      _avg: { rating: true },
     });
-    if (job.fundi) {
-      // Average over all the fundi's jobs, with this one included
-      const before = job.fundi.rating > 0 ? Math.max(job.fundi.jobsDone - 1, 0) : 0;
-      const average = (job.fundi.rating * before + rating) / (before + 1);
-      await tx.fundiProfile.update({
-        where: { id: job.fundi.id },
-        data: { rating: Math.round(average * 100) / 100 },
-      });
-    }
+    await tx.fundiProfile.update({
+      where: { id: fundiId! },
+      data: { rating: Math.round((_avg.rating ?? rating) * 100) / 100 },
+    });
     return true;
   });
 
   if (!saved) return CHANGED;
-  updateTag("fundis");
+  updateTag("reviews");
   return { ok: true };
 }
 

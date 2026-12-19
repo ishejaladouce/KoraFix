@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 export async function getShopPortal(ownerId: string) {
   const shop = await prisma.shop.findUnique({
     where: { ownerId },
-    include: { products: { orderBy: [{ category: "asc" }, { name: "asc" }] } },
+    include: { products: { where: { archived: false }, orderBy: [{ category: "asc" }, { name: "asc" }] } },
   });
   if (!shop) return null;
 

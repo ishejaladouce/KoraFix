@@ -11,6 +11,7 @@ import {
   movePayment,
   rejectFundi,
   rejectShop,
+  sendPayment,
 } from "@/lib/actions/admin";
 import type { PaymentStatus } from "@/generated/prisma/enums";
 
@@ -67,22 +68,38 @@ export function PaymentButtons({
   status,
   closed,
   finished,
+  canSend,
 }: {
   id: string;
   status: PaymentStatus;
   closed: boolean;
   finished: boolean;
+  canSend: boolean; // KoFi can send the money itself
 }) {
   const { pending, error, run } = useAction();
 
   return (
     <div className="grid justify-items-end gap-2 lg:justify-items-start">
+      {canSend && status === "HELD" && (finished || closed) && (
+        <Button
+          size="sm"
+          pending={pending}
+          onClick={() =>
+            run(
+              () => sendPayment(id, finished ? "PAYOUT" : "REFUND"),
+              () => toast(finished ? "The payout is sent" : "The customer has their money back"),
+            )
+          }
+        >
+          {finished ? "Send payout" : "Refund customer"}
+        </Button>
+      )}
       {status === "PENDING" && !closed && (
         <ConfirmButton
           label="Money received"
           question="Did it arrive?"
           confirmLabel="Yes"
-          variant="outline"
+          variant={canSend ? "ghost" : "outline"}
           pending={pending}
           onConfirm={() =>
             run(() => movePayment(id, "received"), () => toast("KoFi now holds this payment"))
@@ -94,7 +111,7 @@ export function PaymentButtons({
           label="Mark as paid out"
           question="Money sent?"
           confirmLabel="Yes"
-          variant="outline"
+          variant={canSend ? "ghost" : "outline"}
           pending={pending}
           onConfirm={() => run(() => movePayment(id, "release"), () => toast("Marked as paid out"))}
         />
@@ -104,7 +121,7 @@ export function PaymentButtons({
           label="Mark as refunded"
           question="Money sent back?"
           confirmLabel="Yes"
-          variant="outline"
+          variant={canSend ? "ghost" : "outline"}
           pending={pending}
           onConfirm={() => run(() => movePayment(id, "refund"), () => toast("Marked as refunded"))}
         />

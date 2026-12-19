@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <MessagePage
+      code="404"
       title="We can't find this page"
       actions={
         <>

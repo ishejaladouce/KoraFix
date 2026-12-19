@@ -17,20 +17,27 @@ export function TextPage({
       <PageHeader eyebrow={eyebrow} title={title}>
         {intro}
       </PageHeader>
-      <div className="mt-12 grid max-w-2xl gap-10">
-        {sections.map((section) => (
-          <section key={section.title}>
-            <h2 className="text-2xl">{section.title}</h2>
-            <ul className="mt-4 grid gap-3">
-              {section.body.map((item, index) => (
-                <li key={index} className="border-l-2 border-beige pl-4 leading-relaxed text-ink/80">
-                  {item}
+      <div className="mt-16 md:mt-24">
+        {sections.map((section, index) => (
+          <section
+            key={section.title}
+            className="grid gap-x-10 gap-y-5 border-t border-fg/15 py-10 md:grid-cols-[4rem_1fr_1.6fr] md:py-14"
+          >
+            <span aria-hidden="true" className="text-sm text-muted tabular-nums">
+              0{index + 1}
+            </span>
+            <h2 className="text-2xl md:text-3xl">{section.title}</h2>
+            <ul className="grid max-w-2xl gap-4">
+              {section.body.map((item, line) => (
+                <li key={line} className="flex gap-4 leading-relaxed text-fg/80">
+                  <span aria-hidden="true" className="mt-3 h-px w-4 shrink-0 bg-fg/50" />
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
           </section>
         ))}
-        <p className="text-sm text-ink/65">Last updated: December 2026</p>
+        <p className="border-t border-fg/15 pt-6 text-sm text-fg/65">Last updated: December 2026</p>
       </div>
     </Page>
   );

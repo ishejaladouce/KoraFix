@@ -10,10 +10,10 @@ import {
 } from "@/lib/status";
 
 const tones: Record<Tone, string> = {
-  solid: "bg-ink text-white",
-  soft: "bg-beige text-ink",
-  outline: "border border-ink/25 text-ink",
-  muted: "bg-ink/5 text-ink/65",
+  solid: "bg-fg text-bg",
+  soft: "bg-soft text-fg",
+  outline: "border border-fg/25 text-fg",
+  muted: "bg-fg/5 text-fg/65",
 };
 
 export function Badge({ tone = "soft", children }: { tone?: Tone; children: React.ReactNode }) {

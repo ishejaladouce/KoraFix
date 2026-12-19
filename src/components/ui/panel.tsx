@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
+import { Dots } from "@/components/ui/layout";
 
-export const panelClass = "h-fit rounded-3xl border border-ink/10 bg-white p-6 shadow-soft sm:p-8";
+export const panelClass = "h-fit rounded-3xl border border-fg/12 bg-surface p-6 shadow-soft sm:p-9";
 
 /** Shown in place of a form after it was sent */
 export function SuccessPanel({
@@ -13,13 +14,14 @@ export function SuccessPanel({
   actions: React.ReactNode;
 }) {
   return (
-    <div role="status" className={`${panelClass} animate-rise text-center`}>
-      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-ink text-white ring-8 ring-beige">
+    <div role="status" className={`${panelClass} relative isolate animate-rise overflow-hidden text-center`}>
+      <Dots />
+      <span className="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-fg text-bg ring-8 ring-fg/10">
         <Check className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h2 className="mt-7 text-2xl">{title}</h2>
-      <div className="mx-auto mt-3 max-w-sm leading-relaxed text-ink/75">{children}</div>
-      <div className="mt-7 grid gap-3">{actions}</div>
+      <h2 className="mt-8 text-3xl">{title}</h2>
+      <div className="mx-auto mt-3 max-w-sm leading-relaxed text-fg/75">{children}</div>
+      <div className="mt-8 grid gap-3">{actions}</div>
     </div>
   );
 }

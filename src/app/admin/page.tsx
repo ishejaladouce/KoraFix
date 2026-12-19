@@ -5,7 +5,8 @@ import { WeekChart } from "@/components/admin/charts";
 import { AdminPageHeader, AdminSkeleton, Card } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { JobBadge } from "@/components/status-badge";
-import { StatGrid } from "@/components/ui/layout";
+import { ButtonLink } from "@/components/ui/button";
+import { Dots, StatGrid } from "@/components/ui/layout";
 import { formatDay, formatRwf } from "@/lib/format";
 import { getOverview } from "@/lib/queries/admin";
 
@@ -28,6 +29,17 @@ async function Content() {
       <AutoRefresh seconds={30} />
       <AdminPageHeader title="Overview" description="Everything happening on KoFi right now." />
 
+      {!data.hasServices && (
+        <div className="theme-light relative isolate mt-8 flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-3xl p-6 sm:p-8">
+          <Dots />
+          <div>
+            <h2 className="text-2xl sm:text-3xl">Start here: add your services</h2>
+            <p className="mt-1.5 text-fg/75">Customers can book as soon as the first one is on the website.</p>
+          </div>
+          <ButtonLink href="/admin/services">Add services</ButtonLink>
+        </div>
+      )}
+
       <div className="mt-8">
         <StatGrid
           stats={[
@@ -49,16 +61,16 @@ async function Content() {
 
         <Card title="Needs your attention">
           {attention.length > 0 ? (
-            <ul className="-my-1 divide-y divide-ink/10">
+            <ul className="-my-1 divide-y divide-fg/10">
               {attention.map((item) => (
                 <li key={item.text}>
                   <Link href={item.href} className="group flex items-center gap-4 py-3">
-                    <span className="flex h-10 min-w-10 items-center justify-center rounded-full bg-beige px-2 font-medium tabular-nums">
+                    <span className="flex h-10 min-w-10 items-center justify-center rounded-full bg-soft px-2 font-medium tabular-nums">
                       {item.count}
                     </span>
                     <span className="flex-1">{item.text}</span>
                     <ArrowRight
-                      className="h-4 w-4 text-ink/50 transition group-hover:translate-x-1 group-hover:text-ink"
+                      className="h-4 w-4 text-fg/50 transition group-hover:translate-x-1 group-hover:text-fg"
                       aria-hidden="true"
                     />
                   </Link>
@@ -66,7 +78,7 @@ async function Content() {
               ))}
             </ul>
           ) : (
-            <p className="flex items-center gap-3 rounded-2xl bg-cream p-5">
+            <p className="flex items-center gap-3 rounded-2xl bg-faint p-5">
               <CircleCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
               All done. Nothing is waiting for you.
             </p>
@@ -81,19 +93,19 @@ async function Content() {
         </Card>
 
         <Card title="Latest jobs" href="/admin/jobs">
-          <ul className="-my-3 divide-y divide-ink/10">
+          <ul className="-my-3 divide-y divide-fg/10">
             {data.latest.map((job) => (
               <li key={job.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-3">
                 <div className="min-w-0">
                   <p className="font-medium">{job.title}</p>
-                  <p className="text-sm text-ink/65">
+                  <p className="text-sm text-fg/65">
                     {job.customerName} · {job.area} · {formatDay(job.date)}
                   </p>
                 </div>
                 <JobBadge status={job.status} />
               </li>
             ))}
-            {data.latest.length === 0 && <li className="py-3 text-ink/70">No jobs yet.</li>}
+            {data.latest.length === 0 && <li className="py-3 text-fg/70">No jobs yet.</li>}
           </ul>
         </Card>
       </div>

@@ -28,7 +28,7 @@ export function CodeForm({
         event.preventDefault();
         onSubmit(code);
       }}
-      className="grid gap-3 rounded-2xl bg-beige p-5"
+      className="grid gap-3 rounded-2xl bg-soft p-5"
     >
       <label htmlFor={id} className="font-medium">
         {label}
@@ -43,14 +43,14 @@ export function CodeForm({
           placeholder="0000"
           value={code}
           onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-          className="min-h-12 w-36 rounded-2xl border border-ink/15 bg-white px-4 text-center font-heading text-xl font-semibold tracking-[0.3em] placeholder:text-ink/30 focus:border-ink focus:ring-4 focus:ring-white"
+          className="min-h-12 w-36 rounded-2xl border border-fg/15 bg-surface px-4 text-center font-heading text-xl font-semibold tracking-[0.3em] placeholder:text-fg/30 focus:border-fg focus:ring-4 focus:ring-bg"
         />
         <Button type="submit" pending={pending} disabled={code.length !== 4}>
           {button}
         </Button>
       </div>
       {error && (
-        <div className="[&_p]:bg-white">
+        <div className="[&_p]:bg-surface">
           <FormError>{error}</FormError>
         </div>
       )}

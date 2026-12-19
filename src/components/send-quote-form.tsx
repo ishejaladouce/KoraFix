@@ -32,7 +32,7 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-6 grid animate-pop gap-5 border-t border-ink/10 pt-6">
+    <form onSubmit={submit} noValidate className="mt-6 grid animate-pop gap-5 border-t border-fg/10 pt-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id={`amount-${jobId}`} label="Your price for the work (RWF)">
           <input
@@ -71,7 +71,7 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
       </Field>
       <fieldset>
         <legend className="text-sm font-medium">
-          Materials the customer must buy <span className="font-normal text-ink/65">(optional)</span>
+          Materials the customer must buy <span className="font-normal text-fg/65">(optional)</span>
         </legend>
         <div className="mt-2 grid gap-2">
           {rows.map((row, index) => (
@@ -95,7 +95,7 @@ export function SendQuoteForm({ jobId, onCancel }: { jobId: string; onCancel: ()
                   type="button"
                   aria-label={`Remove material ${index + 1}`}
                   onClick={() => setRows(rows.filter((_, i) => i !== index))}
-                  className="flex h-12 w-8 shrink-0 items-center justify-center text-ink/60 hover:text-ink"
+                  className="flex h-12 w-8 shrink-0 items-center justify-center text-fg/60 hover:text-fg"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

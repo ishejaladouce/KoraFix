@@ -26,7 +26,7 @@ async function Content({ searchParams }: { searchParams: AdminSearchParams }) {
     <>
       <AdminPageHeader title="Fundis" description="Check the ID and skills first. Approving opens their fundi portal." />
       <ListToolbar path="/admin/fundis" filters={filters} counts={counts} {...filter} placeholder="Search fundis" />
-      <DataTable icon={HardHat} empty={rows.length === 0} head={["Fundi", "Skills", "Areas", "Experience", "Rating", "Status"]}>
+      <DataTable icon={HardHat} empty={rows.length === 0} filtered={Boolean(filter.q || filter.status)} emptyTitle="No fundis yet" emptyText="Share the “Join as a fundi” page. New applications appear here for you to check." head={["Fundi", "Skills", "Areas", "Experience", "Rating", "Status"]}>
         <FundisTable fundis={rows} />
       </DataTable>
     </>

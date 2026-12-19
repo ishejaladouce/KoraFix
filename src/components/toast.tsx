@@ -40,9 +40,9 @@ export function Toaster() {
       {current && (
         <p
           key={current.id}
-          className="flex max-w-md animate-rise items-center gap-3 rounded-full bg-ink py-3 pr-6 pl-3 text-sm font-medium text-white shadow-lift ring-1 ring-white/20"
+          className="flex max-w-md animate-rise items-center gap-3 rounded-full bg-fg py-3 pr-6 pl-3 text-sm font-medium text-bg shadow-lift ring-1 ring-bg/20"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-beige text-ink">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-soft text-fg">
             <Check className="h-4 w-4" aria-hidden="true" />
           </span>
           {current.text}

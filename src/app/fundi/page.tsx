@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { BadgeCheck, Banknote, Briefcase, Hourglass, Inbox, ShieldCheck, Star } from "lucide-react";
 import { ActiveJob } from "@/components/active-job";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { TestModeNote } from "@/components/payments/test-mode-note";
 import { OfferCard } from "@/components/offer-card";
 import { NoProfile } from "@/components/no-profile";
-import { Stars } from "@/components/rate-job";
+import { Stars } from "@/components/stars";
 import { Badge, PaymentBadge } from "@/components/status-badge";
 import { ButtonLink } from "@/components/ui/button";
 import {
@@ -72,14 +73,22 @@ async function FundiPortal() {
   return (
     <>
       <AutoRefresh />
-      <PageHeader eyebrow="Fundi portal" title={`Hello, ${firstName(fundi.name)}`}>
+      <PageHeader
+        eyebrow="Fundi portal"
+        title={`Hello, ${firstName(fundi.name)}`}
+        action={
+          <ButtonLink href={`/fundis/${fundi.id}`} variant="outline">
+            See my public profile
+          </ButtonLink>
+        }
+      >
         <p>
           {fundi.skills.join(", ")} in {fundi.areas.join(", ")}
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-ink">
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-fg">
           {fundi.rating > 0 && (
             <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-medium">
-              <Star className="h-4 w-4 fill-ink" aria-hidden="true" />
+              <Star className="h-4 w-4 fill-fg" aria-hidden="true" />
               {fundi.rating.toFixed(1)} rating
             </span>
           )}
@@ -89,6 +98,7 @@ async function FundiPortal() {
           {fundi.workType === "TEAM" && <Badge>Team of {fundi.teamSize}</Badge>}
         </div>
       </PageHeader>
+      <TestModeNote className="mt-6" />
 
       <div className="mt-10">
         <StatGrid
@@ -132,12 +142,12 @@ async function FundiPortal() {
       {quotes.length > 0 && (
         <section className="mt-16">
           <SectionTitle title="Quotes I sent" />
-          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+          <ul className={`${cardClass} mt-6 divide-y divide-fg/10`}>
             {quotes.map((quote) => (
               <li key={quote.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-5 sm:px-7">
                 <div>
                   <p className="font-medium">{quote.job.title}</p>
-                  <p className="text-sm text-ink/65">
+                  <p className="text-sm text-fg/65">
                     {formatRwf(quote.amount)} · {plural(quote.days, "day")} · {quote.job.area}
                   </p>
                 </div>
@@ -157,17 +167,17 @@ async function FundiPortal() {
       {finished.length > 0 && (
         <section className="mt-16">
           <SectionTitle title="Finished jobs" />
-          <ul className={`${cardClass} mt-6 divide-y divide-ink/10`}>
+          <ul className={`${cardClass} mt-6 divide-y divide-fg/10`}>
             {finished.map((job) => (
               <li key={job.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-5 sm:px-7">
                 <div>
                   <p className="font-medium">{job.title}</p>
-                  <p className="text-sm text-ink/65">
+                  <p className="text-sm text-fg/65">
                     {formatDay(job.date)} · {job.area}
                     {job.price ? ` · ${formatRwf(job.price)}` : ""}
                   </p>
                   {job.rating && (
-                    <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink/75">
+                    <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-fg/75">
                       <Stars rating={job.rating} />
                       {job.review && `“${job.review}”`}
                     </p>

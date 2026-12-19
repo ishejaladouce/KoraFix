@@ -2,9 +2,10 @@
 
 import { refresh, updateTag } from "next/cache";
 import { mayTryCode, TOO_MANY_TRIES } from "@/lib/code-attempts";
+import { payOutAfterCode } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
-import { type ActionResult, isOneOf, PRODUCT_CATEGORIES } from "@/lib/validation";
+import { type ActionResult, isOneOf, PRODUCT_CATEGORIES, validPrice } from "@/lib/validation";
 
 const NOT_ALLOWED: ActionResult = {
   ok: false,
@@ -14,6 +15,8 @@ const CHANGED: ActionResult = {
   ok: false,
   error: "This order has changed. Refresh the page to see the latest.",
 };
+
+const NO_PRODUCT: ActionResult = { ok: false, error: "We couldn't find this product." };
 
 async function currentShop() {
   const user = await getCurrentUser();
@@ -61,17 +64,12 @@ export async function deliverOrder(orderId: string, code: string): Promise<Actio
     return { ok: false, error: "That code is not right. Ask the customer to check their order page." };
   }
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.materialOrder.updateMany({
-      where: { id: order.id, status: "OUT_FOR_DELIVERY" },
-      data: { status: "DELIVERED" },
-    });
-    if (count === 0) return;
-    await tx.payment.updateMany({
-      where: { orderId: order.id, status: "HELD" },
-      data: { status: "RELEASED" },
-    });
+  const { count } = await prisma.materialOrder.updateMany({
+    where: { id: order.id, status: "OUT_FOR_DELIVERY" },
+    data: { status: "DELIVERED" },
   });
+  if (count === 0) return CHANGED;
+  await payOutAfterCode({ orderId: order.id });
   refresh();
   return { ok: true };
 }
@@ -80,53 +78,73 @@ export async function setStock(productId: string, inStock: boolean): Promise<Act
   const shop = await currentShop();
   if (!shop) return NOT_ALLOWED;
   const { count } = await prisma.product.updateMany({
-    where: { id: String(productId), shopId: shop.id },
+    where: { id: String(productId), shopId: shop.id, archived: false },
     data: { inStock: inStock === true },
   });
-  if (count === 0) return { ok: false, error: "We couldn't find this product." };
+  if (count === 0) return NO_PRODUCT;
   updateTag("catalog");
   return { ok: true };
 }
 
-const validPrice = (value: number) =>
-  Number.isInteger(value) && value >= 100 && value <= 10_000_000;
+export type ProductInput = {
+  id?: string; // empty for a new product
+  name: string;
+  category: string;
+  unit: string;
+  price: number;
+  inStock: boolean;
+};
 
-export async function setPrice(productId: string, price: number): Promise<ActionResult> {
-  const shop = await currentShop();
-  if (!shop) return NOT_ALLOWED;
-  if (!validPrice(price)) return { ok: false, error: "Enter a price from RWF 100 upwards." };
-  const { count } = await prisma.product.updateMany({
-    where: { id: String(productId), shopId: shop.id },
-    data: { price },
-  });
-  if (count === 0) return { ok: false, error: "We couldn't find this product." };
-  updateTag("catalog");
-  return { ok: true };
-}
-
-export type ProductInput = { name: string; category: string; unit: string; price: number };
-
-export async function addProduct(input: ProductInput): Promise<ActionResult> {
+export async function saveProduct(input: ProductInput): Promise<ActionResult> {
   const shop = await currentShop();
   if (!shop) return NOT_ALLOWED;
 
-  const name = input.name.trim().slice(0, 80);
+  const name = String(input.name).trim().replace(/\s+/g, " ").slice(0, 80);
   if (name.length < 2) return { ok: false, error: "Enter the product name." };
   if (!isOneOf(PRODUCT_CATEGORIES, input.category)) {
     return { ok: false, error: "Choose a category." };
   }
-  const unit = input.unit.trim().slice(0, 40);
+  const unit = String(input.unit).trim().slice(0, 40);
   if (!unit) return { ok: false, error: "Enter the size or unit, like 25 kg bag." };
   if (!validPrice(input.price)) return { ok: false, error: "Enter a price from RWF 100 upwards." };
 
+  const id = input.id ? String(input.id) : undefined;
   const same = await prisma.product.findFirst({
-    where: { shopId: shop.id, name: { equals: name, mode: "insensitive" }, unit },
+    where: {
+      shopId: shop.id,
+      archived: false,
+      name: { equals: name, mode: "insensitive" },
+      unit: { equals: unit, mode: "insensitive" },
+      ...(id && { id: { not: id } }),
+    },
   });
   if (same) return { ok: false, error: "You already have this product with the same size." };
 
-  await prisma.product.create({
-    data: { shopId: shop.id, name, category: input.category, unit, price: input.price },
-  });
+  const data = { name, category: input.category, unit, price: input.price, inStock: input.inStock === true };
+  if (id) {
+    const { count } = await prisma.product.updateMany({
+      where: { id, shopId: shop.id, archived: false },
+      data,
+    });
+    if (count === 0) return NO_PRODUCT;
+  } else {
+    await prisma.product.create({ data: { ...data, shopId: shop.id } });
+  }
+  updateTag("catalog");
+  return { ok: true };
+}
+
+/** Products that were ever ordered stay in old orders, but nobody can buy them again */
+export async function deleteProduct(productId: string): Promise<ActionResult> {
+  const shop = await currentShop();
+  if (!shop) return NOT_ALLOWED;
+  const mine = { id: String(productId), shopId: shop.id, archived: false };
+
+  const { count } = await prisma.product.deleteMany({ where: { ...mine, orderItems: { none: {} } } });
+  if (count === 0) {
+    const kept = await prisma.product.updateMany({ where: mine, data: { archived: true, inStock: false } });
+    if (kept.count === 0) return NO_PRODUCT;
+  }
   updateTag("catalog");
   return { ok: true };
 }

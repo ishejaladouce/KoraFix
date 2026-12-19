@@ -1,17 +1,19 @@
+import Link from "next/link";
 import { Phone, Star } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { CancelJob } from "@/components/account/cancel-job";
-import { PayJob } from "@/components/account/pay-job";
+import { PaymentPanel } from "@/components/payments/payment-panel";
 import { Progress } from "@/components/progress";
 import { type Offer, QuoteCompare } from "@/components/quote-compare";
-import { RateJob, Stars } from "@/components/rate-job";
+import { RateJob } from "@/components/rate-job";
 import { SecretCode } from "@/components/secret-code";
-import { JobBadge, PaymentBadge } from "@/components/status-badge";
+import { Stars } from "@/components/stars";
+import { JobBadge } from "@/components/status-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Avatar, cardClass } from "@/components/ui/layout";
 import { firstName, formatDay, formatPhone, formatRwf, initialsOf, plural } from "@/lib/format";
 import { type AccountJob, readMaterials } from "@/lib/queries/account";
-import { METHOD_LABEL, SLOT_LABEL } from "@/lib/status";
+import { SLOT_LABEL } from "@/lib/status";
 
 const QUICK = { steps: ["Requested", "Fundi confirmed", "In progress", "Done"], order: ["REQUESTED", "ASSIGNED", "IN_PROGRESS", "COMPLETED"] };
 const QUOTED = { steps: ["Sent", "Quotes", "Fundi chosen", "Working", "Done"], order: ["REQUESTED", "QUOTED", "ASSIGNED", "IN_PROGRESS", "COMPLETED"] };
@@ -36,6 +38,7 @@ function offersOf(job: AccountJob): Offer[] {
     message: quote.message,
     materials: readMaterials(quote.materials),
     fundi: {
+      id: quote.fundiId,
       name: quote.fundi.name,
       rating: quote.fundi.rating,
       jobsDone: quote.fundi.jobsDone,
@@ -61,7 +64,7 @@ export function JobCard({ job }: { job: AccountJob }) {
   return (
     <article id={`job-${job.id}`} className={`${cardClass} p-5 sm:p-8`}>
       <div className="flex items-start gap-4">
-        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-beige sm:flex">
+        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-soft sm:flex">
           <CategoryIcon category={job.category} />
         </span>
         <div className="min-w-0 flex-1">
@@ -69,7 +72,7 @@ export function JobCard({ job }: { job: AccountJob }) {
             <h3 className="text-xl sm:text-2xl">{job.title}</h3>
             <JobBadge status={job.status} />
           </div>
-          <p className="mt-1.5 text-ink/65">
+          <p className="mt-1.5 text-fg/65">
             {formatDay(job.date)}, {SLOT_LABEL[job.slot].toLowerCase()} · {job.area}
             {job.price ? ` · ${formatRwf(job.price)}` : ""}
           </p>
@@ -82,7 +85,7 @@ export function JobCard({ job }: { job: AccountJob }) {
 
       <div className="mt-7 grid gap-4">
         {job.status === "REQUESTED" && (
-          <p className="rounded-2xl bg-cream p-5 text-ink/75">
+          <p className="rounded-2xl bg-faint p-5 text-fg/75">
             {job.kind === "QUOTE"
               ? `Verified fundis in ${job.area} can see your request. Their prices will appear here.`
               : `Verified fundis in ${job.area} can see your job. The first one to accept will appear here.`}
@@ -99,15 +102,22 @@ export function JobCard({ job }: { job: AccountJob }) {
         )}
 
         {confirmed && job.fundi && (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink/15 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-fg/15 p-5">
             <div className="flex items-center gap-3">
               <Avatar initials={initialsOf(job.fundi.name)} dark />
               <div>
-                <p className="text-sm text-ink/65">Your fundi</p>
-                <p className="font-medium">{job.fundi.name}</p>
+                <p className="text-sm text-fg/65">Your fundi</p>
+                <p className="font-medium">
+                  <Link
+                    href={`/fundis/${job.fundiId}`}
+                    className="underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
+                  >
+                    {job.fundi.name}
+                  </Link>
+                </p>
                 {job.fundi.rating > 0 && (
-                  <p className="flex items-center gap-1 text-sm text-ink/65">
-                    <Star className="h-3.5 w-3.5 fill-ink text-ink" aria-hidden="true" />
+                  <p className="flex items-center gap-1 text-sm text-fg/65">
+                    <Star className="h-3.5 w-3.5 fill-fg text-fg" aria-hidden="true" />
                     {job.fundi.rating.toFixed(1)} · {plural(job.fundi.jobsDone, "job")}
                   </p>
                 )}
@@ -115,7 +125,7 @@ export function JobCard({ job }: { job: AccountJob }) {
             </div>
             <a
               href={`tel:${job.fundi.phone}`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/20 px-5 text-sm font-medium transition hover:border-ink"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-fg/20 px-5 text-sm font-medium transition hover:border-fg"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
               {formatPhone(job.fundi.phone)}
@@ -124,10 +134,10 @@ export function JobCard({ job }: { job: AccountJob }) {
         )}
 
         {confirmed && materials.length > 0 && (
-          <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-cream p-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-faint p-5">
             <div className="text-sm">
               <p className="text-base font-medium">Materials to buy before the job</p>
-              <ul className="mt-1.5 grid gap-0.5 text-ink/75">
+              <ul className="mt-1.5 grid gap-0.5 text-fg/75">
                 {materials.map((row) => (
                   <li key={row.name}>
                     {row.name}
@@ -142,23 +152,13 @@ export function JobCard({ job }: { job: AccountJob }) {
           </div>
         )}
 
-        {confirmed && job.price && !payment && <PayJob jobId={job.id} amount={job.price} />}
-        {confirmed && job.price && payment && (
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-ink/15 p-5">
-            <div>
-              <p className="font-medium">
-                {formatRwf(payment.amount)} · {METHOD_LABEL[payment.method]}
-                {payment.phone && ` · ${formatPhone(payment.phone)}`}
-              </p>
-              <p className="mt-0.5 text-sm text-ink/70">
-                {payment.status === "PENDING"
-                  ? "We will contact you on this number to collect the payment."
-                  : "Your money is safe with KoFi until the job is done."}
-              </p>
-            </div>
-            <PaymentBadge status={payment.status} />
-            {payment.status === "PENDING" && <PayJob jobId={job.id} amount={job.price} change />}
-          </div>
+        {confirmed && job.price && (
+          <PaymentPanel
+            target={{ jobId: job.id }}
+            amount={job.price}
+            payment={payment}
+            heldText="Your money is safe with KoFi until the job is done."
+          />
         )}
 
         {confirmed && (
@@ -182,30 +182,38 @@ export function PastJob({ job }: { job: AccountJob }) {
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div>
           <h3 className="text-lg">{job.title}</h3>
-          <p className="mt-0.5 text-sm text-ink/65">
+          <p className="mt-0.5 text-sm text-fg/65">
             {formatDay(job.date)} · {job.area}
             {job.fundi && job.status === "COMPLETED" ? ` · ${job.fundi.name}` : ""}
             {job.price && job.status === "COMPLETED" ? ` · ${formatRwf(job.price)}` : ""}
           </p>
           {job.rating && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink/70">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg/70">
               <Stars rating={job.rating} />
-              {job.review ? `“${job.review}”` : "Thank you for your rating"}
+              {job.review ? `“${job.review}”` : "Thank you for your review"}
+              {job.reviewPrivate && <span className="text-fg/65">(your name is private)</span>}
             </div>
           )}
         </div>
         <JobBadge status={job.status} />
       </div>
-      {job.status === "COMPLETED" && job.price && !payment && (
+      {job.status === "COMPLETED" && job.price && (!payment || payment.status === "PENDING") && (
         <div className="mt-4">
-          <PayJob jobId={job.id} amount={job.price} />
+          <PaymentPanel target={{ jobId: job.id }} amount={job.price} payment={payment} heldText="" />
         </div>
       )}
-      {job.status === "COMPLETED" && !job.rating && job.fundi && (
-        <div className="mt-4">
-          <RateJob jobId={job.id} fundiName={firstName(job.fundi.name)} />
-        </div>
-      )}
+    </li>
+  );
+}
+
+/** A finished job without a review yet, shown near the top of the account */
+export function ReviewInvite({ job }: { job: AccountJob }) {
+  return (
+    <li className={`${cardClass} p-5 sm:p-7`}>
+      <p className="mb-4 text-sm text-fg/65">
+        {job.title} · {formatDay(job.date)} · {job.area}
+      </p>
+      <RateJob jobId={job.id} fundiName={firstName(job.fundi?.name ?? "your fundi")} />
     </li>
   );
 }

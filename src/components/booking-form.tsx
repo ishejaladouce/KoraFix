@@ -31,12 +31,12 @@ export function BookingForm({ slug, title, price }: Props) {
   if (!session) {
     return (
       <aside className={panelClass}>
-        <p className="text-sm text-ink/65">Fixed price</p>
+        <p className="text-sm text-fg/65">Fixed price</p>
         <p className="mt-1 font-heading text-4xl font-semibold tracking-tight">{formatRwf(price)}</p>
         <ButtonLink href={`/login?next=/services/${slug}`} className="mt-6 w-full">
           Log in to book
         </ButtonLink>
-        <p className="mt-4 text-center text-sm text-ink/65">
+        <p className="mt-4 text-center text-sm text-fg/65">
           You only need your phone number. No payment now.
         </p>
       </aside>
@@ -121,7 +121,7 @@ export function BookingForm({ slug, title, price }: Props) {
           <select id="area" value={area} onChange={(event) => setArea(event.target.value)} className={inputClass}>
             <option value="">Choose your area</option>
             {AREAS.map((item) => (
-              <option key={item}>{item}</option>
+              <option key={item} value={item}>{item}</option>
             ))}
           </select>
         </Field>
@@ -150,7 +150,7 @@ export function BookingForm({ slug, title, price }: Props) {
         <Button type="submit" pending={pending}>
           Book for {formatRwf(price)}
         </Button>
-        <p className="flex items-start justify-center gap-2 text-sm text-ink/65">
+        <p className="flex items-start justify-center gap-2 text-sm text-fg/65">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           No payment now. You can cancel for free until a fundi accepts.
         </p>

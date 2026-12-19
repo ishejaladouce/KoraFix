@@ -1,16 +1,28 @@
 import type { LucideIcon } from "lucide-react";
 import { IconTile } from "@/components/ui/layout";
 
+/** Items next to a form, joined by one thin line */
+function Line({ children, last }: { children: React.ReactNode; last: boolean }) {
+  return (
+    <span className="relative flex flex-col items-center">
+      {children}
+      {!last && <span aria-hidden="true" className="w-px flex-1 bg-fg/15" />}
+    </span>
+  );
+}
+
 /** Numbered steps next to a form */
 export function StepList({ steps }: { steps: string[] }) {
   return (
-    <ol className="grid max-w-md gap-5">
+    <ol className="max-w-md">
       {steps.map((step, index) => (
-        <li key={step} className="flex gap-4">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-beige text-sm font-medium">
-            {index + 1}
-          </span>
-          <span className="pt-1 leading-relaxed text-ink/80">{step}</span>
+        <li key={step} className="flex gap-5">
+          <Line last={index === steps.length - 1}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-fg/20 text-xs font-medium tabular-nums">
+              0{index + 1}
+            </span>
+          </Line>
+          <span className="pt-2 pb-8 leading-relaxed text-fg/80">{step}</span>
         </li>
       ))}
     </ol>
@@ -19,13 +31,15 @@ export function StepList({ steps }: { steps: string[] }) {
 
 export function ReasonList({ reasons }: { reasons: { icon: LucideIcon; title: string; text: string }[] }) {
   return (
-    <ul className="grid max-w-md gap-6">
-      {reasons.map(({ icon, title, text }) => (
-        <li key={title} className="flex gap-4">
-          <IconTile icon={icon} />
-          <div>
-            <h2 className="text-lg">{title}</h2>
-            <p className="mt-0.5 leading-relaxed text-ink/70">{text}</p>
+    <ul className="max-w-md">
+      {reasons.map(({ icon, title, text }, index) => (
+        <li key={title} className="flex gap-5">
+          <Line last={index === reasons.length - 1}>
+            <IconTile icon={icon} />
+          </Line>
+          <div className="pt-1.5 pb-9">
+            <h2 className="text-xl">{title}</h2>
+            <p className="mt-1.5 leading-relaxed text-fg/70">{text}</p>
           </div>
         </li>
       ))}

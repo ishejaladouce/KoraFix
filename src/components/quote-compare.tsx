@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { BadgeCheck, Star } from "lucide-react";
 import { Badge } from "@/components/status-badge";
 import { toast } from "@/components/toast";
@@ -17,7 +18,7 @@ export type Offer = {
   days: number;
   message: string;
   materials: { name: string; quantity: string }[];
-  fundi: { name: string; rating: number; jobsDone: number; teamSize: number | null };
+  fundi: { id: string; name: string; rating: number; jobsDone: number; teamSize: number | null };
   tags: string[];
 };
 
@@ -28,19 +29,29 @@ export function QuoteCompare({ offers }: { offers: Offer[] }) {
     <div className="grid gap-4">
       <div className={`grid gap-4 ${offers.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {offers.map(({ id, amount, days, message, materials, fundi, tags }) => (
-          <article key={id} className="flex flex-col rounded-2xl border border-ink/15 p-5 sm:p-6">
+          <article key={id} className="flex flex-col rounded-2xl border border-fg/15 p-5 sm:p-6">
             <div className="flex items-start gap-3">
               <Avatar initials={initialsOf(fundi.name)} />
               <div className="min-w-0 flex-1">
                 <h4 className="flex items-center gap-1.5 font-medium">
-                  <span className="truncate">{fundi.name}</span>
+                  <Link
+                    href={`/fundis/${fundi.id}`}
+                    className="truncate underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
+                  >
+                    {fundi.name}
+                  </Link>
                   <BadgeCheck className="h-4 w-4 shrink-0" aria-label="Verified fundi" />
                 </h4>
-                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-sm text-ink/65">
+                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-sm text-fg/65">
                   {fundi.jobsDone > 0 ? (
                     <>
-                      <Star className="h-3.5 w-3.5 fill-ink text-ink" aria-hidden="true" />
-                      {fundi.rating.toFixed(1)} · {plural(fundi.jobsDone, "job")}
+                      {fundi.rating > 0 && (
+                        <>
+                          <Star className="h-3.5 w-3.5 fill-fg text-fg" aria-hidden="true" />
+                          {`${fundi.rating.toFixed(1)} · `}
+                        </>
+                      )}
+                      {plural(fundi.jobsDone, "job")}
                     </>
                   ) : (
                     "New on KoFi"
@@ -52,7 +63,7 @@ export function QuoteCompare({ offers }: { offers: Offer[] }) {
 
             <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <p className="font-heading text-3xl font-semibold tracking-tight">{formatRwf(amount)}</p>
-              <p className="text-sm text-ink/65">{plural(days, "day")} of work</p>
+              <p className="text-sm text-fg/65">{plural(days, "day")} of work</p>
             </div>
             {tags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -62,11 +73,11 @@ export function QuoteCompare({ offers }: { offers: Offer[] }) {
               </div>
             )}
 
-            <p className="mt-4 leading-relaxed text-ink/80">“{message}”</p>
+            <p className="mt-4 leading-relaxed text-fg/80">“{message}”</p>
             {materials.length > 0 && (
-              <div className="mt-4 rounded-2xl bg-cream p-4 text-sm">
+              <div className="mt-4 rounded-2xl bg-faint p-4 text-sm">
                 <p className="font-medium">Materials you need to buy</p>
-                <ul className="mt-2 grid gap-1 text-ink/75">
+                <ul className="mt-2 grid gap-1 text-fg/75">
                   {materials.map((row) => (
                     <li key={row.name} className="flex justify-between gap-4">
                       <span>{row.name}</span>

@@ -2,6 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { mayTryCode, TOO_MANY_TRIES } from "@/lib/code-attempts";
+import { payOutAfterCode } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { matchesFundi } from "@/lib/queries/fundi";
 import { getCurrentUser } from "@/lib/session";
@@ -134,15 +135,12 @@ export async function finishJob(jobId: string, code: string): Promise<ActionResu
       data: { status: "COMPLETED" },
     });
     if (count === 0) return;
-    await tx.payment.updateMany({
-      where: { jobId: job.id, status: "HELD" },
-      data: { status: "RELEASED" },
-    });
     await tx.fundiProfile.update({
       where: { id: fundi.id },
       data: { jobsDone: { increment: 1 } },
     });
   });
+  await payOutAfterCode({ jobId: job.id });
 
   updateTag("fundis");
   return { ok: true };

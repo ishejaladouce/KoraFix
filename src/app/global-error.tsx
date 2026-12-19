@@ -10,8 +10,8 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "#f4f1ea",
-          color: "#111111",
+          background: "#0a0a0a",
+          color: "#ffffff",
           fontFamily: "system-ui, sans-serif",
           textAlign: "center",
         }}
@@ -29,8 +29,8 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
               padding: "0 28px",
               border: 0,
               borderRadius: 999,
-              background: "#111111",
-              color: "#ffffff",
+              background: "#ffffff",
+              color: "#0a0a0a",
               font: "inherit",
               cursor: "pointer",
             }}

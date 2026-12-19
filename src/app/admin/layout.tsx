@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 
 export const metadata: Metadata = {
-  title: { default: "Admin — KoFi", template: "%s — KoFi admin" },
+  title: { default: "Admin", template: "%s — KoFi admin" },
   robots: { index: false }, // keep admin pages out of Google
 };
 

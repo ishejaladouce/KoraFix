@@ -13,7 +13,7 @@ import { formatRwf, plural } from "@/lib/format";
 import type { CatalogShop } from "@/lib/queries/catalog";
 import { AREAS } from "@/lib/types";
 
-export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
+export function MaterialsShop({ shops, asksPhone }: { shops: CatalogShop[]; asksPhone: boolean }) {
   const cart = useCart();
   const [category, setCategory] = useState("All");
 
@@ -47,31 +47,33 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
   const setArea = (value: string) => updateCart((current) => ({ ...current, area: value }));
 
   return (
-    <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
+    <div className={`mt-10 grid items-start gap-10 lg:gap-12 ${shop ? "lg:grid-cols-[1fr_380px]" : ""}`}>
       <div className="min-w-0">
-        <div className="flex flex-col gap-4 rounded-3xl bg-beige p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <label htmlFor="delivery-area" className="flex items-center gap-3 font-medium">
-            <Truck className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            Where should we deliver?
-          </label>
-          <select
-            id="delivery-area"
-            value={area}
-            onChange={(event) => setArea(event.target.value)}
-            className={`${inputClass} sm:max-w-56`}
-          >
-            <option value="">All areas</option>
-            {AREAS.map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
-        </div>
+        {shops.length > 0 && (
+          <div className="flex flex-col gap-4 rounded-3xl bg-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <label htmlFor="delivery-area" className="flex items-center gap-3 font-medium">
+              <Truck className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              Where should we deliver?
+            </label>
+            <select
+              id="delivery-area"
+              value={area}
+              onChange={(event) => setArea(event.target.value)}
+              className={`${inputClass} sm:max-w-56`}
+            >
+              <option value="">All areas</option>
+              {AREAS.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {!shop ? (
           <div className="mt-6">
             <EmptyState
               icon={Store}
-              title={area ? `No shop delivers to ${area} yet` : "No shops yet"}
+              title={area ? `No shop delivers to ${area} yet` : "Partner shops coming soon"}
               action={
                 area && (
                   <button type="button" onClick={() => setArea("")} className={buttonClass({ variant: "outline" })}>
@@ -80,7 +82,9 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
                 )
               }
             >
-              We are adding more partner shops. Try another area for now.
+              {area
+                ? "We are adding more partner shops. Try another area for now."
+                : "Our first partner shops are joining soon. Please come back in a few days."}
             </EmptyState>
           </div>
         ) : (
@@ -99,22 +103,22 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
                       updateCart((current) => ({ ...current, shopId: item.id }));
                     }}
                     className={`flex items-center gap-4 rounded-3xl border p-5 text-left transition ${
-                      active ? "border-ink bg-ink text-white" : "border-ink/10 bg-white hover:border-ink/40"
+                      active ? "border-fg bg-fg text-bg" : "border-fg/10 bg-surface hover:border-fg/40"
                     }`}
                   >
                     <span
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                        active ? "bg-white/10" : "bg-beige"
+                        active ? "bg-bg/10" : "bg-soft"
                       }`}
                     >
                       <Store className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-medium">{item.name}</span>
-                      <span className={`mt-0.5 block text-sm ${active ? "text-white/75" : "text-ink/65"}`}>
+                      <span className={`mt-0.5 block text-sm ${active ? "text-bg/75" : "text-fg/65"}`}>
                         {item.location} · {item.deliveryTime}
                       </span>
-                      <span className={`block text-sm ${active ? "text-white/75" : "text-ink/65"}`}>
+                      <span className={`block text-sm ${active ? "text-bg/75" : "text-fg/65"}`}>
                         {formatRwf(item.deliveryFee)} delivery
                       </span>
                     </span>
@@ -148,23 +152,23 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
                   return (
                     <li
                       key={product.id}
-                      className={`flex flex-col rounded-3xl border bg-white p-5 transition ${
-                        quantity > 0 ? "border-ink" : "border-ink/10"
+                      className={`flex flex-col rounded-3xl border bg-surface p-5 transition ${
+                        quantity > 0 ? "border-fg" : "border-fg/10"
                       }`}
                     >
                       <div
-                        className={`flex h-24 items-center justify-center rounded-2xl bg-cream ${
-                          product.inStock ? "text-ink" : "text-ink/30"
+                        className={`flex h-24 items-center justify-center rounded-2xl bg-faint ${
+                          product.inStock ? "text-fg" : "text-fg/30"
                         }`}
                       >
                         <CategoryIcon category={product.category} className="h-8 w-8" />
                       </div>
                       <h3 className="mt-4 text-lg leading-snug">{product.name}</h3>
-                      <p className="mt-1 text-sm text-ink/65">{product.unit}</p>
+                      <p className="mt-1 text-sm text-fg/65">{product.unit}</p>
                       <p className="mt-3 font-medium">{formatRwf(product.price)}</p>
                       <div className="mt-auto pt-4">
                         {!product.inStock ? (
-                          <p className="flex min-h-10 items-center justify-center rounded-full bg-ink/5 text-sm text-ink/65">
+                          <p className="flex min-h-10 items-center justify-center rounded-full bg-fg/5 text-sm text-fg/65">
                             Out of stock
                           </p>
                         ) : quantity > 0 ? (
@@ -193,7 +197,7 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
             ) : (
               <div className="mt-5">
                 <EmptyState icon={PackageOpen} title="Nothing here yet">
-                  This shop has no products in this category.
+                  This shop is still adding its products. Please come back soon.
                 </EmptyState>
               </div>
             )}
@@ -205,6 +209,7 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
         <CheckoutPanel
           key={shop.id}
           shop={shop}
+          asksPhone={asksPhone}
           area={area && shop.deliversTo.includes(area) ? area : ""}
           lines={lines}
           subtotal={subtotal}
@@ -218,7 +223,7 @@ export function MaterialsShop({ shops }: { shops: CatalogShop[] }) {
 
       {/* Always-visible summary on phones */}
       {shop && count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 animate-rise border-t border-ink/10 bg-white/95 p-3 backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 animate-rise border-t border-fg/10 bg-surface/95 p-3 backdrop-blur lg:hidden">
           <a href="#checkout" className={buttonClass({}, "w-full justify-between whitespace-nowrap")}>
             <span>Review order · {plural(count, "item")}</span>
             <span>{formatRwf(subtotal + shop.deliveryFee)}</span>
