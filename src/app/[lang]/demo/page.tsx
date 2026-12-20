@@ -43,7 +43,7 @@ export default async function DemoPage() {
       </div>
       <section className="theme-light relative isolate mt-16 flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl p-8 sm:p-12 md:mt-24">
         <Dots />
-        <h2 className="max-w-lg text-4xl leading-[1.05] sm:text-5xl">{t("Ready to try it?")}</h2>
+        <h2 className="max-w-lg text-2xl leading-[1.15] sm:text-3xl">{t("Ready to try it?")}</h2>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/services" size="lg">
             {t("Book a repair")}

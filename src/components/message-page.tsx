@@ -19,15 +19,15 @@ export function MessagePage({
       {code ? (
         <p
           aria-hidden="true"
-          className="animate-rise bg-linear-to-b from-fg to-fg/5 bg-clip-text font-heading text-[9rem] leading-none font-semibold tracking-tighter text-transparent sm:text-[15rem]"
+          className="animate-rise bg-linear-to-b from-fg to-fg/5 bg-clip-text font-heading text-8xl leading-none font-semibold tracking-tighter text-transparent sm:text-9xl"
         >
           {code}
         </p>
       ) : (
         <LogoMark className="h-16 w-16 animate-rise" />
       )}
-      <h1 className="mt-6 max-w-2xl animate-rise text-4xl leading-[1.08] [animation-delay:80ms] md:text-6xl">{title}</h1>
-      <p className="mt-5 max-w-md animate-rise text-lg leading-relaxed text-fg/70 [animation-delay:140ms]">{children}</p>
+      <h1 className="mt-5 max-w-2xl animate-rise text-3xl leading-[1.12] [animation-delay:80ms] md:text-4xl">{title}</h1>
+      <p className="mt-4 max-w-md animate-rise leading-relaxed text-fg/70 [animation-delay:140ms]">{children}</p>
       <div className="mt-9 flex animate-rise flex-wrap justify-center gap-3 [animation-delay:200ms]">{actions}</div>
     </main>
   );

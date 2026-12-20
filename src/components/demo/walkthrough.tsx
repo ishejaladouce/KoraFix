@@ -180,7 +180,7 @@ export function Walkthrough() {
           <h2
             key={position}
             aria-live={playing ? "off" : "polite"}
-            className="mt-6 min-h-34 animate-rise text-3xl leading-[1.12] sm:text-4xl lg:min-h-56 lg:text-5xl"
+            className="mt-6 min-h-34 animate-rise text-2xl leading-[1.15] sm:text-3xl lg:min-h-40 lg:text-4xl"
           >
             {t(text)}
           </h2>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, ClipboardList, MessageSquareQuote, Package, Plus, Wrench } from "lucide-react";
 import { EditName } from "@/components/account/edit-name";
 import { JobCard, PastJob, ReviewInvite } from "@/components/account/job-card";
+import { Announce } from "@/components/announce";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { TestModeNote } from "@/components/payments/test-mode-note";
 import { OrderBadge } from "@/components/status-badge";
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/layout";
 import { firstName, formatPhone, formatRwf } from "@/lib/format";
 import { type AccountOrder, getAccount } from "@/lib/queries/account";
+import { customerJobStep, customerOrderStep } from "@/lib/next-step";
 import { getApplication } from "@/lib/applications";
 import { requireUser } from "@/lib/session";
 import { getT } from "@/i18n/server";
@@ -51,9 +53,15 @@ async function Account() {
   const done = past.filter((job) => job.status === "COMPLETED");
   const toReview = done.filter((job) => !job.rating && job.fundi);
 
+  const news = [
+    ...jobs.map((job) => ({ id: job.id, step: customerJobStep(t, job) })),
+    ...orders.map((order) => ({ id: order.id, step: customerOrderStep(t, order) })),
+  ].flatMap(({ id, step }) => (step ? [{ id, ...step }] : []));
+
   return (
     <>
       <AutoRefresh />
+      <Announce news={news} />
       <PageHeader
         eyebrow={t("My account")}
         title={t("Hello, {}", firstName(user.name))}
@@ -112,7 +120,7 @@ async function Account() {
 
       <section className="mt-16" aria-labelledby="jobs">
         <SectionTitle id="jobs" title={t("My jobs")} />
-        <div className="mt-6 grid gap-5">
+        <div className="mt-6 grid grid-cols-1 gap-5">
           {active.length > 0 ? (
             active.map((job) => <JobCard key={job.id} job={job} />)
           ) : (
@@ -187,6 +195,7 @@ async function Account() {
 
 async function OrderRow({ order }: { order: AccountOrder }) {
   const t = await getT();
+  const step = customerOrderStep(t, order);
   const items = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const total = order.items.reduce((sum, item) => sum + item.price * item.quantity, order.deliveryFee);
   return (
@@ -203,6 +212,9 @@ async function OrderRow({ order }: { order: AccountOrder }) {
           <span className="block text-sm text-fg/65">
             {t.count(items, "{} item", "{} items")} · {formatRwf(total)} · {t.day(order.deliveryDate)}
           </span>
+          {(step?.mood === "act" || step?.mood === "problem") && (
+            <span className="mt-1 block text-sm font-medium">{t("Next step: {}", step.title)}</span>
+          )}
         </span>
         <OrderBadge status={order.status} />
         <ArrowRight

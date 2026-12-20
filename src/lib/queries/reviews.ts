@@ -8,7 +8,7 @@ const isReview = { status: "COMPLETED", rating: { not: null } } satisfies Prisma
 
 /** Names are shortened here, so a private name never reaches the browser */
 async function findReviews(where: Prisma.JobWhereInput, take: number) {
-  const [rows, total] = await Promise.all([
+  const [rows, groups] = await Promise.all([
     prisma.job.findMany({
       where: { ...where, ...isReview },
       select: {
@@ -19,12 +19,19 @@ async function findReviews(where: Prisma.JobWhereInput, take: number) {
       orderBy: [{ reviewedAt: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
       take,
     }),
-    prisma.job.aggregate({ where: { ...where, ...isReview }, _avg: { rating: true }, _count: true }),
+    prisma.job.groupBy({ by: ["rating"], where: { ...where, ...isReview }, _count: true }),
   ]);
 
+  const perStar = [5, 4, 3, 2, 1].map((stars) => ({
+    stars,
+    count: groups.find((group) => group.rating === stars)?._count ?? 0,
+  }));
+  const count = perStar.reduce((sum, row) => sum + row.count, 0);
+
   return {
-    count: total._count,
-    average: total._avg.rating ?? 0,
+    count,
+    perStar,
+    average: count ? perStar.reduce((sum, row) => sum + row.stars * row.count, 0) / count : 0,
     reviews: rows.map((row) => ({
       id: row.id,
       rating: row.rating ?? 0,
@@ -41,17 +48,19 @@ async function findReviews(where: Prisma.JobWhereInput, take: number) {
 
 export type Review = Awaited<ReturnType<typeof findReviews>>["reviews"][number];
 
-/** For the home page: the newest reviews with a few words */
+/** For the home page: three reviews */
 export async function getLatestReviews() {
   "use cache";
   cacheTag("reviews");
   cacheLife("minutes");
 
   const [all, written] = await Promise.all([
-    findReviews({}, 1),
-    findReviews({ review: { not: null } }, 5),
+    findReviews({}, 3),
+    findReviews({ review: { not: null } }, 3),
   ]);
-  return { average: all.average, count: all.count, reviews: written.count > 0 ? written.reviews : all.reviews };
+  // Reviews with words first, then ratings without words
+  const rest = all.reviews.filter((review) => !written.reviews.some((other) => other.id === review.id));
+  return { average: all.average, count: all.count, reviews: [...written.reviews, ...rest].slice(0, 3) };
 }
 
 /** Everything on a fundi's public page. No phone number here. */

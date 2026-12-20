@@ -5,7 +5,7 @@ import { CategoryShowcase, type ShowcaseItem } from "@/components/home/category-
 import { HeroPhoto } from "@/components/home/hero-photo";
 import { HowItWorks, WhyKofi } from "@/components/home/timelines";
 import { Reveal } from "@/components/reveal";
-import { NoReviews, ReviewWall } from "@/components/reviews";
+import { ReviewsSection } from "@/components/reviews";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { Dots, EmptyState, Eyebrow, NumberedLabel, container } from "@/components/ui/layout";
 import { categoryInfo } from "@/data/categories";
@@ -37,7 +37,7 @@ function chipsOf(services: Service[]) {
   return [...first, ...services.filter((service) => !first.includes(service))].slice(0, 4);
 }
 
-const section = "relative isolate overflow-clip py-24 md:py-36";
+const section = "relative isolate overflow-clip py-16 md:py-24";
 
 export default async function HomePage() {
   const t = await getT();
@@ -51,23 +51,23 @@ export default async function HomePage() {
       <section className="relative isolate overflow-clip">
         <Dots />
         <div
-          className={`${container} grid grid-cols-[minmax(0,1fr)] items-center gap-16 pt-14 pb-24 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[minmax(0,1.34fr)_minmax(0,1fr)] lg:gap-10 lg:py-16`}
+          className={`${container} grid grid-cols-[minmax(0,1fr)] items-center gap-14 pt-12 pb-16 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[minmax(0,1.34fr)_minmax(0,1fr)] lg:gap-10 lg:py-16`}
         >
           <div className="animate-rise">
             <Eyebrow>{t("Home repairs in Kigali")}</Eyebrow>
-            <h1 className="mt-6 text-[2.75rem] leading-[1] font-medium min-[400px]:text-[3.1rem] sm:text-7xl lg:text-[4.2rem] xl:text-[5.4rem]">
+            <h1 className="mt-5 text-4xl leading-[1.08] font-medium min-[400px]:text-[2.6rem] sm:text-5xl xl:text-6xl">
               {t("Something broken?")}
               <br />
               <span className="text-fg/50">{t("Get it")}</span> {t("fixed today.")}
             </h1>
-            <p className="mt-7 max-w-md text-lg leading-relaxed text-fg/75">
+            <p className="mt-5 max-w-md leading-relaxed text-fg/75 sm:text-lg">
               {t("Verified fundis at fixed prices. KoFi holds your payment until the job is done.")}
             </p>
 
             <form
               action="/services"
               role="search"
-              className="mt-9 flex h-16 max-w-lg items-center rounded-full border border-fg/25 bg-surface pr-2 pl-5 transition hover:border-fg/50 focus-within:border-fg focus-within:ring-4 focus-within:ring-fg/12"
+              className="mt-8 flex h-15 max-w-lg items-center rounded-full border border-fg/25 bg-surface pr-2 pl-5 transition hover:border-fg/50 focus-within:border-fg focus-within:ring-4 focus-within:ring-fg/12"
             >
               <Search className="h-5 w-5 shrink-0 text-fg/70" aria-hidden="true" />
               <label htmlFor="q" className="sr-only">
@@ -128,7 +128,7 @@ export default async function HomePage() {
           <Reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
             <div>
               <NumberedLabel number="01">{t("What we fix")}</NumberedLabel>
-              <h2 id="what" className="mt-6 max-w-2xl text-4xl leading-[1.05] sm:text-6xl">
+              <h2 id="what" className="mt-4 max-w-2xl text-3xl leading-[1.15] sm:text-4xl">
                 {t("One place for the whole house")}
               </h2>
             </div>
@@ -172,10 +172,8 @@ export default async function HomePage() {
       <section className={section}>
         <div className={container}>
           <Reveal>
-            <NumberedLabel number="04">{t("Reviews")}</NumberedLabel>
-            <h2 className="mt-6 max-w-3xl text-4xl leading-[1.05] sm:text-6xl">{t("In our customers' words")}</h2>
+            <ReviewsSection {...reviews} />
           </Reveal>
-          <Reveal>{reviews.count > 0 ? <ReviewWall {...reviews} /> : <NoReviews />}</Reveal>
         </div>
       </section>
 
@@ -229,13 +227,13 @@ function CallToAction({
   button: string;
 }) {
   return (
-    <div className="theme-photo group relative isolate flex min-h-[30rem] flex-col justify-end overflow-hidden rounded-3xl p-7 sm:min-h-[36rem] sm:p-10">
+    <div className="theme-photo group relative isolate flex min-h-88 flex-col justify-end overflow-hidden rounded-3xl p-6 sm:min-h-104 sm:p-8">
       <Image src={image} alt={alt} fill sizes="(min-width: 1024px) 40rem, 100vw" className="photo -z-20 object-cover" />
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/60 to-black/15" />
-      <h2 className="text-4xl sm:text-5xl">{title}</h2>
-      <p className="mt-4 max-w-md text-lg leading-relaxed text-white/80">{text}</p>
-      <div className="mt-8">
-        <ButtonLink href={href} size="lg">
+      <h2 className="text-2xl sm:text-3xl">{title}</h2>
+      <p className="mt-2.5 max-w-md leading-relaxed text-white/80">{text}</p>
+      <div className="mt-6">
+        <ButtonLink href={href}>
           {button}
           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
         </ButtonLink>

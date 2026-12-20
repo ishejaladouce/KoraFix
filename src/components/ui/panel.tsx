@@ -19,7 +19,7 @@ export function SuccessPanel({
       <span className="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-fg text-bg ring-8 ring-fg/10">
         <Check className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h2 className="mt-8 text-3xl">{title}</h2>
+      <h2 className="mt-6 text-2xl">{title}</h2>
       <div className="mx-auto mt-3 max-w-sm leading-relaxed text-fg/75">{children}</div>
       <div className="mt-8 grid gap-3">{actions}</div>
     </div>

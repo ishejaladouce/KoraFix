@@ -74,7 +74,7 @@ async function ServiceDetails({ params }: Props) {
       <div className="mt-5 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
         <div className="animate-rise">
           <Eyebrow>{t.say(service.category)}</Eyebrow>
-          <h1 className="mt-5 text-[2.6rem] leading-[1.04] wrap-break-word sm:text-6xl lg:text-7xl">{service.title}</h1>
+          <h1 className="mt-4 text-3xl leading-[1.12] wrap-break-word sm:text-4xl lg:text-5xl">{service.title}</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg/75">{service.description}</p>
           <p className="mt-5 flex items-center gap-2 text-fg/75">
             <Clock className="h-4 w-4" aria-hidden="true" />

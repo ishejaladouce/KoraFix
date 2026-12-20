@@ -28,10 +28,10 @@ export function QuoteCompare({ offers }: { offers: Offer[] }) {
   const { pending, error, run } = useAction();
 
   return (
-    <div className="grid gap-4">
-      <div className={`grid gap-4 ${offers.length > 1 ? "lg:grid-cols-2" : ""}`}>
+    <div className="grid grid-cols-1 gap-4">
+      <div className={`grid grid-cols-1 gap-4 ${offers.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {offers.map(({ id, amount, days, message, materials, fundi, tags }) => (
-          <article key={id} className="flex flex-col rounded-2xl border border-fg/15 p-5 sm:p-6">
+          <article key={id} className="flex min-w-0 flex-col rounded-2xl border border-fg/15 p-4 sm:p-6">
             <div className="flex items-start gap-3">
               <Avatar initials={initialsOf(fundi.name)} />
               <div className="min-w-0 flex-1">
@@ -64,7 +64,7 @@ export function QuoteCompare({ offers }: { offers: Offer[] }) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <p className="font-heading text-3xl font-semibold tracking-tight">{formatRwf(amount)}</p>
+              <p className="font-heading text-2xl font-semibold tracking-tight">{formatRwf(amount)}</p>
               <p className="text-sm text-fg/65">{t.count(days, "{} day of work", "{} days of work")}</p>
             </div>
             {tags.length > 0 && (
@@ -91,7 +91,7 @@ export function QuoteCompare({ offers }: { offers: Offer[] }) {
             )}
 
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
-              <Button size="sm" disabled={pending} onClick={() => run(() => acceptQuote(id), () => toast(t("{} is your fundi", fundi.name)))}>
+              <Button size="sm" disabled={pending} onClick={() => run(() => acceptQuote(id), () => toast(t("{} is your fundi", fundi.name), t("Next, pay safely with KoFi.")))}>
                 {t("Accept this quote")}
               </Button>
               <ConfirmButton

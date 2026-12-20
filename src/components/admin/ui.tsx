@@ -8,7 +8,7 @@ import { getT } from "@/i18n/server";
 export function AdminPageHeader({ title, description }: { title: string; description: React.ReactNode }) {
   return (
     <div className="animate-rise">
-      <h1 className="text-4xl md:text-5xl">{title}</h1>
+      <h1 className="text-3xl md:text-4xl">{title}</h1>
       <p className="mt-3 text-fg/65">{description}</p>
     </div>
   );

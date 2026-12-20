@@ -34,7 +34,7 @@ export function BookingForm({ slug, title, price }: Props) {
     return (
       <aside className={panelClass}>
         <p className="text-sm text-fg/65">{t("Fixed price")}</p>
-        <p className="mt-1 font-heading text-4xl font-semibold tracking-tight">{formatRwf(price)}</p>
+        <p className="mt-1 font-heading text-3xl font-semibold tracking-tight">{formatRwf(price)}</p>
         <ButtonLink href={`/login?next=/services/${slug}`} className="mt-6 w-full">
           {t("Log in to book")}
         </ButtonLink>

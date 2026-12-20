@@ -26,7 +26,10 @@ export async function Progress({ steps, current }: { steps: string[]; current: n
               {done && <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />}
             </span>
             <span
+              // Five long words don't fit on a phone: there, only the current one is written out
               className={`mt-2 block text-xs leading-tight sm:text-sm ${
+                steps.length > 4 && index !== current ? "max-sm:sr-only" : ""
+              } ${
                 index === current ? "font-medium" : done ? "text-fg/70" : "text-fg/60"
               }`}
             >

@@ -40,8 +40,10 @@ const CHANGED: ActionResult = {
 const isExpired = (transfer: { createdAt: Date }) =>
   Date.now() - transfer.createdAt.getTime() > CHARGE_MINUTES * 60_000;
 
+export type ChargeInfo = Pick<Transfer, "id" | "kind" | "status" | "reason" | "createdAt">;
+
 /** The newest payment request: waiting for the customer, or failed. Null when there is none. */
-export function chargeState(transfers: Transfer[]) {
+export function chargeState(transfers: ChargeInfo[]) {
   const charge = transfers
     .filter((transfer) => transfer.kind === "CHARGE")
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
@@ -52,7 +54,8 @@ export function chargeState(transfers: Transfer[]) {
   if (isExpired(charge)) {
     return { id: charge.id, state: "failed" as const, reason: "The request on your phone ran out of time." };
   }
-  return { id: charge.id, state: "waiting" as const, reason: null };
+  const secondsLeft = Math.ceil(CHARGE_MINUTES * 60 - (Date.now() - charge.createdAt.getTime()) / 1000);
+  return { id: charge.id, state: "waiting" as const, reason: null, secondsLeft };
 }
 
 /** Locks one payment, so two clicks or two people can't move the same money */

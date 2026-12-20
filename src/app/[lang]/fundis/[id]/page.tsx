@@ -46,7 +46,7 @@ async function Profile({ params }: Props) {
   const { id } = await params;
   const [profile, allServices] = await Promise.all([getFundiPublic(id), getServices()]);
   if (!profile) notFound();
-  const { fundi, reviews, count, average } = profile;
+  const { fundi, reviews, count, average, perStar } = profile;
   const services = allServices.filter((service) => fundi.skills.includes(service.category)).slice(0, 5);
 
   const checks = [
@@ -79,10 +79,10 @@ async function Profile({ params }: Props) {
               </Badge>
             ))}
           </div>
-          <h1 translate="no" className="mt-6 text-6xl leading-[1] wrap-break-word sm:text-7xl xl:text-8xl">
+          <h1 translate="no" className="mt-6 text-4xl leading-[1.08] wrap-break-word sm:text-5xl">
             {publicName(fundi.name)}
           </h1>
-          <p className="mt-5 text-xl text-fg/75">{fundi.skills.map(t.say).join(", ")}</p>
+          <p className="mt-4 text-lg text-fg/75">{fundi.skills.map(t.say).join(", ")}</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-fg/15 pt-6">
             {count > 0 ? (
               <p className="flex items-center gap-2">
@@ -119,11 +119,11 @@ async function Profile({ params }: Props) {
           skill={fundi.skills[0]}
           eager
           sizes="(min-width: 1024px) 38rem, 100vw"
-          className="aspect-[4/3] rounded-3xl lg:aspect-auto lg:min-h-[34rem]"
+          className="aspect-[4/3] rounded-3xl lg:aspect-auto lg:min-h-[26rem]"
         />
       </div>
 
-      <div className="mt-20 grid items-start gap-10 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+      <div className="mt-16 grid items-start gap-10 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
         {/* What they can do, with real prices */}
         <section id="prices">
           <SectionTitle title={t("What {} can fix", firstName(fundi.name))} />
@@ -181,7 +181,7 @@ async function Profile({ params }: Props) {
         </aside>
       </div>
 
-      <section id="reviews" className="mt-20 lg:mt-28">
+      <section id="reviews" className="mt-16 lg:mt-20">
         <SectionTitle title={t("Reviews")} note={t("Only customers with a finished job can write here.")} />
         <div className="mt-8">
           <Suspense fallback={<Skeleton className="h-28" />}>
@@ -189,8 +189,8 @@ async function Profile({ params }: Props) {
           </Suspense>
         </div>
         {count > 0 ? (
-          <div className="mt-10 grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
-            <RatingSummary average={average} count={count} />
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[18rem_1fr] lg:gap-14">
+            <RatingSummary average={average} count={count} perStar={perStar} />
             <ul className="grid gap-4 sm:grid-cols-2">
               {reviews.map((review, index) => (
                 <li key={review.id}>

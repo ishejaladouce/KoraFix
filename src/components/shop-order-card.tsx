@@ -1,7 +1,8 @@
 "use client";
 
-import { CalendarDays, MapPin, Phone, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CalendarDays, MapPin, Phone } from "lucide-react";
 import { CodeForm } from "@/components/code-form";
+import { NextStep } from "@/components/next-step";
 import { OrderBadge } from "@/components/status-badge";
 import { toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
@@ -11,15 +12,15 @@ import { cardClass } from "@/components/ui/layout";
 import { useAction } from "@/components/use-action";
 import { deliverOrder, moveOrder } from "@/lib/actions/shop";
 import { formatPhone, formatRwf, shortRef } from "@/lib/format";
+import type { Step } from "@/lib/next-step";
 import type { ShopOrder } from "@/lib/queries/shop";
 import { SLOT_LABEL } from "@/lib/status";
 import { useT } from "@/i18n/client";
 
-export function ShopOrderCard({ order }: { order: ShopOrder }) {
+export function ShopOrderCard({ order, step, paid }: { order: ShopOrder; step?: Step | null; paid: boolean }) {
   const t = useT();
   const { pending, error, run } = useAction();
   const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const paid = order.payments.some((payment) => payment.status === "HELD");
   const phone = order.customer.phoneNumber;
 
   return (
@@ -32,6 +33,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
           </div>
           <OrderBadge status={order.status} />
         </div>
+        {step && <NextStep step={step} className="mt-4" />}
 
         <ul className="mt-4 divide-y divide-fg/10 border-y border-fg/10">
           {order.items.map((item) => (
@@ -70,14 +72,6 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
               {formatPhone(phone)}
             </a>
           )}
-          <p className="flex items-start gap-2">
-            {paid ? (
-              <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
-            ) : (
-              <TriangleAlert className="mt-1 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
-            )}
-            {paid ? t("Paid. KoFi holds the money for you.") : t("The customer has not paid yet.")}
-          </p>
         </div>
 
         <div className="mt-auto grid gap-2">
@@ -87,7 +81,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
               onClick={() =>
                 run(
                   () => moveOrder(order.id, "confirm"),
-                  () => toast(t("Order confirmed. The customer can see it.")),
+                  () => toast(t("Order confirmed. The customer can see it."), t("Next, prepare the items.")),
                 )
               }
             >
@@ -100,7 +94,7 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
               onClick={() =>
                 run(
                   () => moveOrder(order.id, "send"),
-                  () => toast(t("The customer knows it is on the way.")),
+                  () => toast(t("The customer knows it is on the way."), t("Next, ask for the delivery code when it arrives.")),
                 )
               }
             >
@@ -128,7 +122,10 @@ export function ShopOrderCard({ order }: { order: ShopOrder }) {
               onSubmit={(code) =>
                 run(
                   () => deliverOrder(order.id, code),
-                  () => toast(t("Delivered! The order is complete.")),
+                  () => toast(
+                      t("Delivered! The order is complete."),
+                      paid ? t("Your money is on its way to your phone.") : t("We send your money as soon as the customer pays."),
+                    ),
                 )
               }
             />

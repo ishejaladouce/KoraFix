@@ -113,7 +113,7 @@ export default async function HelpPage() {
               <span aria-hidden="true" className="text-sm text-muted tabular-nums">
                 0{index + 1}
               </span>
-              <h2 className="mt-3 text-3xl md:text-4xl">{group.title}</h2>
+              <h2 className="mt-3 text-2xl md:text-3xl">{group.title}</h2>
             </div>
             <div className="divide-y divide-fg/12">
               {group.items.map(({ q, a, link }) => (
@@ -142,7 +142,7 @@ export default async function HelpPage() {
         ))}
         <div className="theme-light relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-3xl p-8 sm:p-12">
           <Dots />
-          <p className="font-heading text-3xl font-medium tracking-tight sm:text-5xl">{t("Still have a question?")}</p>
+          <p className="font-heading text-2xl font-medium tracking-tight sm:text-3xl">{t("Still have a question?")}</p>
           <ButtonLink href="/contact" size="lg">
             {t("Contact us")}
           </ButtonLink>

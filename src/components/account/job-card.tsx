@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Phone, Star } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { CancelJob } from "@/components/account/cancel-job";
+import { NextStep } from "@/components/next-step";
 import { PaymentPanel } from "@/components/payments/payment-panel";
 import { Progress } from "@/components/progress";
 import { type Offer, QuoteCompare } from "@/components/quote-compare";
@@ -12,6 +13,7 @@ import { JobBadge } from "@/components/status-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Avatar, cardClass } from "@/components/ui/layout";
 import { firstName, formatPhone, formatRwf, initialsOf } from "@/lib/format";
+import { customerJobStep, payStage } from "@/lib/next-step";
 import { type AccountJob, readMaterials } from "@/lib/queries/account";
 import { SLOT_LABEL } from "@/lib/status";
 import { getT } from "@/i18n/server";
@@ -62,6 +64,7 @@ export async function JobCard({ job }: { job: AccountJob }) {
   const confirmed = job.status === "ASSIGNED" || job.status === "IN_PROGRESS";
   const accepted = job.quotes.find((quote) => quote.status === "ACCEPTED");
   const materials = readMaterials(accepted?.materials);
+  const step = customerJobStep(t, job);
 
   return (
     <article id={`job-${job.id}`} className={`${cardClass} p-5 sm:p-8`}>
@@ -85,13 +88,11 @@ export async function JobCard({ job }: { job: AccountJob }) {
         <Progress steps={flow.steps.map(t.say)} current={flow.order.indexOf(job.status)} />
       </div>
 
-      <div className="mt-7 grid gap-4">
-        {job.status === "REQUESTED" && (
-          <p className="rounded-2xl bg-faint p-5 text-fg/75">
-            {job.kind === "QUOTE"
-              ? t("Verified fundis in {} can see your request. Their prices will appear here.", job.area)
-              : t("Verified fundis in {} can see your job. The first one to accept will appear here.", job.area)}
-          </p>
+      <div className="mt-7 grid grid-cols-1 gap-4">
+        {step && <NextStep step={step} />}
+
+        {confirmed && job.price && (
+          <PaymentPanel target={{ jobId: job.id }} amount={job.price} payment={payment} status={job.status} />
         )}
 
         {offers.length > 0 && (
@@ -154,18 +155,9 @@ export async function JobCard({ job }: { job: AccountJob }) {
           </div>
         )}
 
-        {confirmed && job.price && (
-          <PaymentPanel
-            target={{ jobId: job.id }}
-            amount={job.price}
-            payment={payment}
-            heldText={t("Your money is safe with KoFi until the job is done.")}
-          />
-        )}
-
         {confirmed && (
           <SecretCode label={t("Your completion code")} code={job.completionCode}>
-            {t("Happy with the work? Give this code to {}. It confirms the job is done and releases the payment. Never share it before that.", firstName(job.fundi?.name ?? t("your fundi")))}
+            {t("Give it to {} only when the work is done and you are happy.", firstName(job.fundi?.name ?? t("your fundi")))}
           </SecretCode>
         )}
 
@@ -179,6 +171,8 @@ export async function JobCard({ job }: { job: AccountJob }) {
 export async function PastJob({ job }: { job: AccountJob }) {
   const t = await getT();
   const payment = job.payments[0];
+  const step = job.status === "COMPLETED" && job.price ? customerJobStep(t, job) : null;
+  const paid = payStage(payment, job.status) === "paid";
   return (
     <li className="p-5 sm:px-8 sm:py-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
@@ -199,9 +193,10 @@ export async function PastJob({ job }: { job: AccountJob }) {
         </div>
         <JobBadge status={job.status} />
       </div>
-      {job.status === "COMPLETED" && job.price && (!payment || payment.status === "PENDING") && (
-        <div className="mt-4">
-          <PaymentPanel target={{ jobId: job.id }} amount={job.price} payment={payment} heldText="" />
+      {step && job.price && !paid && (
+        <div className="mt-4 grid gap-4">
+          <NextStep step={step} />
+          <PaymentPanel target={{ jobId: job.id }} amount={job.price} payment={payment} status={job.status} />
         </div>
       )}
     </li>

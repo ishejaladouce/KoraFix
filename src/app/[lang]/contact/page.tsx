@@ -58,7 +58,7 @@ export default async function ContactPage() {
               <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
             </span>
           </span>
-          <span className="mt-auto pt-14 font-heading text-4xl font-medium tracking-tight sm:text-6xl">{t.say(main.title)}</span>
+          <span className="mt-auto pt-10 font-heading text-2xl font-medium tracking-tight sm:text-3xl">{t.say(main.title)}</span>
           <span className="mt-4 max-w-md text-lg text-fg/75">{t.say(main.text)}</span>
         </a>
         <div className="grid gap-4">

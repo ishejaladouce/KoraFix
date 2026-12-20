@@ -36,12 +36,14 @@ export function PayNow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-10 text-sm font-medium underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
+        className="min-h-10 justify-self-start text-sm font-medium underline decoration-fg/30 underline-offset-4 hover:decoration-fg"
       >
         {label}
       </button>
     ) : (
-      <Button onClick={() => setOpen(true)}>{label}</Button>
+      <Button className="justify-self-start max-sm:w-full" onClick={() => setOpen(true)}>
+        {label}
+      </Button>
     );
   }
 
@@ -56,15 +58,12 @@ export function PayNow({
           () => payNow(target, method, phone),
           () => {
             setOpen(false);
-            toast(
-              asksPhone
-                ? t("Now approve the payment on your phone.")
-                : t("Number saved. We will contact you to collect the payment."),
-            );
+            // With a request on the phone, the page itself shows the next step
+            if (!asksPhone) toast(t("Number saved"), t("KoFi contacts you to collect the payment."));
           },
         );
       }}
-      className="grid w-full max-w-md basis-full animate-pop gap-4"
+      className="grid w-full max-w-md animate-pop gap-4"
     >
       <p className="font-medium">{t("Which number will pay {}?", formatRwf(amount))}</p>
       <PayFields

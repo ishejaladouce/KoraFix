@@ -113,7 +113,7 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
         noValidate
         className={panelClass}
       >
-        <h1 className="text-3xl">{signUp ? t("Create your account") : t("Log in")}</h1>
+        <h1 className="text-2xl">{signUp ? t("Create your account") : t("Log in")}</h1>
         <p className="mt-3 leading-relaxed text-fg/70">
           {signUp
             ? t("Book repairs, compare prices and follow every job. It is free, and there is no password.")
@@ -215,7 +215,7 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t("Change number")}
       </button>
-      <h1 className="mt-3 text-3xl">{t("Enter your code")}</h1>
+      <h1 className="mt-3 text-2xl">{t("Enter your code")}</h1>
       <p className="mt-3 leading-relaxed text-fg/70">
         {t("We sent 6 digits to")}{" "}
         <strong className="font-medium text-fg">{formatPhone(fullPhone ?? phone)}</strong>.

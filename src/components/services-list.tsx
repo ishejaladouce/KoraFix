@@ -125,7 +125,7 @@ export function ServicesList({ services, initialCategory, initialQuery }: Props)
                     {t.say(service.duration)}
                   </span>
                 </span>
-                <h2 className="mt-9 text-3xl leading-tight">{service.title}</h2>
+                <h2 className="mt-7 text-2xl leading-tight">{service.title}</h2>
                 <p className="mt-2.5 leading-relaxed text-fg/70">{service.description}</p>
                 <span className="mt-auto flex items-end justify-between pt-9">
                   <span>
@@ -165,7 +165,7 @@ export function ServicesList({ services, initialCategory, initialQuery }: Props)
         <div className="theme-light relative isolate mt-16 flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl p-8 sm:p-12">
           <Dots />
           <div>
-            <h2 className="text-4xl sm:text-5xl">{t("Is your job bigger?")}</h2>
+            <h2 className="text-2xl sm:text-3xl">{t("Is your job bigger?")}</h2>
             <p className="mt-3 max-w-md text-lg text-fg/75">
               {t("Describe it once, and compare prices from several fundis.")}
             </p>

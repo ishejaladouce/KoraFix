@@ -17,7 +17,14 @@ export async function getShopPortal(ownerId: string) {
       items: {
         select: { id: true, quantity: true, price: true, product: { select: { name: true, unit: true } } },
       },
-      payments: { select: { status: true, amount: true } },
+      payments: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: {
+          status: true, amount: true, phone: true,
+          transfers: { select: { id: true, kind: true, status: true, reason: true, createdAt: true } },
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -27,5 +34,5 @@ export async function getShopPortal(ownerId: string) {
 }
 
 export type ShopPortal = NonNullable<Awaited<ReturnType<typeof getShopPortal>>>;
-export type ShopOrder = ShopPortal["orders"][number];
+export type ShopOrder = Omit<ShopPortal["orders"][number], "payments">;
 export type ShopProduct = ShopPortal["shop"]["products"][number];

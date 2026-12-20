@@ -20,7 +20,7 @@ export async function AuthPage({ signUp = false }: { signUp?: boolean }) {
             className="photo object-cover"
           />
           <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-black/20" />
-          <p className="absolute inset-x-0 bottom-0 max-w-lg p-12 font-heading text-5xl leading-[1.08] font-medium tracking-tight">
+          <p className="absolute inset-x-0 bottom-0 max-w-lg p-12 font-heading text-3xl leading-[1.15] font-medium tracking-tight">
             {signUp ? t("Your home, in good hands.") : t("Good hands, fair prices, safe money.")}
           </p>
         </div>

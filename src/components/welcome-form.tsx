@@ -32,7 +32,7 @@ export function WelcomeForm({ next, name }: { next: string; name?: string }) {
       className={`${panelClass} animate-rise`}
     >
       <IconTile icon={UserRound} className="h-14 w-14" />
-      <h1 className="mt-6 text-3xl">{t("Complete your profile")}</h1>
+      <h1 className="mt-5 text-2xl">{t("Complete your profile")}</h1>
       <p className="mt-3 leading-relaxed text-fg/70">
         {t("What is your name? Fundis and shops see it when you book or order.")}
       </p>

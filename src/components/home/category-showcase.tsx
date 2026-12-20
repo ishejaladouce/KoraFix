@@ -60,13 +60,13 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
       ref={ref}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      className="mt-12 grid gap-8 md:mt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16"
+      className="mt-10 grid gap-8 md:mt-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16"
     >
       {/* The photo */}
       <div className="lg:order-2">
         <Link
           href={`/services?category=${encodeURIComponent(current.category.toLowerCase())}`}
-          className="theme-photo group relative block aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[16/11] lg:aspect-[5/5]"
+          className="theme-photo group relative block aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[16/11] lg:aspect-[5/4]"
         >
           {items.map((item, index) => (
             <Image
@@ -83,7 +83,7 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 p-6 sm:p-8">
             <span key={current.category} className="animate-rise">
               <span className="block text-sm text-white/80">{t.count(current.count, "{} service from", "{} services from")}</span>
-              <span className="mt-1 block font-heading text-3xl font-medium tracking-tight sm:text-5xl">
+              <span className="mt-1 block font-heading text-2xl font-medium tracking-tight sm:text-3xl">
                 {formatRwf(current.from)}
               </span>
               <span className="mt-3 block max-w-sm text-sm leading-relaxed text-white/80">
@@ -118,11 +118,11 @@ export function CategoryShowcase({ items }: { items: ShowcaseItem[] }) {
                   onMouseEnter={() => setActive(index)}
                   onFocus={() => setActive(index)}
                   onClick={() => choose(index)}
-                  className="flex w-full items-center gap-5 py-4 text-left sm:py-5"
+                  className="flex w-full items-center gap-5 py-4 text-left"
                 >
                   <span className="w-7 text-xs text-muted tabular-nums">{String(index + 1).padStart(2, "0")}</span>
                   <span
-                    className={`flex-1 font-heading text-3xl font-medium tracking-tight transition duration-500 sm:text-5xl ${
+                    className={`flex-1 font-heading text-xl font-medium tracking-tight transition duration-500 sm:text-2xl ${
                       open ? "translate-x-1" : "text-fg/45"
                     }`}
                   >

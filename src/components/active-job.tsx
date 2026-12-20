@@ -1,7 +1,8 @@
 "use client";
 
-import { MapPin, Phone, ShieldCheck, TriangleAlert } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { CodeForm } from "@/components/code-form";
+import { NextStep } from "@/components/next-step";
 import { JobBadge } from "@/components/status-badge";
 import { toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
@@ -10,14 +11,14 @@ import { Avatar, cardClass } from "@/components/ui/layout";
 import { useAction } from "@/components/use-action";
 import { finishJob, startJob } from "@/lib/actions/fundi";
 import { formatPhone, formatRwf, initialsOf } from "@/lib/format";
+import type { Step } from "@/lib/next-step";
 import type { FundiJob } from "@/lib/queries/fundi";
 import { SLOT_LABEL } from "@/lib/status";
 import { useT } from "@/i18n/client";
 
-export function ActiveJob({ job }: { job: FundiJob }) {
+export function ActiveJob({ job, step, paid }: { job: FundiJob; step: Step; paid: boolean }) {
   const t = useT();
   const { pending, error, run } = useAction();
-  const paid = job.payments.some((payment) => payment.status === "HELD");
   const started = job.status === "IN_PROGRESS";
 
   return (
@@ -32,8 +33,9 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         </div>
         <JobBadge status={job.status} />
       </div>
+      <NextStep step={step} className="mt-5" />
 
-      <div className="mt-5 grid gap-4 rounded-2xl border border-fg/15 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+      <div className="mt-4 grid gap-4 rounded-2xl border border-fg/15 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="flex items-start gap-3">
           <Avatar initials={initialsOf(job.customerName)} />
           <div className="min-w-0">
@@ -54,20 +56,6 @@ export function ActiveJob({ job }: { job: FundiJob }) {
         {job.note && <p className="text-fg/80 sm:col-span-2">“{job.note}”</p>}
       </div>
 
-      <p className="mt-4 flex items-start gap-2.5 text-sm text-fg/75">
-        {paid ? (
-          <>
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
-            {t("The customer has paid. KoFi holds the money until you finish.")}
-          </>
-        ) : (
-          <>
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-fg" aria-hidden="true" />
-            {t("The customer has not paid yet. We show you here when the money arrives.")}
-          </>
-        )}
-      </p>
-
       <div className="mt-5 grid justify-items-start gap-3">
         {started ? (
           <div className="w-full">
@@ -80,7 +68,10 @@ export function ActiveJob({ job }: { job: FundiJob }) {
               onSubmit={(code) =>
                 run(
                   () => finishJob(job.id, code),
-                  () => toast(t("Well done! The job is complete.")),
+                  () => toast(
+                      t("Well done! The job is complete."),
+                      paid ? t("Your money is on its way to your phone.") : t("We send your money as soon as the customer pays."),
+                    ),
                 )
               }
             />

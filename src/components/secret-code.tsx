@@ -9,7 +9,7 @@ export function SecretCode({ label, code, children }: { label: string; code: str
           <KeyRound className="h-4 w-4" aria-hidden="true" />
           {label}
         </p>
-        <p className="mt-1 font-heading text-4xl font-semibold tracking-[0.2em] tabular-nums">{code}</p>
+        <p className="mt-1 font-heading text-3xl font-semibold tracking-[0.2em] tabular-nums">{code}</p>
       </div>
       <p className="max-w-sm text-sm leading-relaxed text-fg/75">{children}</p>
     </div>

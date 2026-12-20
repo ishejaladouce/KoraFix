@@ -45,7 +45,14 @@ export async function getFundiPortal(userId: string) {
       select: {
         id: true, title: true, status: true, area: true, address: true, date: true, slot: true,
         note: true, price: true, customerName: true, customerPhone: true, rating: true, review: true,
-        payments: { select: { status: true, amount: true } },
+        payments: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            status: true, amount: true, phone: true,
+            transfers: { select: { id: true, kind: true, status: true, reason: true, createdAt: true } },
+          },
+        },
       },
       orderBy: { date: "asc" },
     }),
@@ -62,4 +69,4 @@ export async function getFundiPortal(userId: string) {
 
 export type FundiPortal = NonNullable<Awaited<ReturnType<typeof getFundiPortal>>>;
 export type FundiOffer = FundiPortal["offers"][number];
-export type FundiJob = FundiPortal["jobs"][number];
+export type FundiJob = Omit<FundiPortal["jobs"][number], "payments">;

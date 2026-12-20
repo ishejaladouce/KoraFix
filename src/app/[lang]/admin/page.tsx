@@ -55,7 +55,7 @@ async function Content() {
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card title={t("Money through KoFi")} note={t("Payments received per week, last 7 weeks")}>
-          <p className="mb-5 font-heading text-3xl font-semibold tracking-tight">
+          <p className="mb-5 font-heading text-2xl font-semibold tracking-tight">
             {formatRwf(sum(data.moneyPerWeek))}
           </p>
           <WeekChart data={data.moneyPerWeek} name={t("Received")} money />
@@ -90,7 +90,7 @@ async function Content() {
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <Card title={t("Jobs per week")} note={t("By visit date, up to next week")}>
-          <p className="mb-5 font-heading text-3xl font-semibold tracking-tight">{sum(data.jobsPerWeek)}</p>
+          <p className="mb-5 font-heading text-2xl font-semibold tracking-tight">{sum(data.jobsPerWeek)}</p>
           <WeekChart data={data.jobsPerWeek} name={t("Jobs")} />
         </Card>
 

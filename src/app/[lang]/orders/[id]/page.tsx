@@ -2,16 +2,19 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, PackageX, Phone, Store, Wallet } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, Store, Wallet } from "lucide-react";
+import { Announce } from "@/components/announce";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { NextStep } from "@/components/next-step";
 import { PaymentPanel } from "@/components/payments/payment-panel";
 import { TestModeNote } from "@/components/payments/test-mode-note";
 import { Progress } from "@/components/progress";
 import { SecretCode } from "@/components/secret-code";
 import { OrderBadge, PaymentBadge } from "@/components/status-badge";
 import { ButtonLink } from "@/components/ui/button";
-import { Eyebrow, IconTile, Page, cardClass } from "@/components/ui/layout";
+import { Eyebrow, Page, cardClass } from "@/components/ui/layout";
 import { formatPhone, formatRwf, shortRef } from "@/lib/format";
+import { customerOrderStep } from "@/lib/next-step";
 import { getOrder } from "@/lib/queries/account";
 import { requireUser } from "@/lib/session";
 import { METHOD_LABEL, SLOT_LABEL } from "@/lib/status";
@@ -54,11 +57,14 @@ async function Order({ params }: Props) {
   const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const payment = order.payments[0];
   const rejected = order.status === "REJECTED";
+  const own = user.id === order.customerId;
+  const step = own ? customerOrderStep(t, order) : null;
   const open = !rejected && order.status !== "DELIVERED";
 
   return (
     <Page className="max-w-5xl">
-      {open && <AutoRefresh />}
+      <AutoRefresh />
+      {step && <Announce news={[{ id: order.id, ...step }]} />}
       <Link
         href={user.role === "ADMIN" ? "/admin/orders" : "/account#orders"}
         className="inline-flex min-h-10 items-center gap-1.5 text-sm text-fg/65 transition hover:text-fg"
@@ -72,47 +78,32 @@ async function Order({ params }: Props) {
           <Eyebrow>
             {t("Order {} · {}", shortRef(order.id), t.moment(order.createdAt))}
           </Eyebrow>
-          <h1 className="mt-3 text-4xl leading-[1.08] md:text-5xl">{t(headline[order.status])}</h1>
+          <h1 className="mt-3 text-3xl leading-[1.12] md:text-4xl">{t(headline[order.status])}</h1>
         </div>
         <OrderBadge status={order.status} />
       </div>
       <TestModeNote className="mt-6" />
 
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="grid gap-6">
-          {payment?.status === "PENDING" && !rejected && user.id === order.customerId && (
-            <PaymentPanel
-              target={{ orderId: order.id }}
-              amount={payment.amount}
-              payment={payment}
-              heldText=""
-            />
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-4">
+          {step && <NextStep step={step} />}
+          {payment && own && !(rejected && payment.status === "PENDING") && (
+            <PaymentPanel target={{ orderId: order.id }} amount={payment.amount} payment={payment} status={order.status} />
           )}
 
           {rejected ? (
-            <div className={`${cardClass} p-6 sm:p-8`}>
-              <IconTile icon={PackageX} />
-              <p className="mt-4 text-lg">
-                {t("{} doesn't have everything you need right now.", order.shop.name)}
-              </p>
-              <p className="mt-2 text-fg/70">
-                {payment?.status === "HELD"
-                  ? t("KoFi will refund the money we are holding for you.")
-                  : payment?.status === "REFUNDED"
-                    ? t("Your money has been refunded.")
-                    : t("You have not been charged.")}
-              </p>
-              <ButtonLink href="/materials" className="mt-6">
+            own && (
+              <ButtonLink href="/materials" className="justify-self-start">
                 {t("Order from another shop")}
               </ButtonLink>
-            </div>
+            )
           ) : (
             <div className={`${cardClass} p-6 sm:p-8`}>
               <Progress steps={stepNames.map(t.say)} current={steps.indexOf(order.status)} />
               {open && (
                 <div className="mt-8">
                   <SecretCode label={t("Your delivery code")} code={order.deliveryCode}>
-                    {t("Give this code to the driver only when everything has arrived. It tells KoFi to pay the shop.")}
+                    {t("Give it to the driver only when everything has arrived.")}
                   </SecretCode>
                 </div>
               )}
@@ -182,9 +173,6 @@ async function Order({ params }: Props) {
                   {payment.phone ? ` · ${formatPhone(payment.phone)}` : ""}
                 </p>
                 <PaymentBadge status={payment.status} closed={rejected} />
-                {payment.status === "HELD" && open && (
-                  <p className="mt-2 text-sm text-fg/70">{t("Your money is safe with KoFi until your order arrives.")}</p>
-                )}
               </div>
             </div>
           )}

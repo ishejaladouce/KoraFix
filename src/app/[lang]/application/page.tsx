@@ -45,7 +45,7 @@ async function Status() {
     <div className={`${cardClass} animate-rise p-6 sm:p-10`}>
       {waiting && <AutoRefresh />}
       <IconTile icon={waiting ? Hourglass : CircleX} className="h-14 w-14" />
-      <h1 className="mt-6 text-4xl leading-[1.08] sm:text-5xl">
+      <h1 className="mt-6 text-3xl leading-[1.12] sm:text-4xl">
         {waiting ? t("Your application is being reviewed") : t("Your application was not approved")}
       </h1>
       <p className="mt-5 max-w-lg text-lg leading-relaxed text-fg/75">

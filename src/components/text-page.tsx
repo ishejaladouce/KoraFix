@@ -28,7 +28,7 @@ export async function TextPage({
             <span aria-hidden="true" className="text-sm text-muted tabular-nums">
               0{index + 1}
             </span>
-            <h2 className="text-2xl md:text-3xl">{section.title}</h2>
+            <h2 className="text-xl md:text-2xl">{section.title}</h2>
             <ul className="grid max-w-2xl gap-4">
               {section.body.map((item, line) => (
                 <li key={line} className="flex gap-4 leading-relaxed text-fg/80">

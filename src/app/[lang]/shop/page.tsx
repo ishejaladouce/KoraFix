@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Banknote, Hourglass, Inbox, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { Announce } from "@/components/announce";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { TestModeNote } from "@/components/payments/test-mode-note";
 import { NoProfile } from "@/components/no-profile";
@@ -18,6 +19,7 @@ import {
   cardClass,
 } from "@/components/ui/layout";
 import { formatRwf, shortRef } from "@/lib/format";
+import { shopOrderStep } from "@/lib/next-step";
 import { getShopPortal } from "@/lib/queries/shop";
 import { requireRole } from "@/lib/session";
 import { getT } from "@/i18n/server";
@@ -73,6 +75,8 @@ async function ShopPortal() {
   const open = orders
     .filter((order) => OPEN.includes(order.status))
     .sort((a, b) => OPEN.indexOf(a.status) - OPEN.indexOf(b.status));
+  const steps = new Map(orders.map((order) => [order.id, shopOrderStep(t, order)]));
+  const news = [...steps].flatMap(([id, step]) => (step ? [{ id, ...step }] : []));
   const closed = orders.filter((order) => !OPEN.includes(order.status));
   const total = (status: string, list = orders) =>
     list
@@ -84,6 +88,7 @@ async function ShopPortal() {
   return (
     <>
       <AutoRefresh />
+      <Announce news={news} />
       <PageHeader eyebrow={t("Shop portal")} title={shop.name}>
         <p>
           {t("{} delivery for {} to {}", t.say(shop.deliveryTime), formatRwf(shop.deliveryFee), shop.deliversTo.join(", "))}
@@ -104,9 +109,11 @@ async function ShopPortal() {
 
       <section className="mt-16">
         <SectionTitle title={t("Orders to prepare")} note={t("Confirm, send, then type the customer's code on delivery.")} />
-        <div className="mt-6 grid gap-5">
+        <div className="mt-6 grid grid-cols-1 gap-5">
           {open.length > 0 ? (
-            open.map((order) => <ShopOrderCard key={order.id} order={order} />)
+            open.map(({ payments: [payment], ...order }) => (
+              <ShopOrderCard key={order.id} order={order} paid={payment?.status === "HELD"} step={steps.get(order.id)} />
+            ))
           ) : (
             <EmptyState icon={PackageCheck} title={orders.length > 0 ? t("All orders are done") : t("No orders yet")}>
               {shop.products.length > 0

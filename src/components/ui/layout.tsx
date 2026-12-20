@@ -13,7 +13,7 @@ export function Page({ children, className = "" }: { children: React.ReactNode; 
   return (
     <main className="relative isolate overflow-x-clip">
       <Dots className="bottom-auto h-[38rem]" />
-      <div className={`${container} pt-12 pb-24 md:pt-20 md:pb-36 ${className}`}>{children}</div>
+      <div className={`${container} pt-10 pb-20 md:pt-14 md:pb-28 ${className}`}>{children}</div>
     </main>
   );
 }
@@ -50,8 +50,8 @@ export function PageHeader({
     <div className="flex animate-rise flex-wrap items-end justify-between gap-x-10 gap-y-8">
       <div className="max-w-3xl min-w-0">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-5 text-[2.6rem] leading-[1.04] wrap-break-word sm:text-6xl lg:text-7xl">{title}</h1>
-        {children && <div className="mt-6 max-w-xl text-lg leading-relaxed text-fg/70">{children}</div>}
+        <h1 className="mt-4 text-3xl leading-[1.12] wrap-break-word sm:text-4xl lg:text-5xl">{title}</h1>
+        {children && <div className="mt-4 max-w-xl leading-relaxed text-fg/70">{children}</div>}
       </div>
       {action}
     </div>
@@ -72,7 +72,7 @@ export function SectionTitle({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t border-fg/15 pt-6">
       <div>
-        <h2 id={id} className="text-2xl md:text-3xl">
+        <h2 id={id} className="text-xl md:text-2xl">
           {title}
         </h2>
         {note && <p className="mt-1.5 text-fg/65">{note}</p>}
@@ -105,12 +105,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="relative isolate flex flex-col items-center overflow-hidden rounded-3xl border border-fg/10 bg-surface px-6 py-16 shadow-card text-center">
+    <div className="relative isolate flex flex-col items-center overflow-hidden rounded-3xl border border-fg/10 bg-surface px-6 py-12 shadow-card text-center">
       <Dots />
       <span className="rounded-full border border-fg/10 p-2.5">
         <IconTile icon={icon} className="h-14 w-14 bg-surface" />
       </span>
-      <h3 className="mt-6 text-2xl">{title}</h3>
+      <h3 className="mt-5 text-xl">{title}</h3>
       <p className="mt-2.5 max-w-sm leading-relaxed text-fg/70">{children}</p>
       {action && <div className="mt-7 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>
@@ -140,7 +140,7 @@ export function StatGrid({
             {label}
             <Icon className="hidden h-4 w-4 shrink-0 sm:block" strokeWidth={1.5} aria-hidden="true" />
           </dt>
-          <dd className="mt-8 font-heading text-[1.4rem] leading-tight font-medium tracking-tight tabular-nums sm:text-[1.65rem]">
+          <dd className="mt-5 font-heading text-[1.3rem] leading-tight font-medium tracking-tight tabular-nums sm:text-2xl">
             {value.replace("\u00a0", " ")}
           </dd>
           <dd className={`mt-1.5 text-xs sm:text-sm ${index === 0 ? "text-bg/75" : "text-fg/65"}`}>{note}</dd>

@@ -146,6 +146,9 @@ The log-in code appears in the terminal.
 - [ ] **Shop:** add, edit and delete a product. Confirm an order, then type the customer's delivery code
 - [ ] **Customer:** book a service and cancel it. Ask for a quote, compare, accept one
 - [ ] **Customer:** Pay → **Send request** → **Approve** on the pretend phone. Try **Decline** too
+  - Every step shows a message and **Your next step**: request sent → approve (with the time left) → processing → KoFi holds it → fundi or shop is paid
+  - Keep the fundi open in a second window: "The customer has paid. You can go." appears by itself within 15 seconds
+  - Let one request run out (3 minutes): it says why, and offers **Try again**
 - [ ] **Fundi:** accept a job, start it, type the customer's code to finish it
 - [ ] **Customer:** give stars and a comment. The review is on the home page and on the fundi's page
 - [ ] Press the sun or moon at the top: light and dark

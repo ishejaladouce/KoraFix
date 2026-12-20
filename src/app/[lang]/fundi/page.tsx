@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BadgeCheck, Banknote, Briefcase, Hourglass, Inbox, ShieldCheck, Star } from "lucide-react";
 import { ActiveJob } from "@/components/active-job";
+import { Announce } from "@/components/announce";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { TestModeNote } from "@/components/payments/test-mode-note";
 import { OfferCard } from "@/components/offer-card";
@@ -19,6 +20,7 @@ import {
   cardClass,
 } from "@/components/ui/layout";
 import { firstName, formatRwf, isPastDay } from "@/lib/format";
+import { fundiJobStep } from "@/lib/next-step";
 import { getFundiPortal } from "@/lib/queries/fundi";
 import { requireRole } from "@/lib/session";
 import { getT } from "@/i18n/server";
@@ -71,6 +73,7 @@ async function FundiPortal() {
 
   const active = jobs.filter((job) => job.status !== "COMPLETED");
   const finished = jobs.filter((job) => job.status === "COMPLETED").reverse();
+  const steps = new Map(jobs.map((job) => [job.id, fundiJobStep(t, job)]));
   const payments = jobs.flatMap((job) => job.payments);
   const total = (status: string) =>
     payments.filter((payment) => payment.status === status).reduce((sum, payment) => sum + payment.amount, 0);
@@ -78,6 +81,7 @@ async function FundiPortal() {
   return (
     <>
       <AutoRefresh />
+      <Announce news={[...steps].map(([id, step]) => ({ id, ...step }))} />
       <PageHeader
         eyebrow={t("Fundi portal")}
         title={t("Hello, {}", firstName(fundi.name))}
@@ -118,9 +122,11 @@ async function FundiPortal() {
 
       <section id="my-jobs" className="mt-16">
         <SectionTitle title={t("My jobs")} />
-        <div className="mt-6 grid gap-5">
+        <div className="mt-6 grid grid-cols-1 gap-5">
           {active.length > 0 ? (
-            active.map((job) => <ActiveJob key={job.id} job={job} />)
+            active.map(({ payments: [payment], ...job }) => (
+              <ActiveJob key={job.id} job={job} paid={payment?.status === "HELD"} step={steps.get(job.id)!} />
+            ))
           ) : (
             <EmptyState icon={Briefcase} title={t("No active jobs")}>
               {offers.length > 0
@@ -133,7 +139,7 @@ async function FundiPortal() {
 
       <section className="mt-16">
         <SectionTitle title={t("Job offers")} note={t("New jobs that match your skills and areas.")} />
-        <div className="mt-6 grid gap-5">
+        <div className="mt-6 grid grid-cols-1 gap-5">
           {offers.length > 0 ? (
             offers.map((job) => <OfferCard key={job.id} job={job} late={isPastDay(job.date)} />)
           ) : (
@@ -188,7 +194,12 @@ async function FundiPortal() {
                     </p>
                   )}
                 </div>
-                <PaymentBadge status={job.payments[0]?.status ?? "PENDING"} />
+                <div className="sm:text-right">
+                  <PaymentBadge status={job.payments[0]?.status ?? "PENDING"} />
+                  {job.payments[0]?.status !== "RELEASED" && (
+                    <p className="mt-1.5 max-w-60 text-sm text-fg/70">{steps.get(job.id)?.text}</p>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
