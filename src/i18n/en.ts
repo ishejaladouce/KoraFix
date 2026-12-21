@@ -1423,9 +1423,55 @@ const texts = [
   // data/materials
   "Paint",
   "Tiles",
+
+  // demo log-in and service fundis
+  "Fundis who do this",
+  "Book now and we will find a verified fundi near you.",
+  "Book once: a verified fundi near you accepts the job.",
+  "Demo: open KoFi as",
+  "Opening…",
+  "The demo accounts are not ready yet. Run the demo data script first.",
+  "Demo log-in is off.",
+  "Choose a demo account.",
+  "We couldn't open the demo. Please try again.",
 ] as const;
 
 export type Key = (typeof texts)[number];
 export type Dictionary = Record<Key, string>;
 
-export const en = Object.fromEntries(texts.map((text) => [text, text])) as Dictionary;
+/**
+ * Plainer English for the words people see most. The left side stays the key
+ * (rw.ts and fr.ts use it); the right side is what an English visitor reads.
+ */
+const plainer: Partial<Dictionary> = {
+  "Book a fix": "Get a fundi",
+  "Book this fix": "Request a fundi",
+  "Log in to book": "Log in to request a fundi",
+  "Booking sent": "Request sent",
+  "Follow my booking": "See my request",
+  "Get a quote": "Ask for prices",
+  "Get a free quote": "Ask for prices, free",
+  "Describe it and get a free quote": "Something else? Describe it",
+  "Something else? Ask for a free quote": "Something else? Describe it",
+  "Log in to ask for a quote": "Log in to ask for prices",
+  "Quotes": "Prices",
+  "Quotes I sent": "Prices I sent",
+  "The customer wants a quote": "The customer wants your price",
+  "Write a quote": "Give your price",
+  "Send quote": "Send price",
+  "Accept this quote": "Choose this fundi",
+  "Fundi portal": "My work",
+  "Shop portal": "My shop",
+  "Job offers": "New jobs for you",
+  "No new offers right now": "No new jobs right now",
+  "Held for you": "Waiting for you",
+  "Released when you finish": "Paid when you finish",
+  "Released on delivery": "Paid on delivery",
+  "Your completion code": "Your code",
+  "Book once: a verified fundi near you accepts the job.": "Send one request. A fundi near you takes the job.",
+};
+
+export const en = {
+  ...(Object.fromEntries(texts.map((text) => [text, text])) as Dictionary),
+  ...plainer,
+} as Dictionary;

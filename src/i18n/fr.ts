@@ -1417,4 +1417,15 @@ export const fr: Dictionary = {
   // data/materials
   "Paint": "Peintures",
   "Tiles": "Carreaux",
+
+  // demo log-in and service fundis
+  "Fundis who do this": "Les fundis qui font ce travail",
+  "Book now and we will find a verified fundi near you.": "Réservez maintenant, nous trouvons un fundi vérifié près de chez vous.",
+  "Book once: a verified fundi near you accepts the job.": "Une seule réservation : un fundi vérifié près de chez vous accepte le travail.",
+  "Demo: open KoFi as": "Démo : ouvrir KoFi en tant que",
+  "Opening…": "Ouverture…",
+  "The demo accounts are not ready yet. Run the demo data script first.": "Les comptes de démo ne sont pas encore prêts. Lancez d'abord le script des données de démo.",
+  "Demo log-in is off.": "La connexion de démo est désactivée.",
+  "Choose a demo account.": "Choisissez un compte de démo.",
+  "We couldn't open the demo. Please try again.": "Impossible d'ouvrir la démo. Veuillez réessayer.",
 };

@@ -119,3 +119,25 @@ export async function getReviewChance(userId: string, fundiId: string) {
   ]);
   return { isSelf: self > 0, jobId: job?.id, reviewed: reviewed > 0 };
 }
+
+/** For a service page: the best fundis for this type of work, each with their latest written review */
+export async function getFundisFor(category: string) {
+  "use cache";
+  cacheTag("fundis", "reviews");
+  cacheLife("minutes");
+
+  const fundis = (await getFundis()).filter((fundi) => fundi.skills.includes(category)).slice(0, 4);
+  const latest = await Promise.all(
+    fundis.map((fundi) =>
+      prisma.job.findFirst({
+        where: { fundiId: fundi.id, ...isReview, review: { not: null } },
+        select: { review: true, customerName: true, reviewPrivate: true },
+        orderBy: [{ reviewedAt: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
+      }),
+    ),
+  );
+  return fundis.map((fundi, index) => {
+    const row = latest[index];
+    return { ...fundi, quote: row?.review ? { text: row.review, name: reviewerName(row.customerName, row.reviewPrivate) } : null };
+  });
+}

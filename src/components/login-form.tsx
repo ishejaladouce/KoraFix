@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, HardHat, Info, Store } from "lucide-react";
+import { ArrowLeft, HardHat, Info, ShieldCheck, Store, User } from "lucide-react";
 import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, inputClass } from "@/components/ui/form";
 import { panelClass } from "@/components/ui/panel";
 import { authClient } from "@/lib/auth-client";
 import { getSignUpCode } from "@/lib/actions/accounts";
+import { demoLogin } from "@/lib/actions/demo";
+import type { DemoRole } from "@/lib/demo";
 import { updateName } from "@/lib/actions/jobs";
 import { formatPhone, hasRealName } from "@/lib/format";
 import { safePath } from "@/lib/safe-path";
@@ -23,7 +25,14 @@ const OFFLINE = "We could not reach KoFi. Check your internet and try again.";
 const SUSPENDED = "Your account is suspended. Please contact KoFi, and we will help you.";
 
 /** One form for both pages. Creating an account also asks for a name. */
-export function LoginForm({ signUp = false }: { signUp?: boolean }) {
+const DEMO_BUTTONS = [
+  { role: "CUSTOMER", label: "Customer", icon: User },
+  { role: "FUNDI", label: "Fundi", icon: HardHat },
+  { role: "SHOP", label: "Shop", icon: Store },
+  { role: "ADMIN", label: "Admin", icon: ShieldCheck },
+] as const;
+
+export function LoginForm({ signUp = false, demo = false }: { signUp?: boolean; demo?: boolean }) {
   const t = useT();
   const { refetch } = authClient.useSession();
   const params = useSearchParams();
@@ -37,6 +46,7 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
   const [error, setError] = useState("");
   const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [opening, setOpening] = useState<DemoRole | null>(null);
   const fullPhone = toRwandaPhone(phone);
   const keepNext = next ? `?next=${encodeURIComponent(next)}` : "";
 
@@ -103,6 +113,17 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
     window.location.replace(named ? path : `/welcome?next=${encodeURIComponent(path)}`);
   }
 
+  async function openDemo(role: DemoRole) {
+    setError("");
+    setOpening(role);
+    const result = await demoLogin(role).catch(() => ({ ok: false as const, error: OFFLINE }));
+    if (!result.ok) {
+      setOpening(null);
+      return setError(result.error);
+    }
+    window.location.replace(next ?? "/dashboard");
+  }
+
   if (step === "phone") {
     return (
       <form
@@ -166,6 +187,26 @@ export function LoginForm({ signUp = false }: { signUp?: boolean }) {
             {signUp ? t("Log in") : t("Create an account")}
           </Link>
         </p>
+        {demo && !signUp && (
+          <div className="mt-6 border-t border-fg/10 pt-6">
+            <p className="text-sm text-fg/70">{t("Demo: open KoFi as")}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {DEMO_BUTTONS.map(({ role, label, icon: Icon }) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => openDemo(role)}
+                  disabled={opening !== null}
+                  aria-busy={opening === role}
+                  className={`${workLink} disabled:opacity-60`}
+                >
+                  <Icon className={`h-4 w-4 shrink-0 ${opening === role ? "animate-pulse" : ""}`} strokeWidth={1.5} aria-hidden="true" />
+                  {opening === role ? t("Opening…") : t(label)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {signUp && (
           <div className="mt-6 border-t border-fg/10 pt-6">
             <p className="text-sm text-fg/70">{t("Want to earn with KoFi? Apply first, then log in with the same number.")}</p>

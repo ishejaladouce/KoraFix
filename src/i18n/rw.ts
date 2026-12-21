@@ -1417,4 +1417,15 @@ export const rw: Dictionary = {
   // data/materials
   "Paint": "Irangi",
   "Tiles": "Amakaro",
+
+  // demo log-in and service fundis
+  "Fundis who do this": "Abafundi bakora ibi",
+  "Book now and we will find a verified fundi near you.": "Saba ubu, tukubonere fundi wemejwe uri hafi yawe.",
+  "Book once: a verified fundi near you accepts the job.": "Usaba rimwe: fundi wemejwe uri hafi yawe yemera akazi.",
+  "Demo: open KoFi as": "Igerageza: fungura KoFi nka",
+  "Opening…": "Birafunguka…",
+  "The demo accounts are not ready yet. Run the demo data script first.": "Konti z'igerageza ntiziraboneka. Banza ukoreshe porogaramu y'amakuru y'igerageza.",
+  "Demo log-in is off.": "Kwinjira mu igerageza birafunze.",
+  "Choose a demo account.": "Hitamo konti y'igerageza.",
+  "We couldn't open the demo. Please try again.": "Ntitwashoboye gufungura igerageza. Ongera ugerageze.",
 };

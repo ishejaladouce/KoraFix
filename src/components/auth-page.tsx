@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { LoginForm } from "@/components/login-form";
 import { Dots, Skeleton } from "@/components/ui/layout";
+import { demoLoginOn } from "@/lib/demo";
 import { getT } from "@/i18n/server";
 
 /** Log in and create account share one look: a photo on the left, the form on the right */
@@ -29,7 +30,7 @@ export async function AuthPage({ signUp = false }: { signUp?: boolean }) {
         <Dots />
         <div className="mx-auto w-full max-w-md animate-rise">
           <Suspense fallback={<Skeleton className="h-96" />}>
-            <LoginForm signUp={signUp} />
+            <LoginForm signUp={signUp} demo={demoLoginOn()} />
           </Suspense>
         </div>
       </div>

@@ -332,3 +332,11 @@ Also: the site says "wowe" (ukeneye, hitamo), not "mwebwe". A few sentences use 
 | You are approved! | Vous êtes accepté ! | |
 
 Also read Privacy and Terms in both languages, because they are promises to your users.
+
+## Demo night
+
+1. Run `npx tsx scripts/demo-data.ts` and type DEMO. It keeps your admin, removes everything else and adds the demo (fundis with reviews, two shops, demo accounts).
+2. On Vercel, add `DEMO_LOGIN=true` (plus `PAYMENTS_MODE=test`), then redeploy.
+3. On the log-in page, tap Customer, Fundi, Shop or Admin. No code needed.
+4. What to show: Customer pays for "Unblock a drain" and compares two quotes. Fundi Jean Bosco gets paid, starts and finishes with the code, accepts "Fix a toilet" and writes a quote. Shop confirms Aline's order and delivers with the code. Admin approves Theogene.
+5. AFTER the presentation: delete `DEMO_LOGIN` on Vercel and redeploy. While it is on, anyone with the link can open the demo accounts.

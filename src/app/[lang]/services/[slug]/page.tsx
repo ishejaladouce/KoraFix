@@ -1,13 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clock, Package, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Clock, MapPin, Package, ShieldCheck, Star, Wallet } from "lucide-react";
 import { BookingForm } from "@/components/booking-form";
 import { Eyebrow, IconTile, Page, SectionTitle, Skeleton, cardClass } from "@/components/ui/layout";
-import { categoryInfo } from "@/data/categories";
-import { formatRwf } from "@/lib/format";
+import { formatRwf, initialsOf, publicName } from "@/lib/format";
+import { getFundisFor } from "@/lib/queries/reviews";
 import { getServiceBySlug, getServices } from "@/lib/queries/services";
 import { getT } from "@/i18n/server";
 
@@ -63,7 +62,6 @@ async function ServiceDetails({ params }: Props) {
   const [service, services] = await Promise.all([getServiceBySlug(slug), getServices()]);
   if (!service?.active) notFound();
 
-  const photo = categoryInfo(service.category);
   const related = services
     .filter((item) => item.slug !== service.slug)
     .sort((a, b) => Number(b.category === service.category) - Number(a.category === service.category))
@@ -81,9 +79,9 @@ async function ServiceDetails({ params }: Props) {
             {t.say(service.duration)}
           </p>
 
-          <div className="group relative mt-10 hidden aspect-[16/9] overflow-hidden rounded-3xl lg:block">
-            <Image src={photo.image} alt={t.say(photo.alt)} fill loading="eager" sizes="46rem" className="photo object-cover" />
-          </div>
+          <Suspense fallback={<Skeleton className="mt-10 h-56" />}>
+            <ServiceFundis category={service.category} />
+          </Suspense>
 
           <ul className="mt-12 hidden gap-8 lg:grid lg:grid-cols-3">
             <Promises />
@@ -124,6 +122,71 @@ async function ServiceDetails({ params }: Props) {
         </section>
       )}
     </>
+  );
+}
+
+/** The fundis who do this work, so people see who may come before they book */
+async function ServiceFundis({ category }: { category: string }) {
+  const t = await getT();
+  const fundis = await getFundisFor(category);
+
+  return (
+    <section className="mt-10" aria-labelledby="service-fundis">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="service-fundis" className="text-xl">{t("Fundis who do this")}</h2>
+        {fundis.length > 0 && (
+          <Link href="/fundis" className="shrink-0 text-sm text-fg/70 underline-offset-4 hover:text-fg hover:underline">
+            {t("See all")}
+          </Link>
+        )}
+      </div>
+      {fundis.length === 0 ? (
+        <p className="mt-3 max-w-xl text-fg/70">{t("Book now and we will find a verified fundi near you.")}</p>
+      ) : (
+        <>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {fundis.map((fundi) => (
+              <li key={fundi.id}>
+                <Link
+                  href={`/fundis/${fundi.id}`}
+                  className={`${cardClass} group flex h-full flex-col gap-3 p-5 transition hover:border-fg/40`}
+                >
+                  <span className="flex items-center gap-3">
+                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fg text-sm font-medium text-bg">
+                      {initialsOf(fundi.name)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span translate="no" className="block truncate font-medium">{publicName(fundi.name)}</span>
+                      <span className="flex items-center gap-1 text-sm text-fg/65">
+                        <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        {fundi.jobsDone > 0 ? t.count(fundi.jobsDone, "{} job done", "{} jobs done") : t("New on KoFi")}
+                      </span>
+                    </span>
+                    {fundi.reviews > 0 && (
+                      <span className="flex items-center gap-1 text-sm font-medium tabular-nums" aria-label={t("{} out of 5 stars", fundi.rating.toFixed(1))}>
+                        <Star className="h-3.5 w-3.5 fill-fg" aria-hidden="true" />
+                        {fundi.rating.toFixed(1)}
+                      </span>
+                    )}
+                  </span>
+                  {fundi.quote ? (
+                    <span className="line-clamp-2 text-sm leading-relaxed text-fg/75">
+                      <span translate="no">“{fundi.quote.text}”</span> <span className="text-fg/55">· {fundi.quote.name}</span>
+                    </span>
+                  ) : (
+                    <span className="flex items-start gap-1.5 text-sm text-fg/65">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      {fundi.areas.slice(0, 3).join(", ")}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-fg/65">{t("Book once: a verified fundi near you accepts the job.")}</p>
+        </>
+      )}
+    </section>
   );
 }
 
