@@ -1425,6 +1425,17 @@ const texts = [
   "Tiles",
 
   // demo log-in and service fundis
+  "Customers can see you and you can take jobs.",
+  "Fee not paid ({} a month)",
+  "Fee paid until {}",
+  "Fee received?",
+  "Mark fee as paid",
+  "Monthly fee paid until {}",
+  "Pay next month early",
+  "Pay your monthly fee to take jobs",
+  "{} a month. Right after you pay, customers can see you and you can take jobs.",
+  "{} can take jobs for one more month",
+  "Pay your monthly KoFi fee first. Then you can take jobs.",
   "Home repairs,",
   "made simple.",
   "KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.",

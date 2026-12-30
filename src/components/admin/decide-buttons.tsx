@@ -8,6 +8,7 @@ import { useAction } from "@/components/use-action";
 import {
   approveFundi,
   approveShop,
+  markFeePaid,
   movePayment,
   rejectFundi,
   rejectShop,
@@ -129,6 +130,25 @@ export function PaymentButtons({
           onConfirm={() => run(() => movePayment(id, "refund"), () => toast(t("Marked as refunded")))}
         />
       )}
+      <FormError>{error}</FormError>
+    </div>
+  );
+}
+
+/** Staff record a monthly fee that was paid to KoFi directly */
+export function FeeButton({ id, name }: { id: string; name: string }) {
+  const t = useT();
+  const { pending, error, run } = useAction();
+  return (
+    <div className="grid justify-items-end gap-1 lg:justify-items-start">
+      <ConfirmButton
+        label={t("Mark fee as paid")}
+        question={t("Fee received?")}
+        confirmLabel={t("Yes")}
+        variant="outline"
+        pending={pending}
+        onConfirm={() => run(() => markFeePaid(id), () => toast(t("{} can take jobs for one more month", name)))}
+      />
       <FormError>{error}</FormError>
     </div>
   );

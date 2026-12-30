@@ -1419,6 +1419,17 @@ export const rw: Dictionary = {
   "Tiles": "Amakaro",
 
   // demo log-in and service fundis
+  "Customers can see you and you can take jobs.": "Abakiriya barakubona kandi ushobora gufata akazi.",
+  "Fee not paid ({} a month)": "Umusanzu ntiwishyuwe ({} ku kwezi)",
+  "Fee paid until {}": "Umusanzu wishyuwe kugeza {}",
+  "Fee received?": "Umusanzu wakiriwe?",
+  "Mark fee as paid": "Emeza ko umusanzu wishyuwe",
+  "Monthly fee paid until {}": "Umusanzu w'ukwezi wishyuwe kugeza {}",
+  "Pay next month early": "Ishyura ukwezi gutaha hakiri kare",
+  "Pay your monthly fee to take jobs": "Ishyura umusanzu w'ukwezi kugira ngo ufate akazi",
+  "{} a month. Right after you pay, customers can see you and you can take jobs.": "{} ku kwezi. Ukimara kwishyura, abakiriya barakubona kandi ushobora gufata akazi.",
+  "{} can take jobs for one more month": "{} ashobora gufata akazi ukwezi kumwe kongeyeho",
+  "Pay your monthly KoFi fee first. Then you can take jobs.": "Banza wishyure umusanzu wa KoFi w'ukwezi. Hanyuma ushobora gufata akazi.",
   "Home repairs,": "Gusana inzu,",
   "made simple.": "byoroshye.",
   "KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.": "KoFi ihuza ingo, abafundi n'amaduka y'ibikoresho. Tugenzura buri wese kandi tubika amafaranga neza kugeza akazi karangiye.",

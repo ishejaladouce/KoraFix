@@ -6,7 +6,7 @@
  * It removes ALL data (services, fundis, shops, products, jobs, quotes, orders,
  * payments, reviews and users). Only the admin with ADMIN_PHONE (in .env) stays.
  * Then it adds the demo: services, verified fundis with finished jobs and real
- * reviews, two shops with products, and four demo accounts that open with one tap
+ * reviews and this month's fee paid, two shops with products, and four demo accounts that open with one tap
  * on the log-in page while DEMO_LOGIN=true (see src/lib/demo.ts).
  *
  * The laptop and the live site share one database, so this changes BOTH.
@@ -20,6 +20,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { services } from "../src/data/services";
 import { DEMO_ACCOUNTS } from "../src/lib/demo";
+import { FUNDI_FEE } from "../src/lib/membership";
 
 const CONFIRM_WORD = "DEMO";
 
@@ -232,6 +233,14 @@ async function main() {
               teamSize: fundi.teamSize, cooperative: fundi.cooperative, verified: true, status: "APPROVED",
               jobsDone: done.length,
               rating: rated.length ? rated.reduce((sum, job) => sum + job.rating, 0) / rated.length : 0,
+              paidUntil: day(20), // this month's fee is paid (src/lib/membership.ts)
+            },
+          });
+          await tx.payment.create({
+            data: {
+              kind: "MEMBERSHIP", userId: owner.id, amount: FUNDI_FEE, method: "MOMO", phone: fundi.phone, status: "RELEASED",
+              createdAt: day(-10),
+              transfers: { create: { kind: "CHARGE", status: "SUCCESS", amount: FUNDI_FEE, method: "MOMO", phone: fundi.phone, test: true } },
             },
           });
           fundis.set(fundi.key, row.id);

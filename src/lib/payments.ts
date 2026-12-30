@@ -1,3 +1,4 @@
+import { FUNDI_FEE, addPaidMonth } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult, PayMethodValue } from "@/lib/validation";
 import type { Prisma, Transfer } from "@/generated/prisma/client";
@@ -127,7 +128,16 @@ async function settle(transferId: string, success: boolean, reason?: string): Pr
       data: success ? { status: "SUCCESS" } : { status: "FAILED", reason },
     });
     if (count === 0) return null;
-    const transfer = await tx.transfer.findUniqueOrThrow({ where: { id: transferId } });
+    const transfer = await tx.transfer.findUniqueOrThrow({ where: { id: transferId }, include: { payment: true } });
+    if (success && transfer.kind === "CHARGE" && transfer.payment.kind === "MEMBERSHIP") {
+      // A fundi's monthly fee: KoFi keeps it, and the fundi gets one more month
+      const { count: paid } = await tx.payment.updateMany({
+        where: { id: transfer.paymentId, status: "PENDING" },
+        data: { status: "RELEASED" },
+      });
+      if (paid > 0 && transfer.payment.userId) await addPaidMonth(tx, transfer.payment.userId);
+      return { ...transfer, kind: "MEMBERSHIP" as const };
+    }
     if (success) {
       const { from, to } = AFTER[transfer.kind];
       await tx.payment.updateMany({
@@ -235,6 +245,31 @@ export async function recordByHand(
     if (move.to === "RELEASED" && !payment.finished) return CHANGED;
     if (move.to === "REFUNDED" && !payment.closed) return CHANGED;
     await tx.payment.update({ where: { id: payment.id }, data: { status: move.to } });
+    return { ok: true };
+  });
+}
+
+/** Staff collected a fundi's monthly fee themselves (cash, or MoMo to KoFi's own number) */
+export async function recordFeeByHand(fundiId: string): Promise<ActionResult> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "FundiProfile" WHERE "id" = ${fundiId} FOR UPDATE`;
+    const fundi = await tx.fundiProfile.findUnique({ where: { id: fundiId } });
+    if (!fundi?.userId || fundi.status !== "APPROVED") return CHANGED;
+    const open = await tx.payment.findFirst({
+      where: { userId: fundi.userId, kind: "MEMBERSHIP", status: "PENDING" },
+      include: { transfers: { where: { status: "SENT" } } },
+    });
+    if (open && open.transfers.length > 0) {
+      return { ok: false, error: "A payment request is still open. Wait 3 minutes, then refresh." };
+    }
+    if (open) {
+      await tx.payment.update({ where: { id: open.id }, data: { status: "RELEASED" } });
+    } else {
+      await tx.payment.create({
+        data: { kind: "MEMBERSHIP", userId: fundi.userId, amount: FUNDI_FEE, method: "MOMO", phone: fundi.phone, status: "RELEASED" },
+      });
+    }
+    await addPaidMonth(tx, fundi.userId);
     return { ok: true };
   });
 }

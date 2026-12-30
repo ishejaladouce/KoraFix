@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { mayTryCode, TOO_MANY_TRIES } from "@/lib/code-attempts";
 import { payOutAfterCode } from "@/lib/payments";
+import { feePaid } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 import { matchesFundi } from "@/lib/queries/fundi";
 import { getCurrentUser } from "@/lib/session";
@@ -17,6 +18,11 @@ const TAKEN: ActionResult = {
   error: "This job is no longer open. Another fundi may have taken it.",
 };
 
+const FEE_DUE: ActionResult = {
+  ok: false,
+  error: "Pay your monthly KoFi fee first. Then you can take jobs.",
+};
+
 async function currentFundi() {
   const user = await getCurrentUser();
   if (!user || user.role !== "FUNDI") return null;
@@ -29,6 +35,7 @@ async function currentFundi() {
 export async function acceptJob(jobId: string): Promise<ActionResult> {
   const fundi = await currentFundi();
   if (!fundi) return NOT_ALLOWED;
+  if (!feePaid(fundi.paidUntil)) return FEE_DUE;
 
   const { count } = await prisma.job.updateMany({
     where: {
@@ -56,6 +63,7 @@ export type QuoteInput = {
 export async function sendQuote(input: QuoteInput): Promise<ActionResult> {
   const fundi = await currentFundi();
   if (!fundi) return NOT_ALLOWED;
+  if (!feePaid(fundi.paidUntil)) return FEE_DUE;
 
   const amount = Number(input.amount);
   if (!Number.isInteger(amount) || amount < 1000 || amount > 20_000_000) {

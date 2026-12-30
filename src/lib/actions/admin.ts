@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { recordByHand, sendMoney } from "@/lib/payments";
+import { recordByHand, recordFeeByHand, sendMoney } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import type { ActionResult } from "@/lib/validation";
@@ -134,6 +134,15 @@ export async function sendPayment(id: string, kind: "PAYOUT" | "REFUND"): Promis
   if (!(await isAdmin())) return NOT_ALLOWED;
   if (kind !== "PAYOUT" && kind !== "REFUND") return CHANGED;
   const result = await sendMoney(String(id), kind);
+  refresh();
+  return result;
+}
+
+/** A fundi paid the monthly fee to KoFi directly: one more month */
+export async function markFeePaid(fundiId: string): Promise<ActionResult> {
+  if (!(await isAdmin())) return NOT_ALLOWED;
+  const result = await recordFeeByHand(String(fundiId));
+  if (result.ok) updateTag("fundis");
   refresh();
   return result;
 }

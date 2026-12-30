@@ -338,7 +338,7 @@ Also read Privacy and Terms in both languages, because they are promises to your
 1. Run `npx tsx scripts/demo-data.ts` and type DEMO. It keeps your admin, removes everything else and adds the demo (fundis with reviews, two shops, demo accounts).
 2. On Vercel, add `DEMO_LOGIN=true` (plus `PAYMENTS_MODE=test`), then redeploy.
 3. On the log-in page, tap Customer, Fundi, Shop or Admin. No code needed.
-4. What to show: Customer pays for "Unblock a drain" and compares two quotes. Fundi Jean Bosco gets paid, starts and finishes with the code, accepts "Fix a toilet" and writes a quote. Shop confirms Aline's order and delivers with the code. Admin approves Theogene.
+4. What to show: Customer pays for "Unblock a drain" and compares two quotes. Fundi Jean Bosco gets paid, starts and finishes with the code, accepts "Fix a toilet" and writes a quote. Shop confirms Aline's order and delivers with the code. Admin approves Theogene. Theogene then logs in with his number (780 000 207, code in the logs), pays the RWF 3,000 monthly fee and appears in the fundi list.
 5. AFTER the presentation: delete `DEMO_LOGIN` on Vercel and redeploy. While it is on, anyone with the link can open the demo accounts.
 
 ## Turning on SMS (log-in codes by text)

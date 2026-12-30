@@ -1419,6 +1419,17 @@ export const fr: Dictionary = {
   "Tiles": "Carreaux",
 
   // demo log-in and service fundis
+  "Customers can see you and you can take jobs.": "Les clients vous voient et vous pouvez prendre des travaux.",
+  "Fee not paid ({} a month)": "Abonnement non payé ({} par mois)",
+  "Fee paid until {}": "Abonnement payé jusqu'au {}",
+  "Fee received?": "Abonnement reçu ?",
+  "Mark fee as paid": "Marquer l'abonnement comme payé",
+  "Monthly fee paid until {}": "Abonnement mensuel payé jusqu'au {}",
+  "Pay next month early": "Payer le mois prochain à l'avance",
+  "Pay your monthly fee to take jobs": "Payez votre abonnement mensuel pour prendre des travaux",
+  "{} a month. Right after you pay, customers can see you and you can take jobs.": "{} par mois. Dès que vous payez, les clients vous voient et vous pouvez prendre des travaux.",
+  "{} can take jobs for one more month": "{} peut prendre des travaux pendant un mois de plus",
+  "Pay your monthly KoFi fee first. Then you can take jobs.": "Payez d'abord votre abonnement KoFi du mois. Ensuite, vous pouvez prendre des travaux.",
   "Home repairs,": "Les réparations,",
   "made simple.": "en toute simplicité.",
   "KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.": "KoFi relie les foyers, les fundis et les quincailleries. Nous vérifions tout le monde et gardons l'argent en sécurité jusqu'à la fin du travail.",

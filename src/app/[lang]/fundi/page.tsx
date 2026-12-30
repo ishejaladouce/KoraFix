@@ -4,6 +4,7 @@ import { BadgeCheck, Banknote, Briefcase, Hourglass, Inbox, ShieldCheck, Star } 
 import { ActiveJob } from "@/components/active-job";
 import { Announce } from "@/components/announce";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { FeeCard } from "@/components/payments/fee-card";
 import { TestModeNote } from "@/components/payments/test-mode-note";
 import { OfferCard } from "@/components/offer-card";
 import { NoProfile } from "@/components/no-profile";
@@ -46,7 +47,7 @@ async function FundiPortal() {
   const portal = await getFundiPortal(user.id);
   if (!portal) return <NoProfile portal="fundi" />;
 
-  const { fundi, offers, jobs, quotes } = portal;
+  const { fundi, offers, jobs, quotes, feePayment } = portal;
 
   if (fundi.status !== "APPROVED") {
     return (
@@ -108,6 +109,10 @@ async function FundiPortal() {
         </div>
       </PageHeader>
       <TestModeNote className="mt-6" />
+
+      <div className="mt-8">
+        <FeeCard paidUntil={fundi.paidUntil} payment={feePayment} />
+      </div>
 
       <div className="mt-10">
         <StatGrid

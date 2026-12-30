@@ -40,7 +40,7 @@ export async function PaymentPanel({
         )}
       </div>
 
-      <PaymentSteps stage={stage} receiver={"jobId" in target ? "fundi" : "shop"} />
+      <PaymentSteps stage={stage} receiver={"orderId" in target ? "shop" : "fundi"} />
 
       {payment?.phone && charge?.state === "waiting" && (
         <div className="border-t border-fg/10 pt-5">

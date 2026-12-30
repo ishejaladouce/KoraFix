@@ -71,6 +71,7 @@ enum PayMethod {
 enum PaymentKind {
   JOB
   MATERIALS
+  MEMBERSHIP // a fundi's monthly fee, kept by KoFi
 }
 
 enum PaymentStatus {
@@ -188,6 +189,7 @@ model FundiProfile {
   status      ApplicationStatus @default(PENDING)
   rating      Float             @default(0)
   jobsDone    Int               @default(0)
+  paidUntil   DateTime? // monthly fee paid up to this moment; without it no jobs and no public listing
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 

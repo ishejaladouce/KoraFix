@@ -14,7 +14,7 @@ export async function getFundiPortal(userId: string) {
   const fundi = await prisma.fundiProfile.findUnique({ where: { userId } });
   if (!fundi) return null;
 
-  const [offers, jobs, quotes] = await Promise.all([
+  const [offers, jobs, quotes, feePayment] = await Promise.all([
     prisma.job.findMany({
       where: {
         ...matchesFundi(fundi),
@@ -62,9 +62,17 @@ export async function getFundiPortal(userId: string) {
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
+    // The monthly fee being paid right now, if any
+    prisma.payment.findFirst({
+      where: { userId, kind: "MEMBERSHIP", status: "PENDING" },
+      select: {
+        amount: true, method: true, phone: true,
+        transfers: { select: { id: true, kind: true, status: true, reason: true, createdAt: true } },
+      },
+    }),
   ]);
 
-  return { fundi, offers: fundi.status === "APPROVED" ? offers : [], jobs, quotes };
+  return { fundi, offers: fundi.status === "APPROVED" ? offers : [], jobs, quotes, feePayment };
 }
 
 export type FundiPortal = NonNullable<Awaited<ReturnType<typeof getFundiPortal>>>;

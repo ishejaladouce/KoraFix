@@ -54,11 +54,11 @@ export async function getOverview() {
     await Promise.all([
       prisma.job.groupBy({ by: ["status"], _count: true }),
       prisma.materialOrder.groupBy({ by: ["status"], _count: true }),
-      prisma.payment.groupBy({ by: ["status"], _sum: { amount: true } }),
+      prisma.payment.groupBy({ by: ["status"], where: notFee, _sum: { amount: true } }),
       prisma.fundiProfile.groupBy({ by: ["status"], _count: true }),
       prisma.shop.groupBy({ by: ["status"], _count: true }),
       prisma.payment.findMany({
-        where: { status: { in: ["HELD", "RELEASED"] }, createdAt: { gte: since } },
+        where: { ...notFee, status: { in: ["HELD", "RELEASED"] }, createdAt: { gte: since } },
         select: { createdAt: true, amount: true },
       }),
       prisma.job.findMany({
@@ -100,6 +100,9 @@ export async function getOverview() {
   };
 }
 
+/** Fundis' monthly fees are KoFi's own income: they are shown on Admin > Fundis, not with job and order money */
+const notFee = { kind: { not: "MEMBERSHIP" } } satisfies Prisma.PaymentWhereInput;
+
 /** The job or order behind a payment is still going (or finished well) */
 const openTarget = {
   OR: [{ job: { status: { not: "CANCELLED" } } }, { order: { status: { not: "REJECTED" } } }],
@@ -130,7 +133,7 @@ export async function getAnalytics() {
     }),
     prisma.payment.groupBy({
       by: ["method"],
-      where: { status: { in: ["HELD", "RELEASED"] } },
+      where: { ...notFee, status: { in: ["HELD", "RELEASED"] } },
       _sum: { amount: true },
     }),
     prisma.job.groupBy({ by: ["customerId"], where: real, _count: true }),
@@ -214,6 +217,7 @@ export async function listPayments({ status, q }: ListFilter) {
   const [rows, counts] = await Promise.all([
     prisma.payment.findMany({
       where: {
+        ...notFee,
         status: pick(PaymentStatus, status),
         ...(q && {
           OR: [{ user: { name: contains(q) } }, { job: { title: contains(q) } }, ...phoneSearch(q), refSearch(q)],
@@ -228,7 +232,7 @@ export async function listPayments({ status, q }: ListFilter) {
       orderBy: { createdAt: "desc" },
       take: LIMIT,
     }),
-    prisma.payment.groupBy({ by: ["status"], _count: true, _sum: { amount: true } }),
+    prisma.payment.groupBy({ by: ["status"], where: notFee, _count: true, _sum: { amount: true } }),
   ]);
   return {
     rows: rows.map((row) => {

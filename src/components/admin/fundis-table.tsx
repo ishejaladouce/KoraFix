@@ -1,7 +1,8 @@
-import { DecideButtons } from "@/components/admin/decide-buttons";
+import { DecideButtons, FeeButton } from "@/components/admin/decide-buttons";
 import { Cell, Row } from "@/components/admin/ui";
 import { Badge } from "@/components/status-badge";
-import { formatPhone } from "@/lib/format";
+import { formatPhone, formatRwf } from "@/lib/format";
+import { FUNDI_FEE, feePaid } from "@/lib/membership";
 import type { FundiProfile } from "@/generated/prisma/client";
 import { getT } from "@/i18n/server";
 
@@ -36,7 +37,15 @@ export async function FundisTable({ fundis }: { fundis: FundiProfile[] }) {
       </Cell>
       <Cell label={t("Status")}>
         {fundi.status === "APPROVED" ? (
-          <Badge tone="solid">{t("Approved")}</Badge>
+          <div className="grid justify-items-end gap-2 lg:justify-items-start">
+            <Badge tone="solid">{t("Approved")}</Badge>
+            <p className="text-sm text-fg/65">
+              {feePaid(fundi.paidUntil)
+                ? t("Fee paid until {}", t.date(fundi.paidUntil!))
+                : t("Fee not paid ({} a month)", formatRwf(FUNDI_FEE))}
+            </p>
+            <FeeButton id={fundi.id} name={fundi.name} />
+          </div>
         ) : (
           <DecideButtons kind="fundi" id={fundi.id} name={fundi.name} rejected={fundi.status === "REJECTED"} />
         )}

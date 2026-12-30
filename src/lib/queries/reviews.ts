@@ -88,7 +88,8 @@ export async function getFundis() {
 
   const [fundis, counts] = await Promise.all([
     prisma.fundiProfile.findMany({
-      where: { status: "APPROVED", verified: true, NOT: { user: { suspended: true } } },
+      // Only fundis who paid this month's fee are shown to customers
+      where: { status: "APPROVED", verified: true, paidUntil: { gt: new Date() }, NOT: { user: { suspended: true } } },
       select: { id: true, name: true, skills: true, areas: true, jobsDone: true },
       orderBy: [{ jobsDone: "desc" }, { name: "asc" }],
     }),

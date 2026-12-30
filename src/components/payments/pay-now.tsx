@@ -67,7 +67,7 @@ export function PayNow({
     >
       <p className="font-medium">{t("Which number will pay {}?", formatRwf(amount))}</p>
       <PayFields
-        idPrefix={`pay-${"jobId" in target ? target.jobId : target.orderId}`}
+        idPrefix={`pay-${"jobId" in target ? target.jobId : "orderId" in target ? target.orderId : "fee"}`}
         method={method}
         phone={phone}
         onMethod={setMethod}
