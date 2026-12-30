@@ -1468,6 +1468,7 @@ const plainer: Partial<Dictionary> = {
   "Log in to book": "Log in to request a fundi",
   "Booking sent": "Request sent",
   "Follow my booking": "See my request",
+  "My bookings": "My requests",
   "Get a quote": "Ask for prices",
   "Get a free quote": "Ask for prices, free",
   "Describe it and get a free quote": "Something else? Describe it",

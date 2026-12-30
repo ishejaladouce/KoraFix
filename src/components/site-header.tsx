@@ -14,17 +14,18 @@ import type { Key } from "@/i18n/en";
 
 type NavLink = { href: string; label: Key };
 
-const PUBLIC_LINKS: NavLink[] = [
+/** What the website offers. Everyone sees these, so a link never jumps into someone's dashboard. */
+const SITE_LINKS: NavLink[] = [
   { href: "/services", label: "Services" },
   { href: "/quote", label: "Get a quote" },
   { href: "/materials", label: "Materials" },
   { href: "/fundis", label: "Our fundis" },
-  { href: "/join", label: "Join as a fundi" },
 ];
 
-// Everyone sees the links that make sense for them
+// Each person first sees what they came for, then the website
+const PUBLIC_LINKS: NavLink[] = [...SITE_LINKS, { href: "/join", label: "Join as a fundi" }];
 const LINKS: Record<Role, NavLink[]> = {
-  CUSTOMER: PUBLIC_LINKS,
+  CUSTOMER: [...SITE_LINKS, { href: "/account", label: "My bookings" }],
   FUNDI: [
     { href: "/fundi", label: "My jobs" },
     { href: "/materials", label: "Materials" },
@@ -36,13 +37,8 @@ const LINKS: Record<Role, NavLink[]> = {
     { href: "/materials", label: "Materials" },
     { href: "/help", label: "Help" },
   ],
-  ADMIN: [
-    { href: "/admin", label: "Overview" },
-    { href: "/admin/jobs", label: "Jobs" },
-    { href: "/admin/orders", label: "Orders" },
-    { href: "/admin/payments", label: "Payments" },
-    { href: "/admin/users", label: "Users" },
-  ],
+  // Staff use the website like everyone; the admin area has its own button and sidebar
+  ADMIN: [...SITE_LINKS, { href: "/help", label: "Help" }],
 };
 
 const DASHBOARD_LABEL: Record<Role, Key> = {
@@ -86,7 +82,7 @@ export function SiteHeader() {
   const user = session?.user;
   const role = (user?.role ?? "CUSTOMER") as Role;
   const dashboardHref = HOME_FOR_ROLE[role] ?? "/account";
-  const links = LINKS[role] ?? PUBLIC_LINKS;
+  const links = user ? LINKS[role] : PUBLIC_LINKS;
   const dashboardLabel = t(DASHBOARD_LABEL[role] ?? "My account");
   const name = user?.name ?? "";
   const phone = formatPhone(
@@ -146,6 +142,15 @@ export function SiteHeader() {
         <div className="flex items-center gap-1">
           <LanguageSwitch />
           <ThemeToggle />
+          {role === "ADMIN" && user && (
+            <Link
+              href="/admin"
+              className="mx-1 hidden min-h-9 items-center gap-1.5 rounded-full border border-fg/25 px-3.5 text-sm font-medium transition hover:border-fg sm:inline-flex"
+            >
+              <LayoutDashboard size={15} strokeWidth={1.5} aria-hidden="true" />
+              {t("Admin")}
+            </Link>
+          )}
           {/* Account on laptop */}
           <div className="hidden xl:block">
             {isPending ? (
@@ -269,7 +274,7 @@ export function SiteHeader() {
                 </div>
               </div>
               <div className="mt-3">
-                {menu.map(({ href, label, icon: Icon }) => (
+                {menu.filter((item) => !links.some((link) => link.href === item.href)).map(({ href, label, icon: Icon }) => (
                   <Link
                     key={href}
                     href={href}
