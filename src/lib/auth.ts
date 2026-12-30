@@ -3,7 +3,9 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { phoneNumber } from "better-auth/plugins";
+import { DEMO_ACCOUNTS } from "@/lib/demo";
 import { prisma } from "@/lib/prisma";
+import { sendSms, smsOn } from "@/lib/sms";
 import { toRwandaPhone } from "@/lib/validation";
 
 // Phone-only accounts get a placeholder email (same format as the seed)
@@ -74,10 +76,16 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 300, // code works for 5 minutes
       phoneNumberValidator: (phone) => /^\+2507[2389]\d{7}$/.test(phone),
-      sendOTP: ({ phoneNumber, code }) => {
-        // TODO: send by SMS with Africa's Talking.
-        // For now the code is printed in the terminal (and in Vercel logs).
-        console.log(`[KoFi] Login code for ${phoneNumber}: ${code}`);
+      sendOTP: async ({ phoneNumber, code }) => {
+        // Demo accounts open with one tap (src/lib/demo.ts): no text to their made-up numbers
+        const demo = DEMO_ACCOUNTS.some((account) => account.phone === phoneNumber);
+        if (!smsOn() || demo) {
+          // No SMS account yet: the code is printed in the terminal (and in Vercel logs)
+          console.log(`[KoFi] Login code for ${phoneNumber}: ${code}`);
+          return;
+        }
+        const sent = await sendSms(phoneNumber, `Your KoFi code is ${code}. It works for 5 minutes. Never share it.`);
+        if (!sent) throw new APIError("BAD_GATEWAY", { message: "We couldn't send the code." });
       },
       signUpOnVerification: {
         getTempEmail: phoneEmail,

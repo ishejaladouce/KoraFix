@@ -340,3 +340,9 @@ Also read Privacy and Terms in both languages, because they are promises to your
 3. On the log-in page, tap Customer, Fundi, Shop or Admin. No code needed.
 4. What to show: Customer pays for "Unblock a drain" and compares two quotes. Fundi Jean Bosco gets paid, starts and finishes with the code, accepts "Fix a toilet" and writes a quote. Shop confirms Aline's order and delivers with the code. Admin approves Theogene.
 5. AFTER the presentation: delete `DEMO_LOGIN` on Vercel and redeploy. While it is on, anyone with the link can open the demo accounts.
+
+## Turning on SMS (log-in codes by text)
+
+1. Create a free account at africastalking.com. Test first with the username `sandbox` (free, texts go to their simulator).
+2. On Vercel (and in .env on the laptop) add `AT_USERNAME`, `AT_API_KEY` and, once approved, `AT_SENDER_ID` (for example KoFi). Redeploy.
+3. Log in with a real phone: the code arrives by SMS. The on-screen sign-up code switches off by itself. Demo accounts still open with one tap and get no text.

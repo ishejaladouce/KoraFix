@@ -1425,6 +1425,14 @@ const texts = [
   "Tiles",
 
   // demo log-in and service fundis
+  "Home repairs,",
+  "made simple.",
+  "KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.",
+  "Who are you?",
+  "I need a repair",
+  "Find a trusted fundi",
+  "Get jobs near you",
+  "Sell your materials",
   "Fundis who do this",
   "Book now and we will find a verified fundi near you.",
   "Book once: a verified fundi near you accepts the job.",

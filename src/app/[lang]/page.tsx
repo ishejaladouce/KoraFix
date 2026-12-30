@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Hammer, Play, Search } from "lucide-react";
+import { ArrowRight, Hammer, HardHat, House, Search, Store } from "lucide-react";
 import { CategoryShowcase, type ShowcaseItem } from "@/components/home/category-showcase";
 import { HeroPhoto } from "@/components/home/hero-photo";
 import { HowItWorks, WhyKofi } from "@/components/home/timelines";
@@ -37,6 +37,13 @@ function chipsOf(services: Service[]) {
   return [...first, ...services.filter((service) => !first.includes(service))].slice(0, 4);
 }
 
+/** The three people KoFi is for, each with one clear way in */
+const roles = [
+  { href: "/services", icon: House, title: "I need a repair", text: "Find a trusted fundi" },
+  { href: "/join", icon: HardHat, title: "I am a fundi", text: "Get jobs near you" },
+  { href: "/partners", icon: Store, title: "I have a shop", text: "Sell your materials" },
+] as const;
+
 const section = "relative isolate overflow-clip py-16 md:py-24";
 
 export default async function HomePage() {
@@ -56,18 +63,38 @@ export default async function HomePage() {
           <div className="animate-rise">
             <Eyebrow>{t("Home repairs in Kigali")}</Eyebrow>
             <h1 className="mt-5 text-4xl leading-[1.08] font-medium min-[400px]:text-[2.6rem] sm:text-5xl xl:text-6xl">
-              {t("Something broken?")}
+              {t("Home repairs,")}
               <br />
-              <span className="text-fg/50">{t("Get it")}</span> {t("fixed today.")}
+              <span className="text-fg/50">{t("made simple.")}</span>
             </h1>
             <p className="mt-5 max-w-md leading-relaxed text-fg/75 sm:text-lg">
-              {t("Verified fundis at fixed prices. KoFi holds your payment until the job is done.")}
+              {t("KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.")}
             </p>
+
+            <ul className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3" aria-label={t("Who are you?")}>
+              {roles.map(({ href, icon: Icon, title, text }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="group flex h-full items-center gap-4 rounded-3xl border border-fg/15 bg-surface p-4 transition hover:border-fg sm:flex-col sm:items-start sm:gap-3 sm:p-5"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-fg/20 transition group-hover:bg-fg group-hover:text-bg">
+                      <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{t(title)}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-fg/65">{t(text)}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-fg/50 transition group-hover:translate-x-1 group-hover:text-fg sm:hidden" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
             <form
               action="/services"
               role="search"
-              className="mt-8 flex h-15 max-w-lg items-center rounded-full border border-fg/25 bg-surface pr-2 pl-5 transition hover:border-fg/50 focus-within:border-fg focus-within:ring-4 focus-within:ring-fg/12"
+              className="mt-8 flex h-14 max-w-lg items-center rounded-full border border-fg/25 bg-surface pr-2 pl-5 transition hover:border-fg/50 focus-within:border-fg focus-within:ring-4 focus-within:ring-fg/12"
             >
               <Search className="h-5 w-5 shrink-0 text-fg/70" aria-hidden="true" />
               <label htmlFor="q" className="sr-only">
@@ -85,37 +112,20 @@ export default async function HomePage() {
               </button>
             </form>
 
-            <ul className="mt-5 flex max-w-lg flex-wrap gap-2 text-sm" aria-label={t("Quick choices")}>
-              {chips.map((service) => (
-                <li key={service.slug}>
-                  <Link
-                    href={`/services/${service.slug}`}
-                    className="inline-flex min-h-10 items-center rounded-full border border-fg/15 bg-surface px-4 text-fg/80 transition hover:border-fg hover:text-fg"
-                  >
-                    {service.title}
-                  </Link>
-                </li>
-              ))}
-              {chips.length === 0 && (
-                <li>
-                  <Link
-                    href="/quote"
-                    className="inline-flex min-h-10 items-center rounded-full border border-fg/15 bg-surface px-4 text-fg/80 transition hover:border-fg hover:text-fg"
-                  >
-                    {t("Describe it and get a free quote")}
-                  </Link>
-                </li>
-              )}
-            </ul>
-            <Link
-              href="/demo"
-              className="group mt-7 inline-flex min-h-11 items-center gap-3 font-medium underline-offset-4 hover:underline"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-fg/30 transition group-hover:bg-fg group-hover:text-bg">
-                <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
-              </span>
-              {t("Watch the 3-minute demo")}
-            </Link>
+            {chips.length > 0 && (
+              <ul className="mt-4 flex max-w-lg flex-wrap gap-2 text-sm" aria-label={t("Quick choices")}>
+                {chips.map((service) => (
+                  <li key={service.slug}>
+                    <Link
+                      href={`/services/${service.slug}`}
+                      className="inline-flex min-h-9 items-center rounded-full border border-fg/15 bg-surface px-3.5 text-fg/80 transition hover:border-fg hover:text-fg"
+                    >
+                      {service.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <HeroPhoto />

@@ -1419,6 +1419,14 @@ export const rw: Dictionary = {
   "Tiles": "Amakaro",
 
   // demo log-in and service fundis
+  "Home repairs,": "Gusana inzu,",
+  "made simple.": "byoroshye.",
+  "KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.": "KoFi ihuza ingo, abafundi n'amaduka y'ibikoresho. Tugenzura buri wese kandi tubika amafaranga neza kugeza akazi karangiye.",
+  "Who are you?": "Uri nde?",
+  "I need a repair": "Nkeneye gusanirwa",
+  "Find a trusted fundi": "Bona fundi wizewe",
+  "Get jobs near you": "Bona akazi hafi yawe",
+  "Sell your materials": "Gurisha ibikoresho byawe",
   "Fundis who do this": "Abafundi bakora ibi",
   "Book now and we will find a verified fundi near you.": "Saba ubu, tukubonere fundi wemejwe uri hafi yawe.",
   "Book once: a verified fundi near you accepts the job.": "Usaba rimwe: fundi wemejwe uri hafi yawe yemera akazi.",

@@ -1419,6 +1419,14 @@ export const fr: Dictionary = {
   "Tiles": "Carreaux",
 
   // demo log-in and service fundis
+  "Home repairs,": "Les réparations,",
+  "made simple.": "en toute simplicité.",
+  "KoFi connects homes, fundis and hardware shops. We check everyone and keep the money safe until the work is done.": "KoFi relie les foyers, les fundis et les quincailleries. Nous vérifions tout le monde et gardons l'argent en sécurité jusqu'à la fin du travail.",
+  "Who are you?": "Qui êtes-vous ?",
+  "I need a repair": "J'ai besoin d'une réparation",
+  "Find a trusted fundi": "Trouvez un fundi de confiance",
+  "Get jobs near you": "Trouvez du travail près de chez vous",
+  "Sell your materials": "Vendez vos matériaux",
   "Fundis who do this": "Les fundis qui font ce travail",
   "Book now and we will find a verified fundi near you.": "Réservez maintenant, nous trouvons un fundi vérifié près de chez vous.",
   "Book once: a verified fundi near you accepts the job.": "Une seule réservation : un fundi vérifié près de chez vous accepte le travail.",

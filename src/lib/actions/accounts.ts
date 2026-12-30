@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { smsOn } from "@/lib/sms";
 import { toRwandaPhone } from "@/lib/validation";
 
 /*
@@ -10,10 +11,10 @@ import { toRwandaPhone } from "@/lib/validation";
   a fundi or shop application, or for the admin, so nobody can enter someone's account.
 
   On the laptop this is on. On the live site it is off, unless SHOW_SIGNUP_CODE=true.
-  Remove that setting before real customers use KoFi.
+  Remove that setting before real customers use KoFi. Once SMS works (src/lib/sms.ts), it is off by itself.
 */
 const enabled = () =>
-  process.env.NODE_ENV !== "production" || process.env.SHOW_SIGNUP_CODE === "true";
+  !smsOn() && (process.env.NODE_ENV !== "production" || process.env.SHOW_SIGNUP_CODE === "true");
 
 export async function getSignUpCode(input: string): Promise<string | null> {
   const phone = toRwandaPhone(String(input));
